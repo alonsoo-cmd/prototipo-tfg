@@ -39,7 +39,7 @@
   min-width: 150px;
   padding: 7px 9px;
   border: 1px solid var(--nav-ink-t70);
-  border-radius: 5px;
+  border-radius: var(--r-sm);
   background: white;
   color: var(--ink-soft-s90);
   font-size: var(--text-sm);
@@ -56,10 +56,10 @@
 .training-calendar-status-legend { display: flex; align-items: center; gap: 12px; color: var(--ink-soft); font-size: var(--text-xs); font-weight: 500; }
 .training-calendar-status-legend > span { display: inline-flex; align-items: center; gap: 5px; }
 
-.calendar-status-dot { display: inline-block; width: 10px; height: 10px; flex: 0 0 10px; border-radius: 2.5px; box-sizing: border-box; transition: transform .12s ease; }
-.calendar-status-dot.status-completed { background: var(--ok); border: 1px solid var(--ok-s90); box-shadow: 0 1px 2px rgba(76, 175, 80, .3); }
-.calendar-status-dot.status-partial { background: var(--warn); border: 1px solid var(--warn-s90); box-shadow: 0 1px 2px rgba(239, 197, 75, .3); }
-.calendar-status-dot.status-missed { background: var(--bad); border: 1px solid var(--bad-s90); box-shadow: 0 1px 2px rgba(223, 98, 98, .3); }
+.calendar-status-dot { display: inline-block; width: 10px; height: 10px; flex: 0 0 10px; border-radius: var(--r-sm); box-sizing: border-box; transition: transform .12s ease; }
+.calendar-status-dot.status-completed { background: var(--ok); border: 1px solid var(--ok-s90); }
+.calendar-status-dot.status-partial { background: var(--warn); border: 1px solid var(--warn-s90); }
+.calendar-status-dot.status-missed { background: var(--bad); border: 1px solid var(--bad-s90); }
 .calendar-status-dot.status-unreported { background: var(--ink-t10); border: 1px solid var(--ink-t20); }
 .training-calendar-session .calendar-status-dot { cursor: pointer; }
 .training-calendar-session .calendar-status-dot:hover { transform: scale(1.22); }
@@ -70,8 +70,8 @@
 .training-calendar-day.outside { background: var(--nav-ink-t10); }
 .training-calendar-date { display: block; margin-bottom: 5px; color: var(--ink-soft); font-size: var(--text-xs); font-weight: 600; }
 .training-calendar-sessions { display: grid; gap: 4px; }
-.training-calendar-session { display: flex; flex-direction: column; gap: 2px; width: 100%; padding: 5px 6px; border: 1px solid var(--session-gym-t20); border-left: 3px solid var(--session-gym-t90); border-radius: 5px; background: var(--session-gym-t10); color: var(--ink-t80); text-align: left; transition: transform .12s ease, box-shadow .12s ease; box-sizing: border-box; }
-.training-calendar-session:hover,.training-calendar-session:focus-visible { transform: translateY(-1px); box-shadow: 0 3px 8px rgba(0,0,0,.07); outline: none; }
+.training-calendar-session { display: flex; flex-direction: column; gap: 2px; width: 100%; padding: 5px 6px; border: 1px solid var(--session-gym-t20); border-left: 3px solid var(--session-gym-t90); border-radius: var(--r-sm); background: var(--session-gym-t10); color: var(--ink-t80); text-align: left; transition: transform .12s ease, box-shadow .12s ease; box-sizing: border-box; }
+.training-calendar-session:hover,.training-calendar-session:focus-visible { transform: translateY(-1px); outline: none; }
 .training-calendar-session-header { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
 .training-calendar-session b { overflow: hidden; font-size: var(--text-xs); font-weight: 700; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0; }
 .training-calendar-session-meta { color: inherit; opacity: .82; font-size: var(--text-xs); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -195,11 +195,11 @@
 .type-row-label { display: flex; justify-content: space-between; gap: 10px; color: var(--ink-soft); font-size: var(--text-xs); }
 .type-row-label span { display: flex; align-items: center; gap: 6px; }
 .type-row-label b { color: var(--ink-soft-s90); font-size: var(--text-xs); }
-.type-track { height: 6px; overflow: hidden; border-radius: 5px; background: var(--line-t50); }
+.type-track { height: 6px; overflow: hidden; border-radius: var(--r-sm); background: var(--line-t50); }
 .type-track span { display: block; height: 100%; border-radius: inherit; }
 .empty-chart { color: var(--ink-soft); font-size: var(--text-sm); }
 
-.zone-stack { display: flex; height: 18px; overflow: hidden; margin: 14px 0 17px; border-radius: 5px; background: var(--line-t50); }
+.zone-stack { display: flex; height: 18px; overflow: hidden; margin: 14px 0 17px; border-radius: var(--r-sm); background: var(--line-t50); }
 .zone-stack span { min-width: 2px; }
 .zone-legend { display: grid; gap: 12px; }
 .zone-legend-head,
@@ -257,7 +257,7 @@
   gap: 2px;
   padding: 3px;
   border: 1px solid var(--ink-soft-t20);
-  border-radius: 7px;
+  border-radius: var(--r-sm);
   background: var(--line-t40);
 }
 
@@ -267,7 +267,7 @@
   gap: 5px;
   padding: 6px 11px;
   border: 0;
-  border-radius: 5px;
+  border-radius: var(--r-sm);
   background: transparent;
   color: var(--ink-soft);
   font: 600 var(--text-sm) 'DM Sans', sans-serif;
@@ -282,13 +282,13 @@
 .view-mode-button.active {
   background: white;
   color: var(--session-gym-s60);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  box-shadow: var(--shadow-sm);
 }
 
 /* ── Detailed Training Table ── */
 .detailed-training-table-wrap {
   border: 1px solid var(--ink-t10);
-  border-radius: 8px;
+  border-radius: var(--r-sm);
   overflow: hidden;
   background: white;
 }
@@ -352,7 +352,7 @@
 
 .table-week-header-badge .phase-chip {
   padding: 2px 7px;
-  border-radius: 12px;
+  border-radius: var(--r-lg);
   background: var(--nav-ink-t50);
   color: var(--session-gym-s80);
   font-size: var(--text-xs);
@@ -367,7 +367,7 @@
 .table-week-header-badge .week-completion-pill {
   margin-left: auto;
   padding: 2px 8px;
-  border-radius: 12px;
+  border-radius: var(--r-lg);
   background: var(--ok-t10);
   color: var(--ok-s70);
   border: 1px solid var(--ok-t30);
@@ -393,7 +393,7 @@
   align-items: center;
   gap: 6px;
   padding: 3px 8px;
-  border-radius: 12px;
+  border-radius: var(--r-lg);
   border: 1px solid transparent;
   font-size: var(--text-xs);
   font-weight: 600;
@@ -434,7 +434,7 @@
 .session-type-chip {
   display: inline-block;
   padding: 3px 7px;
-  border-radius: 4px;
+  border-radius: var(--r-sm);
   border: 1px solid transparent;
   font-size: var(--text-xs);
   font-weight: 700;
@@ -448,7 +448,7 @@
   align-items: baseline;
   gap: 1px;
   padding: 2px 5px;
-  border-radius: 4px;
+  border-radius: var(--r-sm);
   font-size: var(--text-xs);
   font-weight: 700;
 }

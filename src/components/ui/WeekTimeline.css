@@ -5,7 +5,7 @@
   margin: 14px 0 18px;
   padding: 14px 16px;
   border: 1px solid var(--session-easy-t20);
-  border-radius: 10px;
+  border-radius: var(--r-lg);
   background: var(--line-t20);
 }
 
@@ -39,7 +39,7 @@
 .return-current-week-btn {
   font-size: var(--text-sm);
   padding: 6px 12px;
-  border-radius: 6px;
+  border-radius: var(--r-sm);
   background: white;
   border: 1px solid var(--session-easy-t70);
   color: var(--ok-s70);
@@ -71,7 +71,7 @@
   min-width: 168px;
   padding: 10px 12px;
   border: 1px solid var(--session-easy-t20);
-  border-radius: 8px;
+  border-radius: var(--r-sm);
   background: white;
   text-align: left;
   cursor: pointer;
@@ -81,13 +81,13 @@
 .week-timeline-card:hover {
   transform: translateY(-2px);
   border-color: var(--session-easy-t80);
-  box-shadow: 0 4px 12px color-mix(in oklab, var(--ok-s80) 8%, transparent);
 }
 
 .week-timeline-card.selected {
   border-color: var(--ok-s80);
   background: var(--bg-t90);
-  box-shadow: 0 0 0 1.5px var(--ok-s80), 0 4px 12px color-mix(in oklab, var(--ok-s80) 13%, transparent);
+  outline: 1.5px solid var(--ok-s80);
+  outline-offset: 0;
 }
 
 .week-timeline-card-top {
@@ -109,7 +109,7 @@
   font-size: var(--text-xs);
   font-weight: 700;
   padding: 2px 6px;
-  border-radius: 4px;
+  border-radius: var(--r-sm);
   letter-spacing: .2px;
   white-space: nowrap;
 }
@@ -154,7 +154,7 @@
   gap: 12px;
   padding: 9px 14px;
   margin-top: 4px;
-  border-radius: 7px;
+  border-radius: var(--r-sm);
   font-size: var(--text-sm);
 }
 

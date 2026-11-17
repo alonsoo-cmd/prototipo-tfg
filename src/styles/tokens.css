@@ -59,8 +59,16 @@
   --r-lg: 12px;
   --r-pill: 999px;
 
-  /* ── Sombra: una sola, para modal, popover y toast ── */
+  /*
+   * ── Sombras (3.5) ──
+   * --shadow: lo que flota sobre la página (modal, popover, toast, burbuja del glosario).
+   * --shadow-sm: controles que deben destacar sobre su pista (tirador de un deslizador, pestaña activa).
+   * --ring: anillo de foco de los campos.
+   * El resto de la interfaz es plana: tarjetas y paneles se separan con borde, no con sombra.
+   */
   --shadow: 0 14px 35px color-mix(in oklab, var(--ink) 14%, transparent);
+  --shadow-sm: 0 1px 3px color-mix(in oklab, var(--ink) 25%, transparent);
+  --ring: 0 0 0 3px color-mix(in oklab, var(--action) 25%, transparent);
 
   /* ── Tipografía. Escala con mínimo de 12 px (legibilidad en móvil y al aire libre). ── */
   --font-sans: "DM Sans", Inter, system-ui, sans-serif;
@@ -103,6 +111,7 @@
   --line-t90: color-mix(in oklab, var(--line) 90%, white);
   --line-s80: color-mix(in oklab, var(--line) 80%, black);
   --line-s90: color-mix(in oklab, var(--line) 90%, black);
+  --bg-t30: color-mix(in oklab, var(--bg) 30%, white);
   --bg-t60: color-mix(in oklab, var(--bg) 60%, white);
   --bg-t70: color-mix(in oklab, var(--bg) 70%, white);
   --bg-t80: color-mix(in oklab, var(--bg) 80%, white);
@@ -125,6 +134,7 @@
   --nav-ink-t90: color-mix(in oklab, var(--nav-ink) 90%, white);
   --nav-ink-s80: color-mix(in oklab, var(--nav-ink) 80%, black);
   --nav-ink-s90: color-mix(in oklab, var(--nav-ink) 90%, black);
+  --accent-t10: color-mix(in oklab, var(--accent) 10%, white);
   --accent-t20: color-mix(in oklab, var(--accent) 20%, white);
   --accent-t30: color-mix(in oklab, var(--accent) 30%, white);
   --accent-t40: color-mix(in oklab, var(--accent) 40%, white);

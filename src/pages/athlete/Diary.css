@@ -6,7 +6,7 @@
   margin: 0 0 20px;
   padding: 14px 17px;
   border: 1px solid var(--ink-t10);
-  border-radius: 8px;
+  border-radius: var(--r-sm);
   background: white;
 }
 
@@ -47,7 +47,7 @@
   margin: 7px 6px;
   padding: 6px 4px;
   border: 1px solid var(--nav-ink-t70);
-  border-radius: 5px;
+  border-radius: var(--r-sm);
   background: white;
   color: var(--ink-soft);
   font-size: var(--text-xs);
@@ -96,7 +96,7 @@
   align-self: flex-start;
   padding: 4px 8px;
   border: 1px solid var(--nav-ink-t90);
-  border-radius: 5px;
+  border-radius: var(--r-sm);
   background: var(--line-t30);
   color: var(--session-gym-s90);
   font-size: var(--text-xs);
