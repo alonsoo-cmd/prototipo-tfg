@@ -5,7 +5,6 @@ import 'mobile-drag-drop/default.css';
 import App from './routes/App.jsx';
 import './styles/tokens.css';
 import './styles.css';
-import './vivid.css';
 
 // Habilita el soporte táctil para la API HTML5 de Drag & Drop (tablets/móviles)
 polyfill({

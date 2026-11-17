@@ -1,10 +1,6 @@
 @import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap");
 :root {
   font-family: "DM Sans", Inter, system-ui, sans-serif;
-  color: #202a37;
-  background: #f5f7fa;
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
   font-weight: 400;
 }
 * {
@@ -29,8 +25,6 @@ button {
 }
 .sidebar {
   width: 236px;
-  background: #fff;
-  border-right: 1px solid #e9edf2;
   position: fixed;
   inset: 0 auto 0 0;
   padding: 27px 16px 18px;
@@ -47,35 +41,26 @@ button {
     800 23px Manrope,
     sans-serif;
   letter-spacing: -1px;
-  color: #24364b;
 }
 .brand-mark {
   display: grid;
   place-items: center;
-  border-radius: 9px;
   width: 30px;
   height: 30px;
-  background: #dceaf7;
-  color: #467ca7;
   font: bold 23px Georgia;
   transform: rotate(-7deg);
-}
-.brand-dot {
-  color: #5796c6;
 }
 .workspace-label,
 .nav-label,
 .eyebrow {
   font-size: var(--text-sm);
   letter-spacing: 1.1px;
-  color: #84909e;
   font-weight: 700;
 }
 .workspace-label {
   margin: 45px 12px 11px;
 }
 .role-switch {
-  background: #f4f6f8;
   border-radius: 8px;
   padding: 3px;
   display: flex;
@@ -83,16 +68,9 @@ button {
 .role-switch button {
   border: 0;
   background: transparent;
-  padding: 8px 10px;
-  flex: 1;
-  color: #778391;
-  font-size: var(--text-md);
   border-radius: 6px;
 }
 .role-switch button.selected {
-  background: #fff;
-  box-shadow: 0 1px 4px #172b4012;
-  color: #283b50;
   font-weight: 700;
 }
 .nav-label {
@@ -105,7 +83,6 @@ button {
 .nav-item {
   border: 0;
   background: transparent;
-  color: #647182;
   text-align: left;
   display: flex;
   align-items: center;
@@ -118,20 +95,13 @@ button {
   width: 18px;
   text-align: center;
   font-size: var(--text-xl);
-  color: #8997a6;
 }
 .nav-arrow {
   margin-left: auto;
-  color: #a0a9b2;
   font-size: 17px;
 }
 .nav-item.active {
-  background: #edf4fa;
-  color: #315f83;
   font-weight: 700;
-}
-.nav-item.active .nav-icon {
-  color: #477fa7;
 }
 .side-bottom {
   margin-top: auto;
@@ -147,19 +117,20 @@ button {
   display: block;
 }
 .side-bottom small {
-  color: #929ca8;
   margin-top: 3px;
   font-size: var(--text-sm);
 }
+.mini-avatar {
+  width: 32px;
+}
+.mini-avatar {
+  height: 32px;
+}
 .mini-avatar,
 .top-avatar {
-  width: 32px;
-  height: 32px;
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: #e3edf5;
-  color: #426c8c;
   font-size: var(--text-sm);
   font-weight: 700;
 }
@@ -177,7 +148,6 @@ button {
 }
 .topbar {
   height: 66px;
-  background: #fff;
   border-bottom: 1px solid #e9edf2;
   display: flex;
   align-items: center;
@@ -186,14 +156,12 @@ button {
 }
 .breadcrumb {
   font-size: var(--text-md);
-  color: #636f7c;
 }
 .breadcrumb span {
   margin: 0 10px;
   color: #c2c9d0;
 }
 .breadcrumb b {
-  color: #354456;
   font-weight: 600;
 }
 .top-actions {
@@ -206,17 +174,14 @@ button {
   align-items: center;
   gap: 7px;
   border: 1px solid #e7ebef;
-  background: #fafbfc;
   padding: 6px 10px;
   border-radius: 20px;
   font-size: var(--text-sm);
-  color: #627081;
 }
 .demo-pill i {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #dfa846;
 }
 .icon-button {
   position: relative;
@@ -240,7 +205,6 @@ button {
   place-items: center;
 }
 .top-avatar {
-  background: #dbe7f1;
   width: 29px;
   height: 29px;
 }
@@ -264,14 +228,12 @@ button {
     sans-serif;
   letter-spacing: -0.65px;
   margin: 0;
-  color: #243244;
   display: flex;
   align-items: center;
   gap: 12px;
 }
 .page-heading p {
   margin: 7px 0 0;
-  color: #63707e;
   font-size: var(--text-md);
 }
 .bullet {
@@ -283,29 +245,20 @@ button {
     600 var(--text-sm) "DM Sans",
     sans-serif;
   letter-spacing: 0;
-  color: #487390;
-  background: #e8f1f7;
   padding: 6px 9px;
   border-radius: 5px;
 }
 .button {
   border: 1px solid #dce3e9;
   background: #fff;
-  border-radius: 6px;
   padding: 9px 13px;
   font-size: var(--text-sm);
   font-weight: 600;
-  color: #465669;
   transition: 0.15s;
 }
 .button:hover {
   filter: brightness(0.98);
   transform: translateY(-1px);
-}
-.button.primary {
-  background: #376d95;
-  border-color: #376d95;
-  color: white;
 }
 .button.secondary {
   background: white;
@@ -355,7 +308,6 @@ button {
 .text-button {
   background: transparent;
   border: 0;
-  color: #467391;
   font-size: var(--text-sm);
   font-weight: 600;
   padding: 6px;
@@ -369,13 +321,10 @@ button {
 .week-board {
   border: 1px solid #e3e8ed;
   background: white;
-  border-radius: 8px;
   overflow: hidden;
-  box-shadow: 0 2px 7px #28394b06;
 }
 .week-grid {
   display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
   height: 100%;
   min-height: 292px;
 }
@@ -495,7 +444,6 @@ button {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #98a4b0;
 }
 .card-state i {
   background: #91a3b1;
@@ -517,7 +465,6 @@ button {
 .weekly-summary {
   background: #fff;
   border: 1px solid #e3e8ed;
-  border-radius: 8px;
   padding: 16px 15px 11px;
   display: flex;
   flex-direction: column;
@@ -532,7 +479,6 @@ button {
 .summary-top h2 {
   font: 700 17px Manrope;
   margin: 5px 0 0;
-  color: #2d3c4f;
 }
 .summary-calendar {
   width: 28px;
@@ -606,7 +552,6 @@ button {
   margin-top: 19px;
   background: #fff;
   border: 1px solid #e3e8ed;
-  border-radius: 8px;
   padding: 17px 19px 15px;
 }
 .wellness-heading {
@@ -627,8 +572,6 @@ button {
 }
 .wellness-items {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 22px;
   padding-top: 14px;
 }
 .wellness-card {
@@ -649,15 +592,6 @@ button {
   font-weight: 500;
   margin-left: 4px;
 }
-.wellness-value.sleep {
-  color: #c44038;
-}
-.wellness-value.soreness {
-  color: #3f785e;
-}
-.wellness-value.stress {
-  color: #626e88;
-}
 .scale {
   display: flex;
   gap: 3px;
@@ -670,15 +604,6 @@ button {
   flex: 1;
   background: #eef0f2;
   padding: 0;
-}
-.scale button.sleep.filled {
-  background: #d7746d;
-}
-.scale button.soreness.filled {
-  background: #75b294;
-}
-.scale button.stress.filled {
-  background: #91a3ba;
 }
 .scale-caption {
   display: flex;
@@ -705,9 +630,7 @@ button {
   width: 430px;
   background: white;
   border: 1px solid #e7ebef;
-  border-radius: 12px;
   padding: 42px 42px 35px;
-  box-shadow: 0 5px 25px #1e344a08;
 }
 .empty-graphic {
   width: 58px;
@@ -753,13 +676,14 @@ button {
   gap: 15px;
   margin: 22px 0;
 }
+.data-card {
+  min-height: 154px;
+}
 .data-card,
 .stat-card {
   background: white;
   border: 1px solid #e5e9ed;
-  border-radius: 8px;
   padding: 17px 18px;
-  min-height: 154px;
   position: relative;
   overflow: hidden;
 }
@@ -818,7 +742,6 @@ button {
 .panel {
   background: white;
   border: 1px solid #e4e9ed;
-  border-radius: 8px;
   padding: 17px 19px;
 }
 .panel-title {
@@ -899,8 +822,6 @@ button {
   font-size: var(--text-xs);
   letter-spacing: 0.8px;
   font-weight: 700;
-  color: #577184;
-  background: #edf3f7;
   padding: 5px 7px;
   border-radius: 4px;
 }
@@ -999,7 +920,6 @@ button {
   padding: 19px;
   background: #fff;
   border: 1px solid #e4e9ed;
-  border-radius: 8px;
 }
 .coach-avatar {
   flex: none;
@@ -1584,7 +1504,6 @@ button {
   gap: 15px;
   padding: 17px 19px;
   margin: 0 0 15px;
-  background: #fff;
   border: 1px solid #e3e8ed;
   border-radius: 8px;
 }
@@ -1595,8 +1514,6 @@ button {
   display: grid;
   place-items: center;
   border-radius: 9px;
-  background: #eaf2f7;
-  color: #4f7289;
   font-size: 20px;
 }
 .active-prep-info {
@@ -1655,9 +1572,6 @@ button {
   color: #63707c;
 }
 .week-tabs button.selected {
-  background: #edf4f8;
-  border-color: #94b2c6;
-  color: #426e8a;
   font-weight: 700;
 }
 .selected-week-heading {
@@ -1865,16 +1779,13 @@ button {
   display: flex;
   justify-content: space-between;
   gap: 12px;
-  padding: 12px 0;
   border-top: 1px solid #edf0f2;
 }
 .profile-preparation-details dt {
   font-size: var(--text-sm);
-  color: #636f7d;
 }
 .profile-preparation-details dd {
   margin: 0;
-  color: #3e5062;
   font-size: var(--text-sm);
   font-weight: 600;
   text-align: right;
@@ -2013,10 +1924,6 @@ button {
   background: #fff;
   text-align: left;
 }
-.coach-athlete-chip.selected {
-  border-color: #86abc2;
-  background: #f1f7fa;
-}
 .coach-athlete-chip .mini-avatar {
   flex: none;
 }
@@ -2073,14 +1980,8 @@ button {
   background: #fff;
   text-align: left;
 }
-.practical-day-card:hover,
-.coach-workout-card:hover {
-  border-color: #a8c1d1;
-  background: #f8fbfc;
-}
 .practical-day-card > b {
   font-size: var(--text-sm);
-  color: #627080;
 }
 .practical-day-card > small {
   font-size: var(--text-xs);
@@ -2089,12 +1990,9 @@ button {
 .practical-day-card > strong {
   min-height: 26px;
   font-size: var(--text-sm);
-  color: #3e5062;
 }
 .practical-day-card > span {
   font-size: var(--text-xs);
-  color: #63707e;
-  white-space: nowrap;
 }
 .coach-total-strip {
   display: flex;
@@ -2113,10 +2011,8 @@ button {
 }
 .coach-total small {
   font-size: var(--text-xs);
-  color: #64707c;
 }
 .coach-total b {
-  font-size: var(--text-md);
   color: #3e5062;
 }
 .weekly-totals {
@@ -2144,10 +2040,6 @@ button {
   background: #fff;
   text-align: left;
 }
-.coach-workout-card.empty {
-  border-style: dashed;
-  background: #fbfcfd;
-}
 .coach-workout-day {
   display: flex;
   justify-content: space-between;
@@ -2163,20 +2055,12 @@ button {
 }
 .coach-workout-card > b {
   font-size: var(--text-sm);
-  color: #3e5062;
-}
-.coach-workout-card.empty > b {
-  color: #537285;
 }
 .coach-workout-description {
-  min-height: 31px;
-  color: #64707d;
   font-size: var(--text-xs);
   line-height: 1.4;
 }
 .coach-workout-metrics {
-  align-self: end;
-  color: #617082;
   font-size: var(--text-xs);
 }
 .selected-week-heading {
@@ -2214,14 +2098,9 @@ button {
 }
 .coach-save-notice {
   position: fixed;
-  right: 26px;
-  bottom: 20px;
-  z-index: 4;
   padding: 11px 15px;
   border: 1px solid #d9e8dc;
   border-radius: 6px;
-  background: #f1f8f2;
-  color: #4c7758;
   font-size: var(--text-sm);
   box-shadow: 0 4px 16px #1f344415;
 }
@@ -2286,11 +2165,7 @@ button {
   margin-top: 14px;
 }
 .overview-total {
-  position: sticky;
-  top: 0;
   padding: 10px;
-  background: #f1f7fa;
-  color: #476c85;
   font-size: var(--text-sm);
 }
 .overview-row {
@@ -2304,16 +2179,15 @@ button {
   background: #fff;
   text-align: left;
 }
+.overview-row span {
+  color: #5f7081;
+}
 .overview-row b,
 .overview-row span {
   font-size: var(--text-xs);
-  color: #5f7081;
 }
 .overview-row b {
   color: #405164;
-}
-.overview-row:hover {
-  background: #f7fafc;
 }
 .interval-group-editor {
   padding: 10px 10px 1px;
@@ -2343,32 +2217,9 @@ button {
 .short-series-sled input {
   accent-color: #477fa7;
 }
-.app-shell {
-  background: #f4f7f4;
-}
-.nav-item.active {
-  background: #eaf3ec;
-  color: #42694d;
-}
-.nav-item.active .nav-icon {
-  color: #5d8967;
-}
-.button.primary {
-  background: #5b8064;
-  border-color: #5b8064;
-}
-.button.primary:hover {
-  background: #4f7358;
-  border-color: #4f7358;
-}
 .button.secondary:hover {
   border-color: #bfd2c2;
   background: #f8fbf8;
-}
-.phase-badge,
-.example-tag {
-  background: #edf4ee;
-  color: #57765f;
 }
 .active-prep-card {
   border-color: #dfe9e0;
@@ -2378,28 +2229,13 @@ button {
   background: #eaf3eb;
   color: #54765c;
 }
-.coach-athlete-chip.selected {
-  border-color: #a8c3ac;
-  background: #f0f6f0;
-}
 .coach-workout-card:hover,
 .practical-day-card:hover {
   border-color: #afc8b2;
   background: #f4f9f4;
 }
-.coach-workout-card.empty {
-  background: #fbfdfb;
-}
 .coach-workout-card.empty > b {
   color: #57745e;
-}
-.coach-save-notice {
-  border-color: #d8e8d8;
-  background: #eff7ef;
-  color: #4f7657;
-}
-.nav-item.active:hover {
-  background: #e3efe5;
 }
 .line-chart .chart-line {
   stroke: #79a884;
@@ -2408,24 +2244,6 @@ button {
   background: #edf5ee;
   border-color: #aac6ae;
   color: #53765a;
-}
-.button.primary:focus-visible,
-.nav-item:focus-visible,
-.coach-athlete-chip:focus-visible,
-.coach-workout-card:focus-visible {
-  outline: 2px solid #88aa8c;
-  outline-offset: 2px;
-}
-.coach-practical-section {
-  background: linear-gradient(125deg, #eff7ef 0%, #fbfdfb 48%, #fff 100%);
-  border-color: #dce9dd;
-}
-.coach-theory-section {
-  background: linear-gradient(125deg, #f0f6f2 0%, #fff 68%);
-}
-.new-week-section {
-  background: linear-gradient(110deg, #f4f8ed 0%, #fff 78%);
-  border-color: #e2eadb;
 }
 .coach-athlete-chip.selected .mini-avatar {
   background: #dcebdd;
@@ -2440,46 +2258,6 @@ button {
 .practical-day-card:nth-child(5n) {
   background: #fbf8f1;
 }
-.coach-workout-card:nth-child(4n + 1) {
-  border-top: 3px solid #77a982;
-}
-.coach-workout-card:nth-child(4n + 2) {
-  border-top: 3px solid #85aeb5;
-}
-.coach-workout-card:nth-child(4n + 3) {
-  border-top: 3px solid #c1a06d;
-}
-.coach-workout-card:nth-child(4n) {
-  border-top: 3px solid #9e8bb3;
-}
-.coach-workout-card.empty {
-  border-top: 3px solid #c7d9c9;
-}
-.coach-total-strip .coach-total:nth-child(1) b {
-  color: #4f7856;
-}
-.coach-total-strip .coach-total:nth-child(2) b {
-  color: #4f747d;
-}
-.coach-total-strip .coach-total:nth-child(3) b {
-  color: #86683a;
-}
-.coach-total-strip .coach-total:nth-child(4) b {
-  color: #796789;
-}
-.coach-athlete-chip:not(.selected):hover {
-  background: #f6faf6;
-  border-color: #cadbc9;
-}
-.profile-preparation-panel {
-  background: linear-gradient(145deg, #f2f8f1, #fff 70%);
-}
-.profile-marks-panel {
-  background: linear-gradient(145deg, #f6f8f1, #fff 75%);
-}
-.profile-links-panel {
-  background: linear-gradient(145deg, #f1f7f6, #fff 75%);
-}
 .coach-stats .stat-card:nth-child(1) {
   background: linear-gradient(145deg, #f0f7f0, #fff 75%);
 }
@@ -2489,147 +2267,11 @@ button {
 .coach-stats .stat-card:nth-child(3) {
   background: linear-gradient(145deg, #faf6ed, #fff 75%);
 }
-.coach-practical-section .eyebrow {
-  color: #58755d;
-}
-.coach-theory-section .eyebrow {
-  color: #597276;
-}
-.new-week-section .eyebrow {
-  color: #776d4c;
-}
-.app-shell {
-  background: #eef4ef;
-}
-.button.primary {
-  background: #467451;
-  border-color: #467451;
-  color: #fff;
-}
-.button.primary:hover {
-  background: #3c6546;
-  border-color: #3c6546;
-}
-.nav-item.active {
-  background: #dcebdd;
-  color: #31583a;
-}
-.nav-item.active .nav-icon {
-  color: #437c4e;
-}
-.coach-practical-section {
-  background: linear-gradient(130deg, #e5f1e5 0%, #f2f8f2 48%, #fff 100%);
-  border-color: #cbdccb;
-}
-.coach-theory-section {
-  background: linear-gradient(130deg, #e8f1ef 0%, #f3f8f6 42%, #fff 100%);
-  border-color: #d0e0da;
-}
-.new-week-section {
-  background: linear-gradient(115deg, #f6edda 0%, #fcf8ef 52%, #fff 100%);
-  border-color: #e7d9b8;
-}
-.coach-athlete-picker {
-  background: linear-gradient(110deg, #f0edf7 0%, #faf9fc 55%, #fff 100%);
-  border-color: #ddd7e9;
-}
-.coach-athlete-chip.selected {
-  background: #dfeee0;
-  border-color: #81a985;
-  box-shadow: 0 0 0 1px #81a985 inset;
-}
-.coach-athlete-chip.selected b {
-  color: #345d3b;
-}
-.practical-day-card:nth-child(7n + 1) {
-  background: #eaf4e9;
-  border-color: #d0e3d0;
-}
-.practical-day-card:nth-child(7n + 2) {
-  background: #e8f2f3;
-  border-color: #cfe0e1;
-}
-.practical-day-card:nth-child(7n + 3) {
-  background: #f6f0df;
-  border-color: #e8ddbc;
-}
-.practical-day-card:nth-child(7n + 4) {
-  background: #f1eefa;
-  border-color: #ddd5ed;
-}
-.practical-day-card:nth-child(7n + 5) {
-  background: #f8ece8;
-  border-color: #ebd5cd;
-}
-.practical-day-card:nth-child(7n + 6) {
-  background: #eaf0f8;
-  border-color: #d1dceb;
-}
-.practical-day-card:nth-child(7n) {
-  background: #eef3e7;
-  border-color: #dbe5ca;
-}
-.practical-day-card > b {
-  color: #405447;
-}
-.practical-day-card > strong {
-  color: #30483a;
-}
-.practical-day-card > span {
-  color: #53665a;
-}
-.coach-workout-card:nth-child(4n + 1) {
-  border-top: 4px solid #5e9668;
-  background: #f0f7ef;
-}
-.coach-workout-card:nth-child(4n + 2) {
-  border-top: 4px solid #55949b;
-  background: #edf6f6;
-}
-.coach-workout-card:nth-child(4n + 3) {
-  border-top: 4px solid #b68c46;
-  background: #faf5e9;
-}
-.coach-workout-card:nth-child(4n) {
-  border-top: 4px solid #927ca9;
-  background: #f4f0f8;
-}
-.coach-workout-card.empty {
-  border: 1px dashed #9bb99e;
-  border-top: 4px solid #6e9873;
-  background: #edf5ed;
-}
-.coach-workout-card > b {
-  color: #34483a;
-}
-.coach-workout-description {
-  color: #53645a;
-}
-.coach-workout-metrics {
-  color: #425a47;
-}
 .coach-total small {
   color: #647268;
 }
 .coach-total b {
   font-size: var(--text-base);
-}
-.coach-practical-section .eyebrow {
-  color: #3f7048;
-}
-.coach-theory-section .eyebrow {
-  color: #416f72;
-}
-.new-week-section .eyebrow {
-  color: #856a2f;
-}
-.coach-athlete-picker .eyebrow {
-  color: #76608e;
-}
-.coach-save-notice {
-  border-color: #a9cdaa;
-  background: #e4f2e4;
-  color: #355e3c;
 }
 .phase-select select:focus,
 .workout-editor-modal input:focus,
@@ -2641,47 +2283,6 @@ button {
 .coach-athlete-chip:not(.selected):hover {
   background: #eaf3ec;
   border-color: #a9c5ad;
-}
-.overview-total {
-  background: #deeddf;
-  color: #355e3d;
-  border-left: 4px solid #669a6e;
-}
-.overview-row:hover {
-  background: #edf5ed;
-  border-color: #c7dbc8;
-}
-.profile-preparation-panel {
-  background: linear-gradient(145deg, #e8f3e7, #f7fbf7 67%, #fff);
-  border-color: #d0e2d0;
-}
-.profile-marks-panel {
-  background: linear-gradient(145deg, #f3f1e4, #faf9f2 68%, #fff);
-  border-color: #e5dfc9;
-}
-.profile-links-panel {
-  background: linear-gradient(145deg, #e6f2f0, #f5faf8 68%, #fff);
-  border-color: #cfe1dc;
-}
-.app-shell {
-  background: #e8f0e9;
-}
-.button.primary {
-  background: #268344;
-  border-color: #268344;
-  box-shadow: 0 2px 5px #1d60331f;
-}
-.button.primary:hover {
-  background: #1d7138;
-  border-color: #1d7138;
-}
-.nav-item.active {
-  background: #cce9d0;
-  color: #245c31;
-  box-shadow: inset 3px 0 #31934c;
-}
-.nav-item.active .nav-icon {
-  color: #23803b;
 }
 .coach-practical-section {
   background: linear-gradient(125deg, #cfead1 0%, #e6f3e4 42%, #f9fcf8 100%);
@@ -2742,6 +2343,7 @@ button {
   color: #263e2b;
 }
 .practical-day-card > span {
+  white-space: nowrap;
   color: #405c45;
 }
 .coach-workout-card:nth-child(4n + 1) {
@@ -2769,9 +2371,11 @@ button {
   color: #263e2b;
 }
 .coach-workout-description {
+  min-height: 31px;
   color: #405849;
 }
 .coach-workout-metrics {
+  align-self: end;
   color: #2d5735;
 }
 .coach-total-strip .coach-total:nth-child(1) b {
@@ -2799,11 +2403,16 @@ button {
   color: #69468b;
 }
 .coach-save-notice {
+  z-index: 4;
+  bottom: 20px;
+  right: 26px;
   border-color: #8fc294;
   background: #d4eed6;
   color: #225c2e;
 }
 .overview-total {
+  top: 0;
+  position: sticky;
   background: #cde9cf;
   color: #245c31;
   border-left: 5px solid #2c9144;
@@ -2838,11 +2447,6 @@ button {
 .practical-log-card > span {
   white-space: normal;
   line-height: 1.4;
-}
-.practical-empty-state {
-  margin: 14px 0 4px;
-  color: #67716d;
-  font-size: var(--text-sm);
 }
 .practical-log-list {
   display: grid;
@@ -3008,9 +2612,11 @@ button {
     700 var(--text-md) Manrope,
     sans-serif;
 }
+.phase-workout-group > summary small {
+  color: #627263;
+}
 .phase-workout-group > summary small,
 .phase-week > summary small {
-  color: #627263;
   font:
     500 var(--text-xs) "DM Sans",
     sans-serif;
@@ -3455,7 +3061,6 @@ button {
     width: min(290px, calc(100vw - 48px));
     transform: translateX(-105%);
     transition: transform 0.22s ease;
-    box-shadow: 8px 0 28px #172b401a;
     z-index: 7;
   }
   .sidebar.mobile-open {
@@ -3485,9 +3090,7 @@ button {
     padding: 0 16px;
   }
   .breadcrumb {
-    min-width: 0;
     font-size: var(--text-sm);
-    white-space: nowrap;
   }
   .breadcrumb span {
     margin: 0 5px;
@@ -3546,7 +3149,6 @@ button {
   outline-offset: 2px;
 }
 .workout-status-indicator {
-  display: inline-block;
   width: 14px;
   height: 14px;
   flex: 0 0 14px;
@@ -3588,7 +3190,6 @@ button {
 }
 .workout-template-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   gap: 12px;
 }
 .workout-template-card {
@@ -4062,9 +3663,6 @@ button {
   .coach-columns,
   .profile-grid {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .coach-card {
-    flex-wrap: wrap;
   }
   .coach-card > .coach-info {
     flex: 1 1 calc(100% - 64px);
@@ -4812,4 +4410,879 @@ button {
 .attendance-cell.gray {
   background: #eef1f3;
   color: #63707e;
+}
+/*  ── Antes en vivid.css ──  */ /* Edurance visual refresh: vivid accents, crisp surfaces and stronger hierarchy. */
+:root {
+  text-rendering: optimizeLegibility;
+  font-synthesis: none;
+  color: #14243a;
+  background: #f3f5f2;
+}
+
+body {
+  color: var(--ink);
+  background: #f3f5f2;
+}
+.app-shell {
+  background: #f3f5f2;
+}
+
+/* Deep ink navigation gives the bright active state a clear anchor. */
+.sidebar {
+  color: #f6f8fb;
+  background: #26384c;
+  border-right: 0;
+  box-shadow: 8px 0 28px #14243a12;
+}
+.brand {
+  color: #fff;
+}
+.brand-mark {
+  color: #26384c;
+  background: var(--lime);
+  border-radius: 10px;
+}
+.brand-dot {
+  color: var(--lime);
+}
+.workspace-label,
+.nav-label {
+  color: #a7b4c4;
+}
+.role-switch {
+  background: #34485e;
+}
+.role-switch button {
+  color: #c0cad5;
+}
+.role-switch button.selected {
+  background: var(--lime);
+  color: #14243a;
+  box-shadow: none;
+}
+.nav-item {
+  color: #d3dbe4;
+}
+.nav-icon {
+  color: #a4b2c2;
+}
+.nav-arrow {
+  color: #8494a8;
+}
+.nav-item.active,
+.nav-item.active:hover {
+  color: #26384c;
+  background: var(--lime);
+  box-shadow: inset 3px 0 #e98773;
+}
+.nav-item.active .nav-icon {
+  color: #26384c;
+}
+.side-bottom {
+  border-color: #34455b;
+}
+.side-bottom small {
+  color: #a7b4c4;
+}
+.mini-avatar {
+  color: #14243a;
+  background: var(--lime);
+}
+
+.topbar {
+  background: #fff;
+  border-color: var(--line);
+}
+.breadcrumb {
+  color: #616e83;
+}
+.breadcrumb b {
+  color: var(--ink);
+}
+.demo-pill {
+  color: #394b61;
+  background: #f7f8f6;
+  border-color: #dce2e4;
+}
+.demo-pill i {
+  background: var(--coral);
+}
+.top-avatar {
+  color: #fff;
+  background: var(--blue);
+}
+
+.content {
+  color: var(--ink);
+}
+.eyebrow {
+  color: #526176;
+}
+.page-heading h1,
+.dashboard-heading h1 {
+  color: var(--ink);
+}
+.page-heading p,
+.dashboard-heading p {
+  color: #526176;
+}
+.dashboard-heading {
+  position: relative;
+  padding: 4px 0 5px 17px;
+}
+.dashboard-heading::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 2px;
+  bottom: 2px;
+  width: 5px;
+  border-radius: 5px;
+  background: var(--coral);
+}
+.dashboard-shortcuts {
+  gap: 14px;
+}
+.dashboard-card {
+  min-height: 190px;
+  border: 1px solid #dce2e4;
+  border-radius: 13px;
+  box-shadow: 0 5px 18px #14243a0b;
+}
+.dashboard-card.blue {
+  background: #e7edff;
+  border-color: #d7e0ff;
+  color: var(--ink);
+}
+.dashboard-card.blue .dashboard-card-icon {
+  color: #fff;
+  background: var(--blue);
+}
+.dashboard-card.blue .dashboard-card-copy > span {
+  color: var(--muted-ink);
+}
+.dashboard-card.blue .dashboard-card-action {
+  color: #4267cf;
+}
+.dashboard-card.green {
+  background: #fff;
+  border-top: 3px solid #bad46b;
+}
+.dashboard-card.green .dashboard-card-icon {
+  color: #536d1a;
+  background: #edf5d8;
+}
+.dashboard-card.green .dashboard-card-copy > span {
+  color: var(--muted-ink);
+}
+.dashboard-card.green .dashboard-card-action {
+  color: var(--blue);
+}
+.dashboard-card.amber {
+  background: #fff7f3;
+  border-top: 3px solid var(--coral);
+}
+.dashboard-card.amber .dashboard-card-icon {
+  color: #a84e3b;
+  background: #fbe4dc;
+}
+.dashboard-card.amber .dashboard-card-copy > span {
+  color: var(--muted-ink);
+}
+.dashboard-card.amber .dashboard-card-action {
+  color: #c04436;
+}
+.dashboard-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px #20314914;
+}
+.dashboard-card.blue:hover {
+  background: #dce5ff;
+}
+.dashboard-week,
+.panel,
+.week-board,
+.weekly-summary,
+.wellness,
+.data-card,
+.stat-card,
+.coach-card,
+.empty-card {
+  border-color: var(--line);
+  border-radius: 12px;
+  box-shadow: 0 4px 16px #14243a08;
+}
+.dashboard-week-heading h2,
+.summary-top h2,
+.wellness-heading h2 {
+  color: var(--ink);
+}
+.dashboard-week-heading p,
+.dashboard-week-heading h2 span {
+  color: #526176;
+}
+.dashboard-week-days {
+  border-color: var(--line);
+  border-radius: 9px;
+}
+.dashboard-day {
+  border-color: #e0e5e7;
+}
+.dashboard-day-date {
+  background: #f5f7f5;
+  border-color: #e0e5e7;
+}
+.dashboard-day-date b {
+  color: #24364d;
+}
+.dashboard-day-date small {
+  color: #5c6c80;
+}
+.dashboard-day-type {
+  color: #14243a;
+}
+.dashboard-day.amber .dashboard-day-type {
+  background: #ffd889;
+}
+.dashboard-day.blue .dashboard-day-type {
+  background: #a9c4ff;
+}
+.dashboard-day.yellow .dashboard-day-type {
+  background: #e7f77e;
+}
+.dashboard-day.rest .dashboard-day-type {
+  background: #dce2e5;
+}
+.dashboard-day.pink .dashboard-day-type {
+  background: #ffc1b5;
+}
+.dashboard-day.navy .dashboard-day-type {
+  background: #b7c8dc;
+}
+.dashboard-day-session {
+  color: #394b61;
+}
+.dashboard-day-metrics {
+  background: #f0f5dc;
+  border-color: #e4ebc8;
+}
+.dashboard-day-metrics span {
+  color: #4b5a2c;
+  font-weight: 700;
+}
+.dashboard-day-metrics span + span {
+  border-color: #e0e8c4;
+}
+.dashboard-day-state {
+  color: #46566a;
+}
+.dashboard-summary {
+  border-color: var(--line);
+  border-radius: 9px;
+}
+.dashboard-summary-title {
+  background: #e8edf3;
+  color: #31455c;
+  border-color: var(--line);
+}
+.dashboard-summary th {
+  color: #526176;
+}
+.dashboard-summary td {
+  color: #33455a;
+}
+.dashboard-summary td.total {
+  background: #f0f5dc;
+  color: #46552a;
+}
+
+.button {
+  border-radius: 8px;
+  border-color: #cbd4da;
+  color: #25374d;
+}
+.button.primary {
+  color: #fff;
+  background: var(--blue);
+  border-color: var(--blue);
+  box-shadow: 0 3px 8px #2358f52e;
+}
+.button.primary:hover {
+  color: #fff;
+  background: var(--blue-dark);
+  border-color: var(--blue-dark);
+}
+.text-button,
+.dashboard-card-action {
+  color: var(--blue);
+}
+.phase-badge,
+.example-tag {
+  color: #26370a;
+  background: #e8f5a7;
+}
+.wellness-value.sleep {
+  color: #bf4539;
+}
+.wellness-value.soreness {
+  color: #39713f;
+}
+.wellness-value.stress {
+  color: #344d86;
+}
+.scale button.sleep.filled {
+  background: var(--coral);
+}
+.scale button.soreness.filled {
+  background: #69a84d;
+}
+.scale button.stress.filled {
+  background: #5978d4;
+}
+
+.profile-preparation-list,
+.managed-preparation-list {
+  display: grid;
+  gap: 9px;
+}
+.profile-preparation-item,
+.managed-preparation {
+  padding: 12px 13px;
+  border: 1px solid #e0e5e5;
+  border-radius: 9px;
+  background: #fff;
+}
+.profile-preparation-item-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+.profile-preparation-item-heading strong,
+.managed-preparation strong {
+  color: #26384c;
+  font:
+    700 var(--text-md) Manrope,
+    sans-serif;
+}
+.profile-preparation-item-heading span {
+  padding: 4px 7px;
+  border-radius: 20px;
+  background: #edf2df;
+  color: #536a26;
+  font-size: var(--text-xs);
+  font-weight: 700;
+}
+.profile-preparation-details {
+  margin-top: 4px;
+}
+.profile-preparation-details > div {
+  padding: 7px 0;
+  border-color: #edf0ef;
+}
+.profile-preparation-details dt {
+  color: #616f81;
+}
+.profile-preparation-details dd {
+  color: #33465c;
+}
+.managed-preparation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.managed-preparation > div {
+  display: grid;
+  gap: 5px;
+}
+.managed-preparation span {
+  color: #616f81;
+  font-size: var(--text-sm);
+}
+.preparation-create-panel .panel-title {
+  margin-bottom: 14px;
+}
+.preparation-create-panel .field-label {
+  color: #526176;
+}
+.preparation-create-panel button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.conditioning-block {
+  margin: 9px 0;
+  padding: 11px 12px 1px;
+  border: 1px solid #e0e5e5;
+  border-radius: 9px;
+  background: #fff;
+}
+.conditioning-block .field-label {
+  color: #526176;
+}
+.conditioning-fieldset > legend {
+  color: #33465c;
+}
+.effort-target-fieldset {
+  padding: 13px 12px 3px;
+  border: 1px solid #dce4ec;
+  border-radius: 9px;
+  background: #f7f9fc;
+}
+.effort-target-fieldset > legend {
+  padding: 0 6px;
+  color: #334b77;
+  font-weight: 700;
+}
+.effort-target-fieldset .help-text {
+  margin: -2px 0 10px;
+}
+.session-effort-range {
+  display: grid;
+  gap: 0;
+  margin-top: 15px;
+  padding: 13px 14px;
+  border: 1px solid #dde5ed;
+  border-radius: 9px;
+  background: #f5f8fc;
+}
+.session-effort-range h3 {
+  margin: 0 0 8px;
+  color: #334b77;
+  font:
+    700 var(--text-sm) Manrope,
+    sans-serif;
+}
+.session-range-values {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 0;
+  border-top: 1px solid #e3e9f0;
+  color: #4f6074;
+  font-size: var(--text-sm);
+}
+.session-range-values strong {
+  color: #263d63;
+  font-size: var(--text-sm);
+}
+.session-range-values small {
+  color: #616f82;
+  font-size: var(--text-xs);
+}
+.profile-preparation-summary {
+  display: grid;
+  gap: 4px;
+  padding: 10px 12px;
+  margin: 0 0 9px;
+  border-radius: 8px;
+  background: #f4f7f0;
+}
+.profile-preparation-summary strong {
+  color: #33465c;
+  font:
+    700 var(--text-sm) Manrope,
+    sans-serif;
+}
+.profile-preparation-summary span,
+.profile-objective-date {
+  color: #616f81;
+  font-size: var(--text-xs);
+}
+.managed-objective {
+  margin-left: 14px;
+  background: #fbfcfa;
+}
+.date-picker {
+  position: relative;
+  width: 100%;
+}
+.date-picker-trigger {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 38px;
+  margin-top: 6px;
+  padding: 8px 10px;
+  border: 1px solid #d5dde2;
+  border-radius: 7px;
+  background: #fff;
+  color: #33465c;
+  text-align: left;
+  font-size: var(--text-sm);
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.date-picker-trigger:hover,
+.date-picker-trigger.is-open {
+  border-color: #91a9d4;
+  box-shadow: 0 0 0 2px #5278df1a;
+}
+.date-picker-icon {
+  color: #3c67db;
+  font-size: var(--text-xl);
+  line-height: 1;
+}
+.date-picker-placeholder {
+  color: #636f7d;
+}
+.date-picker-chevron {
+  margin-left: auto;
+  color: #616e83;
+  font-size: var(--text-lg);
+}
+.date-picker-popover {
+  position: fixed;
+  z-index: 1000;
+  max-width: calc(100vw - 24px);
+  max-height: calc(100vh - 24px);
+  overflow-y: auto;
+  padding: 12px;
+  border: 1px solid #dce3e8;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 14px 35px #1c2f4724;
+}
+.date-picker-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 9px;
+}
+.date-picker-header strong {
+  color: #26384c;
+  font:
+    700 var(--text-md) Manrope,
+    sans-serif;
+  text-transform: capitalize;
+}
+.date-picker-month-arrow {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid #e3e8eb;
+  border-radius: 7px;
+  background: #f8f9f7;
+  color: #40546b;
+  font-size: 20px;
+  line-height: 1;
+}
+.date-picker-month-arrow:hover {
+  border-color: #b9c8e9;
+  background: #f0f4ff;
+  color: #4267cf;
+}
+.date-picker-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 3px;
+}
+.date-picker-weekday {
+  display: grid;
+  place-items: center;
+  height: 27px;
+  color: #63707f;
+  font-size: var(--text-xs);
+  font-weight: 700;
+}
+.date-picker-day {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  justify-self: center;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #33465c;
+  font-size: var(--text-sm);
+}
+.date-picker-day:hover {
+  background: #edf1fb;
+  color: #355cc4;
+}
+.date-picker-day.outside-month {
+  color: #b5bec7;
+}
+.date-picker-day.today {
+  box-shadow: inset 0 0 0 1px #a8b9df;
+  color: #4267cf;
+  font-weight: 700;
+}
+.date-picker-day.selected,
+.date-picker-day.selected:hover {
+  background: #5278df;
+  color: #fff;
+  box-shadow: none;
+  font-weight: 700;
+}
+.date-picker-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 34px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #edf0f2;
+}
+.date-picker-footer button {
+  border: 0;
+  background: transparent;
+  color: #616f81;
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.date-picker-footer .date-picker-today {
+  color: #4267cf;
+}
+.date-picker-footer button:hover {
+  color: #1d45b7;
+}
+.session-conditioning-block {
+  display: grid;
+  gap: 4px;
+  padding: 9px 0;
+  border-top: 1px solid #e3e9f0;
+  color: #4f6074;
+  font-size: var(--text-sm);
+}
+.session-conditioning-block strong {
+  color: #263d63;
+  font-size: var(--text-sm);
+}
+.session-conditioning-block p {
+  margin: 0;
+  line-height: 1.5;
+}
+.session-conditioning-block small {
+  color: #616f82;
+}
+
+:focus-visible {
+  outline: 3px solid var(--coral);
+  outline-offset: 3px;
+}
+@media (max-width: 1180px) {
+  .content {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+  .topbar {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+  .dashboard-week-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dashboard-summary {
+    max-width: 420px;
+  }
+}
+
+/* Modo demostración: separado visualmente del menú real */
+.demo-mode {
+  margin: 34px -7px 6px;
+  padding: 9px 6px 10px;
+  border: 1px dashed #5a6f86;
+  border-radius: 10px;
+  background: #1d2c3d;
+}
+.demo-mode .workspace-label {
+  margin: 0 2px 8px;
+  color: #d5e99a;
+  letter-spacing: 1px;
+}
+.demo-mode-help {
+  display: block;
+  margin: 8px 2px 0;
+  color: #b9c5d2;
+  font-size: var(--text-xs);
+  line-height: 1.4;
+}
+.demo-mode .role-switch button {
+  padding: 8px 4px;
+}
+
+/* Barra superior en móvil: la miga de pan se recorta en vez de montarse sobre las acciones */
+@media (max-width: 1024px) {
+  .breadcrumb {
+    flex: 1;
+    min-width: 0;
+    margin-right: 10px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .breadcrumb .breadcrumb-area {
+    margin: 0;
+    color: inherit;
+  }
+  .top-actions {
+    flex: none;
+  }
+}
+@media (max-width: 760px) {
+  .breadcrumb .breadcrumb-area,
+  .breadcrumb .breadcrumb-sep {
+    display: none;
+  }
+}
+
+/* Error de validación en formularios (mismo tono que el aviso del bienestar en Inicio) */
+.form-error {
+  margin: 16px 0 0;
+  color: #a33a32;
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+/* Modo demostración: interruptor «Sin preparación» del atleta */
+.demo-plan-toggle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 2px 0;
+  color: #d5e0ea;
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+.demo-plan-toggle input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--lime);
+  cursor: pointer;
+}
+.find-coach-pending {
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border: 1px solid #e3e8d0;
+  border-radius: 8px;
+  background: #f7fbe9;
+  color: var(--ink);
+  font-size: var(--text-sm);
+}
+
+/* Buscar entrenador: filtros, recuento, acciones y ficha */
+.find-coach-select {
+  min-width: 170px;
+  border: 1px solid #e2e7eb;
+  border-radius: 6px;
+  background: #fff;
+  color: var(--ink);
+  padding: 9px 10px;
+  font-size: var(--text-sm);
+}
+.find-coach-count {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 12px;
+  color: var(--muted-ink);
+  font-size: var(--text-sm);
+}
+.coach-card-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-left: auto;
+  flex: none;
+}
+.coach-card-actions .button {
+  white-space: nowrap;
+}
+.coach-profile-list {
+  margin: 0;
+  padding-left: 18px;
+  color: #646f7c;
+  font-size: var(--text-sm);
+  line-height: 1.65;
+}
+.session-future-note {
+  align-self: center;
+  margin-right: auto;
+}
+@media (max-width: 760px) {
+  .find-coach-filters {
+    flex-wrap: wrap;
+  }
+  .find-coach-filters .search-field {
+    flex-basis: 100%;
+  }
+  .find-coach-select {
+    flex: 1;
+    min-width: 0;
+  }
+  .coach-card {
+    flex-wrap: wrap;
+  }
+  .coach-card-actions {
+    flex-direction: row;
+    width: 100%;
+    margin-left: 0;
+  }
+  .coach-card-actions .button {
+    flex: 1;
+  }
+}
+
+/* Buscar entrenador: opción de autopreparación del entrenador */
+.find-coach-self {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 0 16px;
+  padding: 14px 16px;
+  border: 1px solid #e3e8d0;
+  border-radius: 8px;
+  background: #f7fbe9;
+}
+.find-coach-self b,
+.find-coach-self small {
+  display: block;
+}
+.find-coach-self small {
+  margin-top: 4px;
+  color: var(--muted-ink);
+  font-size: var(--text-sm);
+}
+.empty-card .button.large + .button.large {
+  margin-top: 10px;
+}
+@media (max-width: 760px) {
+  .find-coach-self {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+/* % de la FC máxima (componente HrPercent): color de verde a rojo según el porcentaje */
+.hr-percent {
+  display: inline-block;
+  padding: 2px 7px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.hr-percent.empty {
+  padding: 0;
+  color: var(--muted-ink);
+  font-weight: 400;
+}
+.hr-percent small {
+  font-weight: 600;
+}
+
+/* La caja del modal recibe el foco al abrirse (2.2): sin contorno, el foco visible es para los controles. */
+.modal[tabindex="-1"]:focus {
+  outline: none;
 }

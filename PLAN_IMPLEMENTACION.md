@@ -219,7 +219,7 @@
   - Tipo de sesión: 7 colores, solo para el calendario.
   - Radios: `--r-sm: 6px`, `--r-lg: 12px`, `--r-pill: 999px`.
   - Sombra: una sola, para modal, popover y toast.
-- [ ] 3.3 (L) Fusionar las capas de tema: por cada selector repetido, dejar solo el valor final y borrar `vivid.css` cuando quede vacío. Hacerlo componente a componente, comprobando en el navegador.
+- [x] 3.3 (L) Fusionar las capas de tema: *(17 nov: `vivid.css` borrado y su contenido al final de `styles.css`. Eliminadas 230 declaraciones anuladas por reglas posteriores y 90 reglas vacías; ya no queda ningún par selector + propiedad fijado dos veces. Comparado el estilo calculado de 18 pantallas (vistas y modales de los tres roles) a 1440 y 375 px: sin diferencias. `.button.primary` pasa de 11 a 3 apariciones, todas con propiedades distintas.)* por cada selector repetido, dejar solo el valor final y borrar `vivid.css` cuando quede vacío. Hacerlo componente a componente, comprobando en el navegador.
 - [ ] 3.4 (L) Sustituir los hex por variables.
 - [ ] 3.5 (S) Dejar dos radios y quitar degradados y sombras decorativas.
 
