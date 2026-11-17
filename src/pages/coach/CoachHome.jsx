@@ -139,7 +139,7 @@ function GroupAttendancePanel({ currentWeek, trainingLogs, selectedWeek, setSele
         <div>
           <div className="eyebrow">CONTROL GRUPAL</div>
           <h2 style={{ margin: '4px 0 0' }}>Asistencia de la Semana {currentWeek?.number || CURRENT_WEEK}</h2>
-          <p style={{ margin: '4px 0 0', color: 'var(--muted-color)' }}>✓ Completado · ½ A medias · ✕ No realizado · — Pendiente</p>
+          <p style={{ margin: '4px 0 0', color: 'var(--ink-soft)' }}>✓ Completado · ½ A medias · ✕ No realizado · — Pendiente</p>
         </div>
         {setSelectedWeek && (
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -172,19 +172,19 @@ function GroupAttendancePanel({ currentWeek, trainingLogs, selectedWeek, setSele
         <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', minWidth: '600px' }}>
           <thead>
             <tr>
-              <th style={{ padding: '12px 8px', borderBottom: '1px solid var(--border-color)', width: '200px' }}>Entrenamiento</th>
-              {members.map(m => <th key={m.id} style={{ padding: '12px 8px', borderBottom: '1px solid var(--border-color)', fontSize: 'var(--text-base)', fontWeight: '600' }}>{m.name}</th>)}
+              <th style={{ padding: '12px 8px', borderBottom: '1px solid var(--line)', width: '200px' }}>Entrenamiento</th>
+              {members.map(m => <th key={m.id} style={{ padding: '12px 8px', borderBottom: '1px solid var(--line)', fontSize: 'var(--text-base)', fontWeight: '600' }}>{m.name}</th>)}
             </tr>
           </thead>
           <tbody>
-            {daysWithWorkouts.length === 0 && <tr><td colSpan={members.length + 1} style={{ padding: '16px', textAlign: 'center', color: 'var(--muted-color)' }}>No hay entrenamientos planificados esta semana.</td></tr>}
+            {daysWithWorkouts.length === 0 && <tr><td colSpan={members.length + 1} style={{ padding: '16px', textAlign: 'center', color: 'var(--ink-soft)' }}>No hay entrenamientos planificados esta semana.</td></tr>}
             {daysWithWorkouts.map(day => (
               <tr key={day.day}>
-                <td style={{ padding: '12px 8px', borderBottom: '1px solid var(--border-color)', fontSize: 'var(--text-lg)' }}><b>{day.day}</b><br/><small style={{ color: 'var(--muted-color)' }}>{day.type}</small></td>
+                <td style={{ padding: '12px 8px', borderBottom: '1px solid var(--line)', fontSize: 'var(--text-lg)' }}><b>{day.day}</b><br/><small style={{ color: 'var(--ink-soft)' }}>{day.type}</small></td>
                 {members.map(m => {
                   const status = getStatus(m.id, day);
                   return (
-                    <td key={m.id} style={{ padding: '12px 8px', borderBottom: '1px solid var(--border-color)' }}>
+                    <td key={m.id} style={{ padding: '12px 8px', borderBottom: '1px solid var(--line)' }}>
                       <div className={`attendance-cell ${status}`} role="img" aria-label={`${m.name}, ${day.day}: ${attendanceLabels[status]}`} title={attendanceLabels[status]}>
                         <span aria-hidden="true">{attendanceGlyphs[status]}</span>
                       </div>

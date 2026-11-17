@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { polyfill } from 'mobile-drag-drop';
 import 'mobile-drag-drop/default.css';
 import App from './routes/App.jsx';
+import './styles/tokens.css';
 import './styles.css';
 import './vivid.css';
 

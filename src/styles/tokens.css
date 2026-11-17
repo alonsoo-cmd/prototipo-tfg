@@ -1,0 +1,80 @@
+/*
+ * Tokens de diseño de Edurance (Fase 3.2).
+ * Única fuente de colores, radios, sombra y tipografía. Se carga antes que el resto del CSS.
+ * Los valores reproducen el aspecto actual: el rediseño (Fase 4) se hará cambiando estos valores.
+ */
+:root {
+  /* ── Color base ── */
+  --ink: #203149;          /* texto principal */
+  --ink-soft: #616f81;     /* texto secundario */
+  --bg: #f3f5f2;           /* fondo de la aplicación */
+  --surface: #fff;         /* paneles, tarjetas y modales */
+  --line: #e0e5e5;         /* bordes y separadores */
+
+  /* ── Menú lateral ── */
+  --nav-bg: #26384c;
+  --nav-ink: #d3dbe4;
+
+  /* ── Acento (marca, elemento activo del menú) ── */
+  --accent: #d5e99a;       /* lima */
+  --accent-ink: #26384c;   /* texto sobre lima */
+
+  /* ── Acción principal (botón primario). En 4.1 pasará a tinta (D4). ── */
+  --action: #5278df;
+  --action-hover: #4267cf;
+
+  /* ── Aviso (cambios sin guardar, alertas, foco visible) ── */
+  --alert: #e98773;
+
+  /* ── Estado de una sesión: completado, a medias, no realizado ── */
+  --ok: #4caf60;
+  --warn: #efc54b;
+  --bad: #df6262;
+
+  /*
+   * ── Tipo de sesión (solo para el calendario y las plantillas) ──
+   * Siete familias. En 3.4 las 13 categorías de `workoutColor` se agrupan así:
+   *   easy:    Rodaje, Bicicleta, Long run, Acondicionamiento
+   *   quality: Cambios, Umbral, Cuestas
+   *   series:  Series largas y cortas
+   *   race:    Competición
+   *   gym:     Gimnasio
+   *   test:    Test
+   *   rest:    Descanso
+   */
+  --session-easy: #5e9668;
+  --session-quality: #c97d3e;
+  --session-series: #927ca9;
+  --session-race: #b86d78;
+  --session-gym: #6487b0;
+  --session-test: #727fb3;
+  --session-rest: #a2a9ad;
+
+  /* ── Radios ── */
+  --r-sm: 6px;
+  --r-lg: 12px;
+  --r-pill: 999px;
+
+  /* ── Sombra: una sola, para modal, popover y toast ── */
+  --shadow: 0 14px 35px #1c2f4724;
+
+  /* ── Tipografía. Escala con mínimo de 12 px (legibilidad en móvil y al aire libre). ── */
+  --font-sans: "DM Sans", Inter, system-ui, sans-serif;
+  --font-display: Manrope, sans-serif; /* se elimina en 4.2 (D5) */
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-md: 14px;
+  --text-base: 15px;
+  --text-lg: 16px;
+  --text-xl: 17px;
+
+  /*
+   * ── Alias de los nombres antiguos ──
+   * Se mantienen hasta que 3.3/3.4 sustituyan sus usos; después se borran.
+   */
+  --muted-ink: var(--ink-soft);
+  --blue: var(--action);
+  --blue-dark: var(--action-hover);
+  --lime: var(--accent);
+  --coral: var(--alert);
+}

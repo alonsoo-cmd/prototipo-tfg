@@ -290,7 +290,7 @@ export default function PreparationPage({ initialAthleteId = null, hasOwnPlan = 
               <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', flexWrap: 'wrap' }}>
                 <b>{item.day}</b>
                 <span>{formatShortDate(item.date)}</span>
-                <small style={{ color: 'var(--muted-color)', fontSize: 'var(--text-sm)' }}>Semana {item.preparationWeek}</small>
+                <small style={{ color: 'var(--ink-soft)', fontSize: 'var(--text-sm)' }}>Semana {item.preparationWeek}</small>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '4px', flexWrap: 'wrap' }}>
                 <span style={{
@@ -408,7 +408,7 @@ export default function PreparationPage({ initialAthleteId = null, hasOwnPlan = 
         <b>Semana {day.preparationWeek} · {day.day} ({formatShortDate(day.date)}) · {day.type}</b>
         <span>{day.distance ? format(day.distance) : '—'} km · {day.minutes || '—'} min · {isCyclingWorkout(day.type) ? `Velocidad ${day.speed || calculateSpeed(day.minutes, day.distance) || '—'} km/h` : `Ritmo ${day.pace || '—'} min/km`} · FC {day.averageHr || '—'} ppm · {day.status}</span>
         <span>Fatiga {day.fatigue || '—'} · Irritabilidad {day.mood || '—'} · Agujetas {day.soreness || '—'} · Mal descanso {day.sleep || '—'} · Estrés {day.stress || '—'} · WT {day.wellbeingTotal || '—'}/50</span>
-        {day.notes && <span style={{ color: 'var(--muted-color)', fontStyle: 'italic' }}>“{day.notes}”</span>}
+        {day.notes && <span style={{ color: 'var(--ink-soft)', fontStyle: 'italic' }}>“{day.notes}”</span>}
       </div>)}
       {!completedHistory.length && <p className="practical-empty-state">El atleta todavía no ha registrado entrenamientos.</p>}
     </OverviewModal>}

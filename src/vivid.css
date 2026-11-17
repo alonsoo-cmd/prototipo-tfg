@@ -2,13 +2,6 @@
 :root {
   color: #14243a;
   background: #f3f5f2;
-  --ink: #203149;
-  --muted-ink: #616f81;
-  --line: #e0e5e5;
-  --blue: #5278df;
-  --blue-dark: #4267cf;
-  --lime: #d5e99a;
-  --coral: #e98773;
 }
 
 body { color: var(--ink); background: #f3f5f2; }

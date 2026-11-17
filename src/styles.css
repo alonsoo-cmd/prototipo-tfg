@@ -1,13 +1,4 @@
 @import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap");
-/* Escala tipográfica: ningún texto por debajo de 12px (legibilidad en móvil y al aire libre). */
-:root {
-  --text-xs: 12px;
-  --text-sm: 13px;
-  --text-md: 14px;
-  --text-base: 15px;
-  --text-lg: 16px;
-  --text-xl: 17px;
-}
 :root {
   font-family: "DM Sans", Inter, system-ui, sans-serif;
   color: #202a37;
