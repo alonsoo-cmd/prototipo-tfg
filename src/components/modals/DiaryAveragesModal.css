@@ -9,9 +9,9 @@
   gap: 0;
   margin: 0 0 16px;
   padding: 3px;
-  border: 1px solid #e1e7eb;
+  border: 1px solid var(--nav-ink-t70);
   border-radius: 8px;
-  background: #f5f7f9;
+  background: var(--line-t30);
 }
 
 .averages-mode-toggle button {
@@ -20,19 +20,19 @@
   border: none;
   border-radius: 6px;
   background: transparent;
-  color: #5f7083;
+  color: var(--ink-soft);
   font: 600 var(--text-sm) 'DM Sans', sans-serif;
   cursor: pointer;
   transition: all 0.15s;
 }
 
 .averages-mode-toggle button:hover {
-  color: #3b5468;
+  color: var(--session-gym-s70);
 }
 
 .averages-mode-toggle button.active {
-  background: #fff;
-  color: #2d4155;
+  background: white;
+  color: var(--ink-t90);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
 }
 
@@ -53,19 +53,19 @@
 }
 
 .averages-period-nav strong {
-  color: #2d4155;
+  color: var(--ink-t90);
   font: 700 var(--text-lg) Manrope, sans-serif;
 }
 
 .averages-period-nav small {
-  color: #636f7d;
+  color: var(--ink-soft);
   font-size: var(--text-sm);
 }
 
 .averages-days-count {
   text-align: center;
   margin: 0 0 18px;
-  color: #64707c;
+  color: var(--ink-soft);
   font-size: var(--text-sm);
 }
 
@@ -78,20 +78,20 @@
 
 .averages-block {
   padding: 14px;
-  border: 1px solid #e8edf0;
+  border: 1px solid var(--line-t70);
   border-radius: 8px;
 }
 
 .averages-block-title {
   margin: 0 0 12px;
-  color: #536578;
+  color: var(--ink-t70);
   font: 700 var(--text-sm) Manrope, sans-serif;
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
 
 .averages-block-title small {
-  color: #64707c;
+  color: var(--ink-soft);
   font-weight: 500;
   text-transform: none;
   letter-spacing: 0;
@@ -113,32 +113,32 @@
   flex-direction: column;
   gap: 5px;
   padding: 10px 11px;
-  border: 1px solid #edf0f2;
+  border: 1px solid var(--ink-soft-t10);
   border-radius: 6px;
-  background: #fafbfc;
+  background: var(--nav-ink-t10);
 }
 
 .avg-metric-label {
-  color: #636f7d;
+  color: var(--ink-soft);
   font-size: var(--text-xs);
   font-weight: 500;
 }
 
 .avg-metric-value {
-  color: #2d4155;
+  color: var(--ink-t90);
   font: 700 18px Manrope, sans-serif;
 }
 
 .avg-metric-value small {
-  color: #64707c;
+  color: var(--ink-soft);
   font: 500 var(--text-xs) 'DM Sans', sans-serif;
 }
 
 .averages-totals {
   margin-top: 10px;
   padding-top: 10px;
-  border-top: 1px solid #edf0f2;
-  color: #5f7083;
+  border-top: 1px solid var(--ink-soft-t10);
+  color: var(--ink-soft);
   font-size: var(--text-sm);
   font-weight: 600;
 }
@@ -157,14 +157,14 @@
 }
 
 .avg-wellbeing-label {
-  color: #536578;
+  color: var(--ink-t70);
   font-size: var(--text-sm);
   font-weight: 600;
 }
 
 .avg-wellbeing-track {
   height: 8px;
-  background: #edf0f2;
+  background: var(--ink-soft-t10);
   border-radius: 4px;
   overflow: hidden;
 }
@@ -183,25 +183,25 @@
 .averages-wt-total {
   margin-top: 14px;
   padding-top: 12px;
-  border-top: 1px solid #edf0f2;
-  color: #536578;
+  border-top: 1px solid var(--ink-soft-t10);
+  color: var(--ink-t70);
   font-size: var(--text-sm);
 }
 
 .averages-wt-total strong {
-  color: #2d4155;
+  color: var(--ink-t90);
   font: 700 var(--text-xl) Manrope, sans-serif;
 }
 
 .averages-wt-total small {
-  color: #64707c;
+  color: var(--ink-soft);
   font-size: var(--text-sm);
 }
 
 .averages-empty {
   padding: 30px 20px;
   text-align: center;
-  color: #636f7d;
+  color: var(--ink-soft);
   font-size: var(--text-sm);
 }
 

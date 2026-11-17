@@ -4,9 +4,9 @@
   gap: 12px;
   margin: 14px 0 18px;
   padding: 14px 16px;
-  border: 1px solid #dce8dd;
+  border: 1px solid var(--session-easy-t20);
   border-radius: 10px;
-  background: #f7faf7;
+  background: var(--line-t20);
 }
 
 .week-timeline-header {
@@ -24,7 +24,7 @@
 }
 
 .week-timeline-title .eyebrow {
-  color: #58755f;
+  color: var(--accent-s60);
   font-size: var(--text-xs);
   font-weight: 700;
   letter-spacing: .8px;
@@ -32,7 +32,7 @@
 }
 
 .week-timeline-title strong {
-  color: #2c4232;
+  color: var(--ink-soft-s70);
   font: 700 var(--text-lg) Manrope, sans-serif;
 }
 
@@ -40,17 +40,17 @@
   font-size: var(--text-sm);
   padding: 6px 12px;
   border-radius: 6px;
-  background: #fff;
-  border: 1px solid #7cb587;
-  color: #256b37;
+  background: white;
+  border: 1px solid var(--session-easy-t70);
+  color: var(--ok-s70);
   font-weight: 700;
   cursor: pointer;
   transition: all .15s ease;
 }
 
 .return-current-week-btn:hover {
-  background: #eaf5ec;
-  border-color: #256b37;
+  background: var(--ok-t10);
+  border-color: var(--ok-s70);
   transform: translateY(-1px);
 }
 
@@ -70,9 +70,9 @@
   flex: 0 0 168px;
   min-width: 168px;
   padding: 10px 12px;
-  border: 1px solid #d7e4d8;
+  border: 1px solid var(--session-easy-t20);
   border-radius: 8px;
-  background: #fff;
+  background: white;
   text-align: left;
   cursor: pointer;
   transition: transform .15s ease, box-shadow .15s ease, border-color .15s ease;
@@ -80,14 +80,14 @@
 
 .week-timeline-card:hover {
   transform: translateY(-2px);
-  border-color: #72a97f;
-  box-shadow: 0 4px 12px #26834415;
+  border-color: var(--session-easy-t80);
+  box-shadow: 0 4px 12px color-mix(in oklab, var(--ok-s80) 8%, transparent);
 }
 
 .week-timeline-card.selected {
-  border-color: #268344;
-  background: #f1f8f2;
-  box-shadow: 0 0 0 1.5px #268344, 0 4px 12px #26834420;
+  border-color: var(--ok-s80);
+  background: var(--bg-t90);
+  box-shadow: 0 0 0 1.5px var(--ok-s80), 0 4px 12px color-mix(in oklab, var(--ok-s80) 13%, transparent);
 }
 
 .week-timeline-card-top {
@@ -102,7 +102,7 @@
 .week-timeline-num {
   white-space: nowrap;
   font: 700 var(--text-md) Manrope, sans-serif;
-  color: #273e2d;
+  color: var(--ink-soft-s60);
 }
 
 .week-timeline-badge {
@@ -115,32 +115,32 @@
 }
 
 .week-timeline-badge.past {
-  background: #eaf4eb;
-  color: #2b6d39;
-  border: 1px solid #cce3ce;
+  background: var(--ok-t10);
+  color: var(--ok-s70);
+  border: 1px solid var(--ok-t30);
 }
 
 .week-timeline-badge.current {
-  background: #268344;
-  color: #fff;
-  border: 1px solid #268344;
+  background: var(--ok-s80);
+  color: white;
+  border: 1px solid var(--ok-s80);
 }
 
 .week-timeline-badge.future {
-  background: #edf1f4;
-  color: #60707e;
-  border: 1px solid #d9e1e6;
+  background: var(--ink-soft-t10);
+  color: var(--ink-soft);
+  border: 1px solid var(--ink-soft-t20);
 }
 
 .week-timeline-dates {
   font-size: var(--text-xs);
-  color: #556b5a;
+  color: var(--ink-t70);
   font-weight: 600;
 }
 
 .week-timeline-phase {
   font-size: var(--text-xs);
-  color: #607363;
+  color: var(--nav-bg-t70);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -159,15 +159,15 @@
 }
 
 .week-history-alert.past {
-  background: #eff7f0;
-  border: 1px solid #cbe3ce;
-  color: #275d33;
+  background: var(--ok-t10);
+  border: 1px solid var(--ok-t30);
+  color: var(--ok-s60);
 }
 
 .week-history-alert.future {
-  background: #f3f6f9;
-  border: 1px solid #dbe2e8;
-  color: #4b6174;
+  background: var(--line-t30);
+  border: 1px solid var(--nav-ink-t80);
+  color: var(--ink-soft-s90);
 }
 
 .week-history-alert button {
@@ -187,5 +187,5 @@
 }
 
 .week-timeline-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: flex-end; }
-.week-timeline-arrows { display: flex; align-items: center; gap: 8px; color: #273e2d; font-size: var(--text-md); font-weight: 700; }
+.week-timeline-arrows { display: flex; align-items: center; gap: 8px; color: var(--ink-soft-s60); font-size: var(--text-md); font-weight: 700; }
 .week-timeline-arrows .bare-arrow:disabled { opacity: .4; cursor: default; }

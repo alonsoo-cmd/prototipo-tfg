@@ -220,7 +220,7 @@
   - Radios: `--r-sm: 6px`, `--r-lg: 12px`, `--r-pill: 999px`.
   - Sombra: una sola, para modal, popover y toast.
 - [x] 3.3 (L) Fusionar las capas de tema: *(17 nov: `vivid.css` borrado y su contenido al final de `styles.css`. Eliminadas 230 declaraciones anuladas por reglas posteriores y 90 reglas vacías; ya no queda ningún par selector + propiedad fijado dos veces. Comparado el estilo calculado de 18 pantallas (vistas y modales de los tres roles) a 1440 y 375 px: sin diferencias. `.button.primary` pasa de 11 a 3 apariciones, todas con propiedades distintas.)* por cada selector repetido, dejar solo el valor final y borrar `vivid.css` cuando quede vacío. Hacerlo componente a componente, comprobando en el navegador.
-- [ ] 3.4 (L) Sustituir los hex por variables.
+- [x] 3.4 (L) Sustituir los hex por variables. *(17 nov: 1.396 usos y 802 colores → 0 hex fuera de `tokens.css` y 21 dentro. Cada color pasa a un color base o a una mezcla con blanco/negro en pasos del 10 % (`--accent-t40`, `--bad-s70`…, 173 tonos derivados con `color-mix`, sin hex). Cambio de color: mediana 1,2 ΔE, 95 % por debajo de 5. Las 13 categorías de entrenamiento quedan en 7 familias de color. Quitados los alias antiguos.)*
 - [ ] 3.5 (S) Dejar dos radios y quitar degradados y sombras decorativas.
 
 **Comprobación (objetivos):**

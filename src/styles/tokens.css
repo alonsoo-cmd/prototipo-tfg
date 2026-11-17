@@ -1,14 +1,15 @@
 /*
  * Tokens de diseño de Edurance (Fase 3.2).
  * Única fuente de colores, radios, sombra y tipografía. Se carga antes que el resto del CSS.
- * Los valores reproducen el aspecto actual: el rediseño (Fase 4) se hará cambiando estos valores.
+ * Fuera de este archivo no hay ningún color hex: el resto del CSS usa estos tokens (3.4).
+ * El rediseño (Fase 4) se hará cambiando los colores base.
  */
 :root {
   /* ── Color base ── */
   --ink: #203149;          /* texto principal */
   --ink-soft: #616f81;     /* texto secundario */
   --bg: #f3f5f2;           /* fondo de la aplicación */
-  --surface: #fff;         /* paneles, tarjetas y modales */
+  --surface: white;        /* paneles, tarjetas y modales */
   --line: #e0e5e5;         /* bordes y separadores */
 
   /* ── Menú lateral ── */
@@ -50,13 +51,16 @@
   --session-test: #727fb3;
   --session-rest: #a2a9ad;
 
+  /* ── Marcas externas (solo donde aparece su logotipo) ── */
+  --strava: #fc4c02;
+
   /* ── Radios ── */
   --r-sm: 6px;
   --r-lg: 12px;
   --r-pill: 999px;
 
   /* ── Sombra: una sola, para modal, popover y toast ── */
-  --shadow: 0 14px 35px #1c2f4724;
+  --shadow: 0 14px 35px color-mix(in oklab, var(--ink) 14%, transparent);
 
   /* ── Tipografía. Escala con mínimo de 12 px (legibilidad en móvil y al aire libre). ── */
   --font-sans: "DM Sans", Inter, system-ui, sans-serif;
@@ -67,14 +71,181 @@
   --text-base: 15px;
   --text-lg: 16px;
   --text-xl: 17px;
-
   /*
-   * ── Alias de los nombres antiguos ──
-   * Se mantienen hasta que 3.3/3.4 sustituyan sus usos; después se borran.
+   * ── Tonos derivados (generados en 3.4) ──
+   * -tN: N % del color con blanco (tonos claros) · -sN: N % del color con la tinta (tonos oscuros).
+   * No llevan hex: todo sale de los colores base de arriba.
    */
-  --muted-ink: var(--ink-soft);
-  --blue: var(--action);
-  --blue-dark: var(--action-hover);
-  --lime: var(--accent);
-  --coral: var(--alert);
+  --ink-t10: color-mix(in oklab, var(--ink) 10%, white);
+  --ink-t20: color-mix(in oklab, var(--ink) 20%, white);
+  --ink-t30: color-mix(in oklab, var(--ink) 30%, white);
+  --ink-t40: color-mix(in oklab, var(--ink) 40%, white);
+  --ink-t50: color-mix(in oklab, var(--ink) 50%, white);
+  --ink-t60: color-mix(in oklab, var(--ink) 60%, white);
+  --ink-t70: color-mix(in oklab, var(--ink) 70%, white);
+  --ink-t80: color-mix(in oklab, var(--ink) 80%, white);
+  --ink-t90: color-mix(in oklab, var(--ink) 90%, white);
+  --ink-soft-t10: color-mix(in oklab, var(--ink-soft) 10%, white);
+  --ink-soft-t20: color-mix(in oklab, var(--ink-soft) 20%, white);
+  --ink-soft-t40: color-mix(in oklab, var(--ink-soft) 40%, white);
+  --ink-soft-t50: color-mix(in oklab, var(--ink-soft) 50%, white);
+  --ink-soft-t70: color-mix(in oklab, var(--ink-soft) 70%, white);
+  --ink-soft-s60: color-mix(in oklab, var(--ink-soft) 60%, black);
+  --ink-soft-s70: color-mix(in oklab, var(--ink-soft) 70%, black);
+  --ink-soft-s80: color-mix(in oklab, var(--ink-soft) 80%, black);
+  --ink-soft-s90: color-mix(in oklab, var(--ink-soft) 90%, black);
+  --line-t10: color-mix(in oklab, var(--line) 10%, white);
+  --line-t20: color-mix(in oklab, var(--line) 20%, white);
+  --line-t30: color-mix(in oklab, var(--line) 30%, white);
+  --line-t40: color-mix(in oklab, var(--line) 40%, white);
+  --line-t50: color-mix(in oklab, var(--line) 50%, white);
+  --line-t70: color-mix(in oklab, var(--line) 70%, white);
+  --line-t90: color-mix(in oklab, var(--line) 90%, white);
+  --line-s80: color-mix(in oklab, var(--line) 80%, black);
+  --line-s90: color-mix(in oklab, var(--line) 90%, black);
+  --bg-t60: color-mix(in oklab, var(--bg) 60%, white);
+  --bg-t70: color-mix(in oklab, var(--bg) 70%, white);
+  --bg-t80: color-mix(in oklab, var(--bg) 80%, white);
+  --bg-t90: color-mix(in oklab, var(--bg) 90%, white);
+  --bg-s90: color-mix(in oklab, var(--bg) 90%, black);
+  --nav-bg-t50: color-mix(in oklab, var(--nav-bg) 50%, white);
+  --nav-bg-t60: color-mix(in oklab, var(--nav-bg) 60%, white);
+  --nav-bg-t70: color-mix(in oklab, var(--nav-bg) 70%, white);
+  --nav-bg-t80: color-mix(in oklab, var(--nav-bg) 80%, white);
+  --nav-bg-t90: color-mix(in oklab, var(--nav-bg) 90%, white);
+  --nav-bg-s80: color-mix(in oklab, var(--nav-bg) 80%, black);
+  --nav-bg-s90: color-mix(in oklab, var(--nav-bg) 90%, black);
+  --nav-ink-t10: color-mix(in oklab, var(--nav-ink) 10%, white);
+  --nav-ink-t20: color-mix(in oklab, var(--nav-ink) 20%, white);
+  --nav-ink-t30: color-mix(in oklab, var(--nav-ink) 30%, white);
+  --nav-ink-t50: color-mix(in oklab, var(--nav-ink) 50%, white);
+  --nav-ink-t60: color-mix(in oklab, var(--nav-ink) 60%, white);
+  --nav-ink-t70: color-mix(in oklab, var(--nav-ink) 70%, white);
+  --nav-ink-t80: color-mix(in oklab, var(--nav-ink) 80%, white);
+  --nav-ink-t90: color-mix(in oklab, var(--nav-ink) 90%, white);
+  --nav-ink-s80: color-mix(in oklab, var(--nav-ink) 80%, black);
+  --nav-ink-s90: color-mix(in oklab, var(--nav-ink) 90%, black);
+  --accent-t20: color-mix(in oklab, var(--accent) 20%, white);
+  --accent-t30: color-mix(in oklab, var(--accent) 30%, white);
+  --accent-t40: color-mix(in oklab, var(--accent) 40%, white);
+  --accent-t50: color-mix(in oklab, var(--accent) 50%, white);
+  --accent-t60: color-mix(in oklab, var(--accent) 60%, white);
+  --accent-t70: color-mix(in oklab, var(--accent) 70%, white);
+  --accent-t90: color-mix(in oklab, var(--accent) 90%, white);
+  --accent-s50: color-mix(in oklab, var(--accent) 50%, black);
+  --accent-s60: color-mix(in oklab, var(--accent) 60%, black);
+  --accent-s90: color-mix(in oklab, var(--accent) 90%, black);
+  --action-t10: color-mix(in oklab, var(--action) 10%, white);
+  --action-t20: color-mix(in oklab, var(--action) 20%, white);
+  --action-t40: color-mix(in oklab, var(--action) 40%, white);
+  --action-t50: color-mix(in oklab, var(--action) 50%, white);
+  --action-s60: color-mix(in oklab, var(--action) 60%, black);
+  --action-s70: color-mix(in oklab, var(--action) 70%, black);
+  --action-s80: color-mix(in oklab, var(--action) 80%, black);
+  --action-s90: color-mix(in oklab, var(--action) 90%, black);
+  --alert-t10: color-mix(in oklab, var(--alert) 10%, white);
+  --alert-t20: color-mix(in oklab, var(--alert) 20%, white);
+  --alert-t30: color-mix(in oklab, var(--alert) 30%, white);
+  --alert-t40: color-mix(in oklab, var(--alert) 40%, white);
+  --alert-t50: color-mix(in oklab, var(--alert) 50%, white);
+  --alert-t80: color-mix(in oklab, var(--alert) 80%, white);
+  --alert-t90: color-mix(in oklab, var(--alert) 90%, white);
+  --alert-s70: color-mix(in oklab, var(--alert) 70%, black);
+  --alert-s80: color-mix(in oklab, var(--alert) 80%, black);
+  --ok-t10: color-mix(in oklab, var(--ok) 10%, white);
+  --ok-t20: color-mix(in oklab, var(--ok) 20%, white);
+  --ok-t30: color-mix(in oklab, var(--ok) 30%, white);
+  --ok-t50: color-mix(in oklab, var(--ok) 50%, white);
+  --ok-t60: color-mix(in oklab, var(--ok) 60%, white);
+  --ok-t70: color-mix(in oklab, var(--ok) 70%, white);
+  --ok-s50: color-mix(in oklab, var(--ok) 50%, black);
+  --ok-s60: color-mix(in oklab, var(--ok) 60%, black);
+  --ok-s70: color-mix(in oklab, var(--ok) 70%, black);
+  --ok-s80: color-mix(in oklab, var(--ok) 80%, black);
+  --ok-s90: color-mix(in oklab, var(--ok) 90%, black);
+  --warn-t10: color-mix(in oklab, var(--warn) 10%, white);
+  --warn-t20: color-mix(in oklab, var(--warn) 20%, white);
+  --warn-t30: color-mix(in oklab, var(--warn) 30%, white);
+  --warn-t40: color-mix(in oklab, var(--warn) 40%, white);
+  --warn-t50: color-mix(in oklab, var(--warn) 50%, white);
+  --warn-t60: color-mix(in oklab, var(--warn) 60%, white);
+  --warn-t70: color-mix(in oklab, var(--warn) 70%, white);
+  --warn-t80: color-mix(in oklab, var(--warn) 80%, white);
+  --warn-t90: color-mix(in oklab, var(--warn) 90%, white);
+  --warn-s40: color-mix(in oklab, var(--warn) 40%, black);
+  --warn-s50: color-mix(in oklab, var(--warn) 50%, black);
+  --warn-s60: color-mix(in oklab, var(--warn) 60%, black);
+  --warn-s80: color-mix(in oklab, var(--warn) 80%, black);
+  --warn-s90: color-mix(in oklab, var(--warn) 90%, black);
+  --bad-t10: color-mix(in oklab, var(--bad) 10%, white);
+  --bad-t40: color-mix(in oklab, var(--bad) 40%, white);
+  --bad-t60: color-mix(in oklab, var(--bad) 60%, white);
+  --bad-s60: color-mix(in oklab, var(--bad) 60%, black);
+  --bad-s70: color-mix(in oklab, var(--bad) 70%, black);
+  --bad-s80: color-mix(in oklab, var(--bad) 80%, black);
+  --bad-s90: color-mix(in oklab, var(--bad) 90%, black);
+  --session-easy-t10: color-mix(in oklab, var(--session-easy) 10%, white);
+  --session-easy-t20: color-mix(in oklab, var(--session-easy) 20%, white);
+  --session-easy-t30: color-mix(in oklab, var(--session-easy) 30%, white);
+  --session-easy-t40: color-mix(in oklab, var(--session-easy) 40%, white);
+  --session-easy-t50: color-mix(in oklab, var(--session-easy) 50%, white);
+  --session-easy-t60: color-mix(in oklab, var(--session-easy) 60%, white);
+  --session-easy-t70: color-mix(in oklab, var(--session-easy) 70%, white);
+  --session-easy-t80: color-mix(in oklab, var(--session-easy) 80%, white);
+  --session-easy-t90: color-mix(in oklab, var(--session-easy) 90%, white);
+  --session-easy-s50: color-mix(in oklab, var(--session-easy) 50%, black);
+  --session-easy-s60: color-mix(in oklab, var(--session-easy) 60%, black);
+  --session-easy-s70: color-mix(in oklab, var(--session-easy) 70%, black);
+  --session-easy-s80: color-mix(in oklab, var(--session-easy) 80%, black);
+  --session-easy-s90: color-mix(in oklab, var(--session-easy) 90%, black);
+  --session-quality-t10: color-mix(in oklab, var(--session-quality) 10%, white);
+  --session-quality-t20: color-mix(in oklab, var(--session-quality) 20%, white);
+  --session-quality-t30: color-mix(in oklab, var(--session-quality) 30%, white);
+  --session-quality-t40: color-mix(in oklab, var(--session-quality) 40%, white);
+  --session-quality-t50: color-mix(in oklab, var(--session-quality) 50%, white);
+  --session-quality-t70: color-mix(in oklab, var(--session-quality) 70%, white);
+  --session-quality-t80: color-mix(in oklab, var(--session-quality) 80%, white);
+  --session-quality-t90: color-mix(in oklab, var(--session-quality) 90%, white);
+  --session-quality-s60: color-mix(in oklab, var(--session-quality) 60%, black);
+  --session-quality-s70: color-mix(in oklab, var(--session-quality) 70%, black);
+  --session-quality-s80: color-mix(in oklab, var(--session-quality) 80%, black);
+  --session-series-t10: color-mix(in oklab, var(--session-series) 10%, white);
+  --session-series-t20: color-mix(in oklab, var(--session-series) 20%, white);
+  --session-series-t30: color-mix(in oklab, var(--session-series) 30%, white);
+  --session-series-t40: color-mix(in oklab, var(--session-series) 40%, white);
+  --session-series-t50: color-mix(in oklab, var(--session-series) 50%, white);
+  --session-series-t60: color-mix(in oklab, var(--session-series) 60%, white);
+  --session-series-s60: color-mix(in oklab, var(--session-series) 60%, black);
+  --session-series-s70: color-mix(in oklab, var(--session-series) 70%, black);
+  --session-series-s80: color-mix(in oklab, var(--session-series) 80%, black);
+  --session-series-s90: color-mix(in oklab, var(--session-series) 90%, black);
+  --session-race-t10: color-mix(in oklab, var(--session-race) 10%, white);
+  --session-race-t20: color-mix(in oklab, var(--session-race) 20%, white);
+  --session-race-t30: color-mix(in oklab, var(--session-race) 30%, white);
+  --session-race-t40: color-mix(in oklab, var(--session-race) 40%, white);
+  --session-race-t50: color-mix(in oklab, var(--session-race) 50%, white);
+  --session-race-t90: color-mix(in oklab, var(--session-race) 90%, white);
+  --session-race-s60: color-mix(in oklab, var(--session-race) 60%, black);
+  --session-race-s80: color-mix(in oklab, var(--session-race) 80%, black);
+  --session-race-s90: color-mix(in oklab, var(--session-race) 90%, black);
+  --session-gym-t10: color-mix(in oklab, var(--session-gym) 10%, white);
+  --session-gym-t20: color-mix(in oklab, var(--session-gym) 20%, white);
+  --session-gym-t30: color-mix(in oklab, var(--session-gym) 30%, white);
+  --session-gym-t40: color-mix(in oklab, var(--session-gym) 40%, white);
+  --session-gym-t50: color-mix(in oklab, var(--session-gym) 50%, white);
+  --session-gym-t60: color-mix(in oklab, var(--session-gym) 60%, white);
+  --session-gym-t70: color-mix(in oklab, var(--session-gym) 70%, white);
+  --session-gym-t90: color-mix(in oklab, var(--session-gym) 90%, white);
+  --session-gym-s60: color-mix(in oklab, var(--session-gym) 60%, black);
+  --session-gym-s70: color-mix(in oklab, var(--session-gym) 70%, black);
+  --session-gym-s80: color-mix(in oklab, var(--session-gym) 80%, black);
+  --session-gym-s90: color-mix(in oklab, var(--session-gym) 90%, black);
+  --session-test-t10: color-mix(in oklab, var(--session-test) 10%, white);
+  --session-test-t20: color-mix(in oklab, var(--session-test) 20%, white);
+  --session-test-t30: color-mix(in oklab, var(--session-test) 30%, white);
+  --session-test-t50: color-mix(in oklab, var(--session-test) 50%, white);
+  --session-test-s60: color-mix(in oklab, var(--session-test) 60%, black);
+  --session-test-s70: color-mix(in oklab, var(--session-test) 70%, black);
+  --session-rest-t50: color-mix(in oklab, var(--session-rest) 50%, white);
+  --session-rest-s70: color-mix(in oklab, var(--session-rest) 70%, black);
 }
