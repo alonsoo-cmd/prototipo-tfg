@@ -212,7 +212,7 @@
 
 **Medido en el CSS actual:** más de 900 colores hex distintos, 31 degradados, 78 `box-shadow`, 16 radios de borde distintos y solo 6 colores como variable. `styles.css` contiene tres temas verdes sucesivos y `vivid.css` los pisa (`.button.primary` se define 5 veces).
 
-- [ ] 3.1 (S) Pasar Prettier a `styles.css` (está minificado en líneas enormes) y confirmarlo en un commit aparte, sin más cambios.
+- [x] 3.1 (S) Pasar Prettier a `styles.css` (está minificado en líneas enormes) y confirmarlo en un commit aparte, sin más cambios. *(17 nov: Prettier 3.3.3 como dependencia de desarrollo; de 257 a 4.824 líneas. El CSS compilado solo cambia en espacios dentro de `font` con `var()`.)*
 - [ ] 3.2 (M) Crear `src/styles/tokens.css`:
   - Color: `--ink`, `--ink-soft`, `--bg`, `--surface`, `--line`, `--accent`, `--accent-ink`.
   - Estado: `--ok`, `--warn`, `--bad` (completado, a medias, no realizado).
