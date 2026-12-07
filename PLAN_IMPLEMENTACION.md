@@ -295,7 +295,8 @@
 
 ## Fase 5 — Cierre
 
-- [ ] 5.1 `npm run build` sin avisos y comparar el tamaño del CSS con el actual.
+- [x] 5.1 `npm run build` sin avisos y comparar el tamaño del CSS con el actual. *(7 dic: build sin avisos (Vite 8.1.5, también en los commits intermedios). CSS: `main` 130,9 kB / 26,0 kB gzip → `rediseno` 153,2 kB / 25,2 kB gzip (+17 % bruto, −3 % gzip): el bruto crece por los `var()` y `color-mix` de los tokens de la Fase 3; la Fase 4 lo baja 1,7 kB y la 2.4 suma 1,75 kB. JS: 419,8 → 442,1 kB (+5 %, lucide-react). Fuentes locales: 8 woff2 (136 kB) en lugar de Google Fonts, y 8 woff de fallback (176 kB) que los navegadores no piden. `vite preview` de 15 rutas sin errores ni respuestas >= 400.)*
+- [ ] Pendiente opcional: CSS sin uso (63 clases, ~139 reglas, ~11,6 kB, sobre todo en `styles.css`: wellness, injury-figure, phase-table, managed-preparation, practical-day, coach-day, ai-upload, strava…) y 23 custom properties de `tokens.css` sin ningún `var()`. Quitarlo por bloques con capturas antes/después.
 - [ ] 5.2 Repaso completo: 9 vistas × (escritorio 1440 px, móvil 375 px).
 - [ ] 5.3 Repaso con teclado: menú, un modal, guardar el diario.
 - [ ] 5.4 Fusionar `rediseno` en `main` (esto despliega en AWS) y comprobar la web publicada.
