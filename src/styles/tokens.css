@@ -82,6 +82,18 @@
   --text-lg: 16px;
   --text-xl: 17px;
   /*
+   * Títulos y cifras (4.7). Texto principal en --text-md (14 px); 12-13 px solo para lo
+   * secundario (rótulos, unidades, fechas, ayudas, leyendas). Nada por debajo de 12 px.
+   *   h1 de página:       --text-h1 (30 px; 26 px por debajo de 760 px), line-height 1.15
+   *   h2 de panel/modal:  --text-2xl (20 px)
+   *   h3:                 --text-xl (17 px)
+   *   cifra destacada:    --text-display (una por panel, 4.7b)
+   */
+  --text-2xl: 20px;
+  --text-3xl: 30px;
+  --text-display: 36px;
+  --text-h1: var(--text-3xl);
+  /*
    * ── Tonos derivados (generados en 3.4) ──
    * -tN: N % del color con blanco (tonos claros) · -sN: N % del color con la tinta (tonos oscuros).
    * No llevan hex: todo sale de los colores base de arriba.
@@ -253,4 +265,11 @@
   --session-test-s70: color-mix(in oklab, var(--session-test) 70%, black);
   --session-rest-t50: color-mix(in oklab, var(--session-rest) 50%, white);
   --session-rest-s70: color-mix(in oklab, var(--session-rest) 70%, black);
+}
+
+/* El h1 baja un paso en pantallas estrechas para no partir en tres líneas a 375 px (4.7). */
+@media (max-width: 760px) {
+  :root {
+    --text-h1: 26px;
+  }
 }

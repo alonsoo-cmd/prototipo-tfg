@@ -30,7 +30,7 @@
 .gym-detail-fields .wide-detail-field { grid-column: 1 / -1; }
 .workout-detail-comment textarea { display: block; width: 100%; min-height: 38px; margin-top: 6px; padding: 9px 10px; border: 1px solid var(--nav-ink-t70); border-radius: var(--r-sm); background: white; color: var(--nav-bg-t90); font: inherit; font-size: var(--text-sm); resize: vertical; }
 .workout-detail-section { margin-top: 15px; }
-.workout-detail-section h3 { margin: 0 0 6px; color: var(--ink-soft-s90); font: 700 var(--text-sm) var(--font-sans); }
+.workout-detail-section h3 { margin: 0 0 6px; color: var(--ink-soft-s90); font: 700 var(--text-xl) var(--font-sans); }
 .workout-detail-note { margin: 0 0 11px; padding: 9px 11px; border: 1px solid var(--session-easy-t20); border-radius: var(--r-sm); background: var(--line-t30); color: var(--nav-bg-t70); font-size: var(--text-xs); line-height: 1.5; }
 .workout-completion-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
 .workout-completion-option { position: relative; display: flex; min-width: 0; align-items: center; gap: 8px; padding: 10px 11px; border: 1px solid var(--line-t90); border-radius: var(--r-sm); background: white; color: var(--ink-t70); cursor: pointer; transition: background .15s, border-color .15s, box-shadow .15s; }
@@ -55,7 +55,7 @@
   width: min(680px, calc(100vw - 40px));
 }
 
-.journal-modal > .muted { margin: 0 0 17px; }
+.journal-modal > .muted { margin: 0 0 17px; font-size: var(--text-md); }
 
 .journal-fieldset {
   min-width: 0;
@@ -92,7 +92,7 @@
 .wellbeing-help {
   margin: 0 0 14px;
   color: var(--ink-soft);
-  font-size: var(--text-sm);
+  font-size: var(--text-md);
 }
 
 .wellbeing-ranges {
@@ -202,9 +202,9 @@
 .journal-hr-card.has-value { border-color: var(--hr-solid); background: var(--hr-bg); }
 .journal-hr-card-heading b { display: flex; align-items: center; gap: 6px; color: var(--ink, var(--ink)); font-size: var(--text-sm); }
 .journal-hr-card-heading small { display: block; margin-top: 3px; color: var(--ink-soft); font-size: var(--text-xs); }
-.journal-hr-empty { margin: 10px 0 0; color: var(--ink-soft); font-size: var(--text-sm); }
+.journal-hr-empty { margin: 10px 0 0; color: var(--ink-soft); font-size: var(--text-md); }
 .journal-hr-card-body { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 4px 12px; margin-top: 10px; }
-.journal-hr-value { color: var(--hr-color); font-family: var(--font-mono); font-size: 30px; font-variant-numeric: tabular-nums; line-height: 1; }
+.journal-hr-value { color: var(--hr-color); font-family: var(--font-mono); font-size: var(--text-3xl); font-variant-numeric: tabular-nums; line-height: 1; }
 .journal-hr-zone { color: var(--hr-color); font-size: var(--text-sm); font-weight: 700; }
 .journal-hr-scale { position: relative; grid-column: 1 / -1; height: 8px; margin-top: 8px; border-radius: var(--r-pill); background: linear-gradient(90deg, hsl(135 72% 45%) 0%, hsl(100 72% 45%) 20%, hsl(52 72% 45%) 40%, hsl(32 72% 45%) 60%, hsl(8 72% 45%) 80%, hsl(0 72% 45%) 100%); }
 .journal-hr-scale i { position: absolute; top: 50%; width: 14px; height: 14px; border: 2px solid white; border-radius: 50%; background: var(--hr-color); outline: 1px solid var(--hr-color); outline-offset: 0; transform: translate(-50%, -50%); }

@@ -9,7 +9,7 @@
 .dashboard-heading h1 {
   margin: 0 0 5px;
   color: var(--ink);
-  font: 700 28px var(--font-sans);
+  font: 700 var(--text-h1)/1.15 var(--font-sans);
   letter-spacing: -.7px;
 }
 
@@ -67,8 +67,8 @@
 .today-training-card:hover { border-color: var(--ink-t40); }
 
 .today-training-kicker { color: var(--ink-soft); font-size: var(--text-xs); font-weight: 800; letter-spacing: 1px; }
-.today-training-card strong { font: 700 20px/1.2 var(--font-sans); }
-.today-training-description { color: var(--nav-bg-t70); font-size: var(--text-sm); line-height: 1.45; }
+.today-training-card strong { font: 700 var(--text-2xl)/1.2 var(--font-sans); }
+.today-training-description { color: var(--nav-bg-t70); font-size: var(--text-md); line-height: 1.45; }
 .today-training-duration { color: var(--ink); font-size: var(--text-sm); font-weight: 700; }
 .today-training-cta { display: flex; align-items: center; gap: 7px; min-height: 21px; margin-top: 4px; color: var(--ink); font-size: var(--text-sm); font-weight: 700; }
 
@@ -76,7 +76,7 @@
 .today-wellbeing-preview > .eyebrow { grid-column: 1 / -1; margin-bottom: 2px; color: var(--ink-soft-s90); font-size: var(--text-sm); font-weight: 700; letter-spacing: 0.08em; }
 .today-wellbeing-ranges { display: grid; grid-row: 2 / span 3; width: 100%; min-width: 0; grid-template-rows: repeat(5, 1fr); gap: 11px; align-items: center; }
 .today-wellbeing-row { display: grid; width: 100%; grid-template-columns: 84px minmax(0, 1fr) 28px; align-items: center; gap: 12px; }
-.today-wellbeing-row label { cursor: pointer; font-size: var(--text-sm); font-weight: 600; color: var(--ink-soft-s80); white-space: nowrap; user-select: none; transition: color .15s ease; }
+.today-wellbeing-row label { cursor: pointer; font-size: var(--text-md); font-weight: 600; color: var(--ink-soft-s80); white-space: nowrap; user-select: none; transition: color .15s ease; }
 .today-wellbeing-row:hover label { color: var(--ink); }
 .today-wellbeing-badge, .today-wellbeing-row b { display: grid; place-items: center; width: 28px; height: 28px; border: 2px solid white; border-radius: var(--r-pill); font-family: var(--font-sans); font-size: var(--text-base); font-weight: 800; line-height: 1; text-align: center; box-shadow: var(--shadow-sm); transition: transform .15s ease, background-color .15s ease, color .15s ease, box-shadow .15s ease; user-select: none; flex-shrink: 0; }
 .today-wellbeing-badge.has-value, .today-wellbeing-row b.has-value { background: var(--session-easy-s60); color: white; }
@@ -171,7 +171,7 @@
 .dashboard-week-heading h2 {
   margin: 0 0 3px;
   color: var(--nav-bg);
-  font: 700 17px var(--font-sans);
+  font: 700 var(--text-2xl) var(--font-sans);
 }
 
 .dashboard-week-heading h2 span {
@@ -182,7 +182,7 @@
 .dashboard-week-heading p {
   margin: 0;
   color: var(--ink-soft);
-  font-size: var(--text-sm);
+  font-size: var(--text-md);
 }
 
 .dashboard-week-layout {
@@ -248,7 +248,7 @@
 .dashboard-day.pink .dashboard-day-type { background: var(--session-race-t40); }
 .dashboard-day.navy .dashboard-day-type { background: var(--session-easy-t40); }
 
-.dashboard-day-session { color: var(--nav-bg-t90); font-size: var(--text-sm); line-height: 1.45; }
+.dashboard-day-session { color: var(--nav-bg-t90); font-size: var(--text-md); line-height: 1.45; }
 
 .dashboard-day-metrics { gap: 14px; color: var(--ink); font-size: var(--text-sm); font-weight: 700; }
 
@@ -282,7 +282,7 @@
 .dashboard-summary table {
   width: 100%;
   border-collapse: collapse;
-  font-size: var(--text-sm);
+  font-size: var(--text-md);
   text-align: center;
 }
 

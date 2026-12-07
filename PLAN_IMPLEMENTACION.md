@@ -272,9 +272,9 @@
 - [x] Mantener los que aportan un dato ("SEMANA 8 · BII · ACUMULACIÓN"). *(Se quedan los que dan semana, fase, fecha, recuento o estado, y los que hacen de título único de su bloque: «SEMANA 8 · BII · ACUMULACIÓN», «PREPARACIÓN ACTIVA · SEMANA 8 DE 12», «PREPARACIÓN ACTIVA · 12 SEMANAS · 1 OBJETIVO», «PLANIFICAR · día fecha», el día y la fecha del diario y del detalle de sesión, «SOLICITUD RECIBIDA · hace…», «PERFIL DEL ENTRENADOR · VERIFICADO», «SIN PREPARACIÓN», «SOLICITUD PENDIENTE», «MÁS DETALLES · OPCIONAL», «NUEVA PREPARACIÓN» (el `h2` es solo el nombre) y los de bloque «BIENESTAR DE HOY», «SALUD», «MOLESTIAS», «HISTÓRICO DE LA PREPARACIÓN» y «ÚLTIMOS 7 DÍAS». Mismo estilo; tamaño y jerarquía, en la 4.7.)*
 
 ### 4.7 Jerarquía (M)
-- [ ] `h1` de 24 a 28-32 px.
+- [x] `h1` de 24 a 28-32 px. *(7 dic: 4.7a. Escala en `tokens.css`: 12 xs · 13 sm · 14 md · 15 base · 16 lg · 17 xl (h3) · 20 2xl (h2) · 30 3xl (h1; 26 por debajo de 760 px) · 36 display (para la 4.7b). Todos los `h1` de página miden lo mismo (`--text-h1`, line-height 1.15, mismo peso): 30 px a 1440 y 26 px a 375 (antes 23, 24 o 28 según la página), y no parten en tres líneas a 375 (el de Diario deja la etiqueta de fase debajo). Un solo tamaño para los `h2` de panel y de modal (20 px; antes 14-21) y los `h3` un paso por debajo (17 px).)*
 - [ ] Una cifra grande por panel; el resto, secundario.
-- [ ] Texto principal a 14-15 px en escritorio. Mantener el mínimo de 12 px.
+- [x] Texto principal a 14-15 px en escritorio. Mantener el mínimo de 12 px. *(7 dic: 4.7a. El texto principal pasa a 14 px (subtítulos de cabecera, descripciones de tarjetas, filas y celdas de tablas, notas, texto de modales, glosario y campos); lo secundario (`.eyebrow`, unidades, fechas, etiquetas, leyendas, chips) se queda a 12-13. 0 textos por debajo de 12 px en las 9 vistas y los modales, a 1440 y 375 (antes 1-39 por vista): la «i» del glosario y los ✓ ½ ✕ del calendario y de los indicadores de estado pasan a 12 px, y los `<small>` sin tamaño propio no bajan de 12. En las columnas estrechas (tablero del Diario, tarjetas de Entrenamientos a 375, donde la descripción baja a 13) las palabras largas se parten con guion.)*
 
 ### 4.8 Biblioteca de entrenamientos (S)
 - **Archivo:** `src/pages/coach/WorkoutsPage.jsx`.
