@@ -138,10 +138,10 @@
 .training-record-row { cursor: pointer; }
 .training-record-row:hover td,
 .training-record-row:focus td { background: var(--line-t30); }
-.training-record-row:focus { outline: 2px solid var(--session-gym-t60); outline-offset: -2px; }
+.training-record-row:focus { outline: 2px solid var(--ink); outline-offset: -2px; }
 .analytics-table td:nth-child(4) { min-width: 190px; white-space: normal; }
 .phase-chip { color: var(--ink-soft); font-size: var(--text-xs); }
-.status-chip.complete { background: var(--session-easy-t10); color: var(--accent-s60); }
+.status-chip.complete { background: var(--session-easy-t10); color: var(--ok-s70); }
 
 .summary-analytics-table { min-width: 540px; }
 .summary-analytics-table th:not(:first-child),
@@ -413,7 +413,7 @@
 }
 
 .status-semaphor-pill.status-partial {
-  background: var(--accent-t20);
+  background: var(--warn-t20);
   color: var(--warn-s60);
   border-color: var(--warn-t60);
 }

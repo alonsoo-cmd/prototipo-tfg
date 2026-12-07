@@ -3,20 +3,20 @@
   align-items: center;
   gap: 10px;
   padding: 11px 12px;
-  border: 1px solid var(--session-easy-t20);
+  border: 1px solid var(--line);
   border-radius: var(--r-sm);
   background: var(--line-t20);
-  color: var(--session-easy-s80);
+  color: var(--ink);
   cursor: pointer;
 }
 
-.workout-detail-toggle input { width: 17px; height: 17px; margin: 0; accent-color: var(--ok-s80); }
+.workout-detail-toggle input { width: 17px; height: 17px; margin: 0; accent-color: var(--ink); }
 .workout-detail-toggle span { flex: 1; font-size: var(--text-sm); font-weight: 600; }
 .workout-detail-toggle b { color: var(--nav-bg-t70); font-size: var(--text-xs); }
 .workout-detail-list { padding: 13px 0 2px; }
 .workout-detail-row { margin: 15px 0; padding: 12px 12px 7px; border: 1px solid var(--line-t70); border-radius: var(--r-sm); background: var(--line-t10); }
 .workout-detail-row-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 2px; }
-.workout-detail-row-heading b { color: var(--session-easy-s80); font-size: var(--text-sm); }
+.workout-detail-row-heading b { color: var(--ink); font-size: var(--text-sm); }
 .workout-detail-fields { display: grid; grid-template-columns: minmax(130px, .7fr) minmax(200px, 1.8fr); gap: 0 10px; }
 .workout-detail-fields .field-label,
 .workout-detail-time-field { min-width: 0; }
@@ -25,7 +25,7 @@
 .workout-detail-time-error small { min-width: 0; color: var(--alert-s70); font-size: var(--text-xs); line-height: 1.25; overflow-wrap: anywhere; }
 .workout-detail-field-error { display: block; margin-top: 4px; color: var(--bad-s80); font-size: var(--text-xs); line-height: 1.35; }
 .workout-detail-check { display: flex; align-items: center; gap: 7px; margin: 0 0 12px; color: var(--ink-t70); font-size: var(--text-xs); }
-.workout-detail-check input { accent-color: var(--ok-s80); }
+.workout-detail-check input { accent-color: var(--ink); }
 .gym-detail-fields { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .gym-detail-fields .wide-detail-field { grid-column: 1 / -1; }
 .workout-detail-comment textarea { display: block; width: 100%; min-height: 38px; margin-top: 6px; padding: 9px 10px; border: 1px solid var(--nav-ink-t70); border-radius: var(--r-sm); background: white; color: var(--nav-bg-t90); font: inherit; font-size: var(--text-sm); resize: vertical; }
@@ -48,7 +48,7 @@
 .workout-detail-row-status { display: inline-flex; align-items: center; gap: 12px; }
 .workout-detail-row-status small { color: var(--nav-bg-t70); font-size: var(--text-xs); }
 .workout-detail-row-status label { display: inline-flex; align-items: center; gap: 5px; color: var(--nav-bg-t70); font-size: var(--text-xs); font-weight: 600; cursor: pointer; }
-.workout-detail-row-status input { accent-color: var(--ok-s80); }
+.workout-detail-row-status input { accent-color: var(--ink); }
 .workout-detail-row.performed { border-color: var(--session-easy-t50); background: var(--bg-t70); }
 
 .journal-modal {
@@ -279,10 +279,10 @@
 .journal-discard-bar {
   margin-top: 16px;
   padding: 12px 14px;
-  border: 1px solid var(--warn-t90);
+  border: 1px solid var(--alert-t40);
   border-radius: var(--r-sm);
-  background: var(--accent-t20);
-  color: var(--warn-s50);
+  background: var(--alert-t10);
+  color: var(--alert-s70);
   font-size: var(--text-sm);
   font-weight: 600;
 }

@@ -237,10 +237,11 @@
 ## Fase 4 — Rediseño visual
 
 ### 4.1 Un solo acento (M, según D4)
-- [ ] Botón principal en tinta (`--ink`) con texto blanco. El azul `#5278df` desaparece.
-- [ ] Lima solo para la marca, el elemento activo del menú y un dato destacado por pantalla.
-- [ ] Coral solo para avisos (cambios sin guardar, alertas).
-- [ ] Quitar los fondos morado (perfil del entrenador), verde y ámbar de los paneles.
+- [x] Botón principal en tinta (`--ink`) con texto blanco. El azul `#5278df` desaparece. *(18 nov: `--action` y sus 8 tonos eliminados de `tokens.css`; hover con `--ink-s80`. Enlaces, selector de fecha, pestañas de semana y chip de atleta seleccionado también en tinta. El foco visible pasa de coral a tinta, y a lima dentro del menú.)*
+- [x] Lima solo para la marca, el elemento activo del menú y un dato destacado por pantalla. *(Los avatares fuera del menú pasan a gris; rótulos y cifras en verde u oliva, a tinta. En Inicio el dato destacado es la columna Total del resumen semanal.)*
+- [x] Coral solo para avisos (cambios sin guardar, alertas). *(Quitado de la barra del título de Inicio, del borde del menú activo, de la escala «Mal descanso» y de las tarjetas. Se mantiene en molestias/lesiones, errores, acciones de eliminar y la etiqueta de cambios sin guardar, que pasa de ámbar a coral. Retoques tras la revisión: la barra de descartar del diario y el texto de la etiqueta de cambios sin guardar, también en coral.)*
+- [x] Quitar los fondos morado (perfil del entrenador), verde y ámbar de los paneles. *(Paneles de Perfil, secciones de Preparaciones, tarjetas de días y de entrenamiento pintadas por posición (`nth-child`), tarjetas de acceso de Inicio y avisos: todo a superficie o `--bg-t60`. El color de los tipos de sesión se queda en el calendario y las plantillas, ahora con la misma familia en Inicio y en Diario. Antes «Gym + Rodaje» usaba `--warn`, que es un color de estado.)*
+- Pendiente fuera del CSS: `LoadCharts.jsx`, `main.jsx`, `JournalFields.jsx` y `DiaryAveragesModal.jsx` tienen colores hex en línea (la Fase 3 solo cubrió el CSS).
 
 ### 4.2 Tipografía (M, según D5)
 - [ ] Instalar las fuentes con `@fontsource` y quitar el `@import` de Google Fonts de `styles.css` (bloquea el render).

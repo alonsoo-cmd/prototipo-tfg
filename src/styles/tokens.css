@@ -16,15 +16,15 @@
   --nav-bg: #26384c;
   --nav-ink: #d3dbe4;
 
-  /* ── Acento (marca, elemento activo del menú) ── */
+  /*
+   * ── Acento único (4.1, D4): lima ──
+   * Solo para la marca, el elemento activo del menú y un dato destacado por pantalla.
+   * La acción principal (botón primario, enlaces) va en tinta: --ink y --ink-s80 al pasar el ratón.
+   */
   --accent: #d5e99a;       /* lima */
   --accent-ink: #26384c;   /* texto sobre lima */
 
-  /* ── Acción principal (botón primario). En 4.1 pasará a tinta (D4). ── */
-  --action: #5278df;
-  --action-hover: #4267cf;
-
-  /* ── Aviso (cambios sin guardar, alertas, foco visible) ── */
+  /* ── Aviso: solo cambios sin guardar, molestias/lesiones y acciones destructivas ── */
   --alert: #e98773;
 
   /* ── Estado de una sesión: completado, a medias, no realizado ── */
@@ -68,7 +68,7 @@
    */
   --shadow: 0 14px 35px color-mix(in oklab, var(--ink) 14%, transparent);
   --shadow-sm: 0 1px 3px color-mix(in oklab, var(--ink) 25%, transparent);
-  --ring: 0 0 0 3px color-mix(in oklab, var(--action) 25%, transparent);
+  --ring: 0 0 0 3px color-mix(in oklab, var(--ink) 25%, transparent);
 
   /* ── Tipografía. Escala con mínimo de 12 px (legibilidad en móvil y al aire libre). ── */
   --font-sans: "DM Sans", Inter, system-ui, sans-serif;
@@ -93,6 +93,7 @@
   --ink-t70: color-mix(in oklab, var(--ink) 70%, white);
   --ink-t80: color-mix(in oklab, var(--ink) 80%, white);
   --ink-t90: color-mix(in oklab, var(--ink) 90%, white);
+  --ink-s80: color-mix(in oklab, var(--ink) 80%, black);
   --ink-soft-t10: color-mix(in oklab, var(--ink-soft) 10%, white);
   --ink-soft-t20: color-mix(in oklab, var(--ink-soft) 20%, white);
   --ink-soft-t40: color-mix(in oklab, var(--ink-soft) 40%, white);
@@ -145,14 +146,6 @@
   --accent-s50: color-mix(in oklab, var(--accent) 50%, black);
   --accent-s60: color-mix(in oklab, var(--accent) 60%, black);
   --accent-s90: color-mix(in oklab, var(--accent) 90%, black);
-  --action-t10: color-mix(in oklab, var(--action) 10%, white);
-  --action-t20: color-mix(in oklab, var(--action) 20%, white);
-  --action-t40: color-mix(in oklab, var(--action) 40%, white);
-  --action-t50: color-mix(in oklab, var(--action) 50%, white);
-  --action-s60: color-mix(in oklab, var(--action) 60%, black);
-  --action-s70: color-mix(in oklab, var(--action) 70%, black);
-  --action-s80: color-mix(in oklab, var(--action) 80%, black);
-  --action-s90: color-mix(in oklab, var(--action) 90%, black);
   --alert-t10: color-mix(in oklab, var(--alert) 10%, white);
   --alert-t20: color-mix(in oklab, var(--alert) 20%, white);
   --alert-t30: color-mix(in oklab, var(--alert) 30%, white);

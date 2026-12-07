@@ -370,16 +370,16 @@ button {
   transform: translateY(-2px);
 }
 .session-card.amber {
-  background: var(--warn-t20);
-  border-color: var(--warn-t40);
+  background: var(--session-gym-t20);
+  border-color: var(--session-gym-t40);
 }
 .session-card.blue {
-  background: var(--session-gym-t10);
-  border-color: var(--session-gym-t20);
+  background: var(--session-series-t20);
+  border-color: var(--session-series-t40);
 }
 .session-card.yellow {
-  background: var(--accent-t20);
-  border-color: var(--warn-t40);
+  background: var(--session-test-t20);
+  border-color: var(--session-test-t30);
 }
 .session-card.rest {
   background: var(--line-t40);
@@ -387,12 +387,12 @@ button {
   color: var(--ink-soft);
 }
 .session-card.pink {
-  background: var(--session-race-t10);
-  border-color: var(--session-race-t20);
+  background: var(--session-race-t20);
+  border-color: var(--session-race-t40);
 }
 .session-card.navy {
-  background: var(--ink-soft-t10);
-  border-color: var(--nav-ink-t80);
+  background: var(--session-easy-t20);
+  border-color: var(--session-easy-t40);
 }
 .card-title {
   font-size: var(--text-sm);
@@ -780,7 +780,7 @@ button {
 .status-chip {
   border-radius: var(--r-lg);
   background: var(--session-easy-t10);
-  color: var(--accent-s60);
+  color: var(--ink-soft);
   font-size: var(--text-xs);
   padding: 4px 7px;
 }
@@ -962,7 +962,7 @@ button {
 }
 .verified {
   font-size: var(--text-xs);
-  color: var(--accent-s60);
+  color: var(--ok-s70);
   background: var(--session-easy-t10);
   border-radius: var(--r-lg);
   padding: 5px 8px;
@@ -1043,7 +1043,7 @@ button {
   padding: 10px;
 }
 .pink-avatar {
-  background: var(--alert-t20);
+  background: var(--line);
   color: var(--session-race-s90);
 }
 .request-person {
@@ -1458,7 +1458,7 @@ button {
   gap: 14px;
 }
 .wellness-value.mood {
-  color: var(--session-easy-s80);
+  color: var(--ink);
 }
 .wellness-value.fatigue {
   color: var(--session-quality-s80);
@@ -2220,50 +2220,32 @@ button {
   background: var(--line-t20);
 }
 .active-prep-card {
-  border-color: var(--session-easy-t20);
+  border-color: var(--line);
   background: var(--line-t10);
 }
 .active-prep-icon {
-  background: var(--session-easy-t10);
-  color: var(--accent-s60);
+  background: var(--ink-t10);
+  color: var(--ink);
 }
 .coach-workout-card:hover,
 .practical-day-card:hover {
-  border-color: var(--session-easy-t50);
+  border-color: var(--ink-t30);
   background: var(--bg-t60);
 }
 .coach-workout-card.empty > b {
-  color: var(--accent-s60);
+  color: var(--ink-soft);
 }
 .line-chart .chart-line {
   stroke: var(--session-easy-t80);
 }
 .week-tabs button.selected {
-  background: var(--ok-t10);
-  border-color: var(--session-easy-t50);
-  color: var(--accent-s60);
+  background: var(--ink);
+  border-color: var(--ink);
+  color: white;
 }
 .coach-athlete-chip.selected .mini-avatar {
-  background: var(--session-easy-t20);
-  color: var(--session-easy-s80);
-}
-.practical-day-card:nth-child(odd) {
-  background: var(--line-t20);
-}
-.practical-day-card:nth-child(3n) {
-  background: var(--line-t20);
-}
-.practical-day-card:nth-child(5n) {
-  background: var(--warn-t10);
-}
-.coach-stats .stat-card:nth-child(1) {
-  background: var(--ok-t10);
-}
-.coach-stats .stat-card:nth-child(2) {
-  background: var(--line-t20);
-}
-.coach-stats .stat-card:nth-child(3) {
-  background: var(--bg-t30);
+  background: var(--ink);
+  color: white;
 }
 .coach-total small {
   color: var(--nav-bg-t70);
@@ -2275,96 +2257,51 @@ button {
 .workout-editor-modal input:focus,
 .workout-editor-modal select:focus,
 .workout-editor-modal textarea:focus {
-  border-color: var(--session-easy-t90);
+  border-color: var(--ink-t50);
   box-shadow: var(--ring);
 }
 .coach-athlete-chip:not(.selected):hover {
-  background: var(--session-easy-t10);
-  border-color: var(--session-easy-t50);
+  background: var(--bg-t60);
+  border-color: var(--ink-t30);
 }
 .coach-practical-section {
-  background: var(--ok-t20);
-  border-color: var(--session-easy-t50);
+  background: var(--surface);
+  border-color: var(--line);
 }
 .coach-theory-section {
-  background: var(--ink-soft-t10);
-  border-color: var(--session-easy-t50);
+  background: var(--surface);
+  border-color: var(--line);
 }
 .new-week-section {
-  background: var(--warn-t20);
-  border-color: var(--warn-t80);
+  background: var(--surface);
+  border-color: var(--line);
 }
 .coach-athlete-picker {
   background: var(--ink-soft-t10);
-  border-color: var(--session-series-t50);
+  border-color: var(--line);
 }
 .coach-athlete-chip.selected {
-  background: var(--ok-t30);
-  border-color: var(--ok);
-  outline: 1px solid var(--ok);
+  background: var(--ink-t10);
+  border-color: var(--ink);
+  outline: 1px solid var(--ink);
   outline-offset: -1px;
 }
 .coach-athlete-chip.selected b {
-  color: var(--ok-s60);
-}
-.practical-day-card:nth-child(7n + 1) {
-  background: var(--ok-t20);
-  border-color: var(--ok-t60);
-}
-.practical-day-card:nth-child(7n + 2) {
-  background: var(--session-easy-t20);
-  border-color: var(--session-easy-t50);
-}
-.practical-day-card:nth-child(7n + 3) {
-  background: var(--warn-t30);
-  border-color: var(--warn-t80);
-}
-.practical-day-card:nth-child(7n + 4) {
-  background: var(--action-t20);
-  border-color: var(--session-series-t60);
-}
-.practical-day-card:nth-child(7n + 5) {
-  background: var(--alert-t30);
-  border-color: var(--session-quality-t50);
-}
-.practical-day-card:nth-child(7n + 6) {
-  background: var(--action-t20);
-  border-color: var(--session-gym-t50);
-}
-.practical-day-card:nth-child(7n) {
-  background: var(--accent-t50);
-  border-color: var(--accent-s90);
+  color: var(--ink);
 }
 .practical-day-card > b {
-  color: var(--session-easy-s60);
+  color: var(--ink);
 }
 .practical-day-card > strong {
   color: var(--ink-soft-s60);
 }
 .practical-day-card > span {
   white-space: nowrap;
-  color: var(--session-easy-s70);
-}
-.coach-workout-card:nth-child(4n + 1) {
-  border-top: 5px solid var(--ok-s90);
-  background: var(--ok-t20);
-}
-.coach-workout-card:nth-child(4n + 2) {
-  border-top: 5px solid var(--ink-t60);
-  background: var(--ink-t10);
-}
-.coach-workout-card:nth-child(4n + 3) {
-  border-top: 5px solid var(--warn-s80);
-  background: var(--warn-t30);
-}
-.coach-workout-card:nth-child(4n) {
-  border-top: 5px solid var(--session-series-s90);
-  background: var(--session-series-t20);
+  color: var(--ink-soft);
 }
 .coach-workout-card.empty {
-  border: 1px dashed var(--session-easy-t90);
-  border-top: 5px solid var(--ok-s90);
-  background: var(--ok-t20);
+  border: 1px dashed var(--line-s90);
+  background: var(--bg-t60);
 }
 .coach-workout-card > b {
   color: var(--ink-soft-s60);
@@ -2375,31 +2312,7 @@ button {
 }
 .coach-workout-metrics {
   align-self: end;
-  color: var(--ok-s60);
-}
-.coach-total-strip .coach-total:nth-child(1) b {
-  color: var(--ok-s70);
-}
-.coach-total-strip .coach-total:nth-child(2) b {
-  color: var(--ink-t70);
-}
-.coach-total-strip .coach-total:nth-child(3) b {
-  color: var(--session-quality-s80);
-}
-.coach-total-strip .coach-total:nth-child(4) b {
-  color: var(--session-series-s80);
-}
-.coach-practical-section .eyebrow {
-  color: var(--ok-s70);
-}
-.coach-theory-section .eyebrow {
-  color: var(--ink-soft-s90);
-}
-.new-week-section .eyebrow {
-  color: var(--session-quality-s80);
-}
-.coach-athlete-picker .eyebrow {
-  color: var(--session-series-s80);
+  color: var(--ink);
 }
 .coach-save-notice {
   z-index: 4;
@@ -2412,31 +2325,18 @@ button {
 .overview-total {
   top: 0;
   position: sticky;
-  background: var(--ok-t30);
-  color: var(--ok-s60);
-  border-left: 5px solid var(--ok-s90);
+  background: var(--line-t30);
+  color: var(--ink);
 }
 .overview-row:hover {
-  background: var(--ok-t20);
-  border-color: var(--ok-t60);
-}
-.profile-preparation-panel {
-  background: var(--ok-t10);
-  border-color: var(--ok-t50);
-}
-.profile-marks-panel {
-  background: var(--accent-t10);
-  border-color: var(--warn-t70);
-}
-.profile-links-panel {
-  background: var(--session-easy-t10);
-  border-color: var(--session-easy-t40);
+  background: var(--bg-t60);
+  border-color: var(--line);
 }
 .button.primary:focus-visible,
 .nav-item:focus-visible,
 .coach-athlete-chip:focus-visible,
 .coach-workout-card:focus-visible {
-  outline: 3px solid var(--ok-s90);
+  outline: 3px solid var(--ink);
   outline-offset: 2px;
 }
 .practical-log-card {
@@ -2473,7 +2373,7 @@ button {
   gap: 8px;
 }
 .practical-log-header b {
-  color: var(--session-easy-s60);
+  color: var(--ink);
   font:
     700 var(--text-base) Manrope,
     sans-serif;
@@ -2501,7 +2401,7 @@ button {
   font-size: var(--text-xs);
 }
 .practical-log-value b {
-  color: var(--session-easy-s60);
+  color: var(--ink);
   font-size: var(--text-sm);
   font-weight: 700;
   overflow-wrap: anywhere;
@@ -2534,7 +2434,7 @@ button {
   line-height: 1.45;
 }
 .practical-log-notes b {
-  color: var(--session-easy-s70);
+  color: var(--ink);
   white-space: nowrap;
 }
 .practical-empty-state {
@@ -2605,7 +2505,7 @@ button {
 }
 .phase-workout-group > summary {
   padding: 12px 14px;
-  color: var(--session-easy-s70);
+  color: var(--ink);
   font:
     700 var(--text-md) Manrope,
     sans-serif;
@@ -2626,19 +2526,19 @@ button {
   background: white;
 }
 .phase-week.current {
-  border-color: var(--session-easy-t60);
-  outline: 1px solid var(--session-easy-t30);
+  border-color: var(--ink-t50);
+  outline: 1px solid var(--ink-t20);
   outline-offset: 0;
 }
 .phase-week > summary {
   padding: 10px 12px;
-  color: var(--accent-s50);
+  color: var(--ink);
   font-size: var(--text-sm);
   font-weight: 700;
 }
 .phase-week > summary small {
   margin-left: 4px;
-  color: var(--ok-s80);
+  color: var(--ink-soft);
 }
 .phase-week-workouts {
   display: grid;
@@ -2659,7 +2559,7 @@ button {
   gap: 4px;
 }
 .phase-workout-item > div b {
-  color: var(--session-easy-s70);
+  color: var(--ink);
   font-size: var(--text-xs);
 }
 .phase-workout-item small,
@@ -2750,7 +2650,7 @@ button {
   gap: 4px;
 }
 .injury-editor > div b {
-  color: var(--session-easy-s70);
+  color: var(--ink);
   font-size: var(--text-sm);
 }
 .injury-editor > div span {
@@ -2901,7 +2801,7 @@ button {
   gap: 4px;
 }
 .injury-marked-list li > span > b {
-  color: var(--session-easy-s80);
+  color: var(--ink);
 }
 .injury-marked-list li > span > small {
   max-width: 440px;
@@ -3016,14 +2916,14 @@ button {
 }
 .no-specific-goal-toggle input {
   margin: 2px 0 0;
-  accent-color: var(--ok-s80);
+  accent-color: var(--ink);
 }
 .no-specific-goal-toggle span {
   display: grid;
   gap: 4px;
 }
 .no-specific-goal-toggle b {
-  color: var(--session-easy-s70);
+  color: var(--ink);
   font-size: var(--text-sm);
 }
 .no-specific-goal-toggle small {
@@ -3043,8 +2943,8 @@ button {
   margin: 9px 0 0;
   padding: 9px 11px;
   border-radius: var(--r-sm);
-  background: var(--ok-t10);
-  color: var(--session-easy-s80);
+  background: var(--bg-t60);
+  color: var(--ink-soft-s90);
   font-size: var(--text-xs);
 }
 
@@ -3127,8 +3027,8 @@ button {
 }
 .garmin-brand-button,
 .garmin-brand-button:hover {
-  border-color: var(--action-s90);
-  background: var(--action-s90);
+  border-color: var(--ink);
+  background: var(--ink);
   color: white;
 }
 .garmin-brand-button:hover {
@@ -3182,8 +3082,8 @@ button {
   padding: 9px 12px;
   border: 1px solid var(--session-easy-t20);
   border-radius: var(--r-sm);
-  background: var(--ok-t10);
-  color: var(--session-easy-s80);
+  background: var(--bg-t60);
+  color: var(--ink-soft-s90);
   font-size: var(--text-sm);
 }
 .workout-template-grid {
@@ -3197,7 +3097,7 @@ button {
   border: 1px solid var(--session-easy-t20);
   border-top: 5px solid var(--session-easy-t80);
   border-radius: var(--r-sm);
-  background: var(--ok-t10);
+  background: var(--surface);
 }
 .workout-template-open {
   display: grid;
@@ -3376,7 +3276,7 @@ button {
 }
 .workout-template-library-heading b,
 .workout-template-library > b {
-  color: var(--session-easy-s70);
+  color: var(--ink);
   font-size: var(--text-sm);
 }
 .workout-template-library-heading span,
@@ -3564,11 +3464,6 @@ button {
 }
 
 /* ── Profile Physiology Panel ── */
-
-.profile-physiology-panel {
-  background: var(--line-t10);
-  border-color: var(--ok-t30);
-}
 
 /* ── Ajustes tras subir la escala tipográfica ── */
 .role-switch button {
@@ -3826,14 +3721,12 @@ button {
 /* ── Perfil del entrenador: experiencia (estilo de entrenamiento y títulos) ── */
 .profile-coach-panel {
   grid-column: 1 / -1;
-  background: var(--ink-soft-t10);
-  border-color: var(--session-series-t50);
 }
 .unsaved-tag {
   padding: 5px 9px;
   border-radius: var(--r-pill);
-  background: var(--warn-t20);
-  color: var(--session-quality-s70);
+  background: var(--alert-t20);
+  color: var(--alert-s70);
   font-size: var(--text-xs);
   font-weight: 700;
 }
@@ -3934,8 +3827,8 @@ button {
   min-width: 52px;
   padding: 8px;
   border-radius: var(--r-sm);
-  background: var(--session-series-t20);
-  color: var(--session-series-s70);
+  background: var(--line-t50);
+  color: var(--ink);
   font:
     700 var(--text-sm) / 1 Manrope,
     sans-serif;
@@ -3981,15 +3874,15 @@ button {
   height: 14px;
 }
 .ghost-action:hover {
-  background: var(--action-t10);
-  color: var(--action-s80);
+  background: var(--ink-t10);
+  color: var(--ink);
 }
 .ghost-action.is-danger:hover {
   background: var(--bad-t10);
   color: var(--bad-s80);
 }
 .ghost-action:focus-visible {
-  outline: 2px solid var(--action);
+  outline: 2px solid var(--ink);
   outline-offset: 1px;
 }
 .coach-title input {
@@ -4052,12 +3945,12 @@ button {
 }
 .coach-title-add .button {
   margin: 0;
-  border-color: var(--action);
+  border-color: var(--ink);
   background: white;
-  color: var(--action-s80);
+  color: var(--ink);
 }
 .coach-title-add .button:not(:disabled):hover {
-  background: var(--action);
+  background: var(--ink);
   color: white;
 }
 .coach-title-add .button:disabled {
@@ -4077,10 +3970,10 @@ button {
   gap: 8px;
   margin: 9px 0 0;
   padding: 9px 11px;
-  border: 1px solid var(--warn-t60);
+  border: 1px solid var(--line);
   border-radius: var(--r-lg);
-  background: var(--accent-t20);
-  color: var(--warn-s50);
+  background: var(--bg-t60);
+  color: var(--ink-soft-s90);
   font-size: var(--text-xs);
   font-weight: 600;
   line-height: 1.4;
@@ -4146,7 +4039,7 @@ button {
   padding: 3px 7px;
   border-radius: var(--r-pill);
   background: var(--nav-ink-t50);
-  color: var(--action-s80);
+  color: var(--ink);
   font:
     700 var(--text-xs) / 1.2 Manrope,
     sans-serif;
@@ -4299,11 +4192,11 @@ button {
 }
 .coach-day-action.primary {
   flex-basis: 100%;
-  border-color: var(--session-easy-s80);
-  color: var(--session-easy-s70);
+  border-color: var(--ink);
+  color: var(--ink);
 }
 .coach-day-action:focus-visible {
-  outline: 2px solid var(--ok-s90);
+  outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
 .template-picker-filter {
@@ -4468,7 +4361,6 @@ body {
 .nav-item.active:hover {
   color: var(--nav-bg);
   background: var(--accent);
-  box-shadow: inset 3px 0 var(--alert);
 }
 .nav-item.active .nav-icon {
   color: var(--nav-bg);
@@ -4480,6 +4372,10 @@ body {
   color: var(--ink-soft-t50);
 }
 .mini-avatar {
+  color: var(--ink);
+  background: var(--line);
+}
+.sidebar .mini-avatar {
   color: var(--nav-bg-s80);
   background: var(--accent);
 }
@@ -4500,11 +4396,11 @@ body {
   border-color: var(--ink-soft-t20);
 }
 .demo-pill i {
-  background: var(--alert);
+  background: var(--ink-soft-t50);
 }
 .top-avatar {
   color: white;
-  background: var(--action);
+  background: var(--nav-bg);
 }
 
 .content {
@@ -4523,17 +4419,7 @@ body {
 }
 .dashboard-heading {
   position: relative;
-  padding: 4px 0 5px 17px;
-}
-.dashboard-heading::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 2px;
-  bottom: 2px;
-  width: 5px;
-  border-radius: var(--r-sm);
-  background: var(--alert);
+  padding: 4px 0 5px;
 }
 .dashboard-shortcuts {
   gap: 14px;
@@ -4544,53 +4430,51 @@ body {
   border-radius: var(--r-lg);
 }
 .dashboard-card.blue {
-  background: var(--action-t10);
-  border-color: var(--action-t20);
+  background: var(--surface);
+  border-color: var(--line);
   color: var(--ink);
 }
 .dashboard-card.blue .dashboard-card-icon {
-  color: white;
-  background: var(--action);
+  color: var(--ink);
+  background: var(--ink-t10);
 }
 .dashboard-card.blue .dashboard-card-copy > span {
   color: var(--ink-soft);
 }
 .dashboard-card.blue .dashboard-card-action {
-  color: var(--action-s90);
+  color: var(--ink);
 }
 .dashboard-card.green {
   background: white;
-  border-top: 3px solid var(--accent-s90);
 }
 .dashboard-card.green .dashboard-card-icon {
-  color: var(--ok-s70);
-  background: var(--accent-t40);
+  color: var(--ink);
+  background: var(--ink-t10);
 }
 .dashboard-card.green .dashboard-card-copy > span {
   color: var(--ink-soft);
 }
 .dashboard-card.green .dashboard-card-action {
-  color: var(--action);
+  color: var(--ink);
 }
 .dashboard-card.amber {
-  background: var(--line-t20);
-  border-top: 3px solid var(--alert);
+  background: var(--surface);
 }
 .dashboard-card.amber .dashboard-card-icon {
-  color: var(--bad-s80);
-  background: var(--alert-t20);
+  color: var(--ink);
+  background: var(--ink-t10);
 }
 .dashboard-card.amber .dashboard-card-copy > span {
   color: var(--ink-soft);
 }
 .dashboard-card.amber .dashboard-card-action {
-  color: var(--bad-s90);
+  color: var(--ink);
 }
 .dashboard-card:hover {
   transform: translateY(-2px);
 }
 .dashboard-card.blue:hover {
-  background: var(--action-t20);
+  background: var(--bg-t60);
 }
 .dashboard-week,
 .panel,
@@ -4633,37 +4517,19 @@ body {
 .dashboard-day-type {
   color: var(--nav-bg-s80);
 }
-.dashboard-day.amber .dashboard-day-type {
-  background: var(--warn-t70);
-}
-.dashboard-day.blue .dashboard-day-type {
-  background: var(--action-t50);
-}
-.dashboard-day.yellow .dashboard-day-type {
-  background: var(--accent-t90);
-}
-.dashboard-day.rest .dashboard-day-type {
-  background: var(--ink-soft-t20);
-}
-.dashboard-day.pink .dashboard-day-type {
-  background: var(--alert-t50);
-}
-.dashboard-day.navy .dashboard-day-type {
-  background: var(--session-gym-t40);
-}
 .dashboard-day-session {
   color: var(--nav-bg-t90);
 }
 .dashboard-day-metrics {
-  background: var(--accent-t30);
-  border-color: var(--accent-t60);
+  background: var(--line-t30);
+  border-color: var(--line);
 }
 .dashboard-day-metrics span {
-  color: var(--accent-s50);
+  color: var(--ink);
   font-weight: 700;
 }
 .dashboard-day-metrics span + span {
-  border-color: var(--accent-t60);
+  border-color: var(--line);
 }
 .dashboard-day-state {
   color: var(--ink-t80);
@@ -4685,7 +4551,7 @@ body {
 }
 .dashboard-summary td.total {
   background: var(--accent-t30);
-  color: var(--accent-s50);
+  color: var(--ink);
 }
 
 .button {
@@ -4695,40 +4561,40 @@ body {
 }
 .button.primary {
   color: white;
-  background: var(--action);
-  border-color: var(--action);
+  background: var(--ink);
+  border-color: var(--ink);
 }
 .button.primary:hover {
   color: white;
-  background: var(--action-hover);
-  border-color: var(--action-hover);
+  background: var(--ink-s80);
+  border-color: var(--ink-s80);
 }
 .text-button,
 .dashboard-card-action {
-  color: var(--action);
+  color: var(--ink);
 }
 .phase-badge,
 .example-tag {
-  color: var(--session-easy-s50);
-  background: var(--accent-t70);
+  color: var(--ink-soft-s80);
+  background: var(--line-t50);
 }
 .wellness-value.sleep {
-  color: var(--bad-s90);
+  color: var(--ink);
 }
 .wellness-value.soreness {
-  color: var(--ok-s70);
+  color: var(--ink);
 }
 .wellness-value.stress {
-  color: var(--action-s70);
+  color: var(--ink);
 }
 .scale button.sleep.filled {
-  background: var(--alert);
+  background: var(--ink);
 }
 .scale button.soreness.filled {
-  background: var(--ok);
+  background: var(--ink);
 }
 .scale button.stress.filled {
-  background: var(--action);
+  background: var(--ink);
 }
 
 .profile-preparation-list,
@@ -4759,8 +4625,8 @@ body {
 .profile-preparation-item-heading span {
   padding: 4px 7px;
   border-radius: var(--r-pill);
-  background: var(--accent-t30);
-  color: var(--ok-s70);
+  background: var(--line-t50);
+  color: var(--ink);
   font-size: var(--text-xs);
   font-weight: 700;
 }
@@ -4856,7 +4722,7 @@ body {
   font-size: var(--text-sm);
 }
 .session-range-values strong {
-  color: var(--action-s60);
+  color: var(--ink);
   font-size: var(--text-sm);
 }
 .session-range-values small {
@@ -4914,7 +4780,7 @@ body {
   box-shadow: var(--ring);
 }
 .date-picker-icon {
-  color: var(--action-s90);
+  color: var(--ink-soft);
   font-size: var(--text-xl);
   line-height: 1;
 }
@@ -4965,9 +4831,9 @@ body {
   line-height: 1;
 }
 .date-picker-month-arrow:hover {
-  border-color: var(--action-t40);
-  background: var(--action-t10);
-  color: var(--action-s90);
+  border-color: var(--ink-t30);
+  background: var(--ink-t10);
+  color: var(--ink);
 }
 .date-picker-grid {
   display: grid;
@@ -4996,21 +4862,21 @@ body {
   font-size: var(--text-sm);
 }
 .date-picker-day:hover {
-  background: var(--action-t10);
-  color: var(--action-s90);
+  background: var(--ink-t10);
+  color: var(--ink);
 }
 .date-picker-day.outside-month {
   color: var(--ink-t30);
 }
 .date-picker-day.today {
-  outline: 1px solid var(--action-t50);
+  outline: 1px solid var(--ink-t50);
   outline-offset: -1px;
-  color: var(--action-s90);
+  color: var(--ink);
   font-weight: 700;
 }
 .date-picker-day.selected,
 .date-picker-day.selected:hover {
-  background: var(--action);
+  background: var(--ink-s80);
   color: white;
   outline: none;
   font-weight: 700;
@@ -5032,10 +4898,10 @@ body {
   font-weight: 600;
 }
 .date-picker-footer .date-picker-today {
-  color: var(--action-s90);
+  color: var(--ink);
 }
 .date-picker-footer button:hover {
-  color: var(--action-s80);
+  color: var(--ink);
 }
 .session-conditioning-block {
   display: grid;
@@ -5046,7 +4912,7 @@ body {
   font-size: var(--text-sm);
 }
 .session-conditioning-block strong {
-  color: var(--action-s60);
+  color: var(--ink);
   font-size: var(--text-sm);
 }
 .session-conditioning-block p {
@@ -5058,8 +4924,12 @@ body {
 }
 
 :focus-visible {
-  outline: 3px solid var(--alert);
+  outline: 3px solid var(--ink);
   outline-offset: 3px;
+}
+/* Sobre el menú navy la tinta no se ve: el foco usa el lima. */
+.sidebar :focus-visible {
+  outline-color: var(--accent);
 }
 @media (max-width: 1180px) {
   .content {
@@ -5157,7 +5027,7 @@ body {
   padding: 12px 14px;
   border: 1px solid var(--ok-t20);
   border-radius: var(--r-sm);
-  background: var(--accent-t20);
+  background: var(--bg-t60);
   color: var(--ink);
   font-size: var(--text-sm);
 }
@@ -5235,7 +5105,7 @@ body {
   padding: 14px 16px;
   border: 1px solid var(--ok-t20);
   border-radius: var(--r-sm);
-  background: var(--accent-t20);
+  background: var(--bg-t60);
 }
 .find-coach-self b,
 .find-coach-self small {
