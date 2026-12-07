@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <!--
+    Favicon de Edurance (2.6): la marca del menú lateral (.brand-mark en src/styles.css).
+    Cuadro lima con radio 12/30 de su lado, girado -7°, con la «e» en Georgia Bold
+    convertida a trazado (sin fuentes externas). La letra va a 1,5 veces su
+    proporción en el menú para que se lea a 16 px.
+    Colores, de las variables de src/styles/tokens.css (sin los dos guiones
+    iniciales, que XML no admite dentro de un comentario):
+      #d5e99a = accent  (fondo del cuadro)
+      #26384c = nav-bg  (la «e», como en el menú)
+  -->
+  <g transform="rotate(-7 16 16)">
+    <rect x="1.7" y="1.7" width="28.6" height="28.6" rx="11.44" fill="#d5e99a"/>
+    <path fill="#26384c" d="M24.53 20.1Q23.97 21.02 23.17 21.83Q22.38 22.64 21.36 23.22Q20.29 23.83 19.19 24.14Q18.09 24.46 16.66 24.46Q14.28 24.46 12.56 23.78Q10.83 23.11 9.7 21.97Q8.58 20.83 8.03 19.28Q7.47 17.73 7.47 15.91Q7.47 14.27 8.07 12.77Q8.68 11.27 9.78 10.1Q10.88 8.96 12.54 8.25Q14.2 7.54 16.26 7.54Q18.51 7.54 19.95 8.09Q21.4 8.64 22.34 9.6Q23.26 10.52 23.68 11.76Q24.09 13 24.09 14.37V15.41H13.24Q13.24 18.71 14.51 20.42Q15.78 22.14 18.54 22.14Q20.05 22.14 21.25 21.32Q22.46 20.49 23.31 19.22ZM18.39 14Q18.39 13.04 18.3 12.03Q18.2 11.01 17.96 10.37Q17.69 9.62 17.21 9.23Q16.74 8.85 16.02 8.85Q14.78 8.85 14.04 10.1Q13.3 11.35 13.24 14.06Z"/>
+  </g>
+</svg>
