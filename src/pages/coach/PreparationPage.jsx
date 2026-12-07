@@ -15,6 +15,8 @@ import { CURRENT_WEEK, today, todayKey } from '../../domain/calendar.js';
 import HrPercent from '../../components/ui/HrPercent.jsx';
 import { ArrowRight, ArrowUpRight, CalendarRange, CircleDot, Footprints, Plus } from 'lucide-react';
 import Icon from '../../components/ui/Icon.jsx';
+import { templateName } from '../../domain/workoutTemplate.js';
+import TemplateMetrics from '../../components/workouts/TemplateMetrics.jsx';
 
 // En el prototipo, Lucía (primer atleta del entrenador) es la persona de la vista «Atleta»:
 // comparten el plan semanal (`weeks`) y también la preparación con sus objetivos.
@@ -176,7 +178,7 @@ export default function PreparationPage({ initialAthleteId = null, hasOwnPlan = 
     window.setTimeout(() => { skipDayClick.current = false; }, 500);
     saveDay({ ...template, day: day.day, date: day.date, month: day.month });
     setNotice('');
-    setToast(`${day.day}: plantilla «${template.type}» aplicada`);
+    setToast(`${day.day}: plantilla «${templateName(template)}» aplicada`);
   };
   const chooseAthlete = (next) => {
     setAthlete(next);
@@ -362,7 +364,7 @@ export default function PreparationPage({ initialAthleteId = null, hasOwnPlan = 
       {workoutTemplates.length > 0 ? <section className="workout-template-library">
         <div className="workout-template-library-heading"><div><b>Entrenamientos predefinidos</b><span>Pulsa «Usar plantilla…» en un día o arrastra un bloque sobre él.</span></div><label>Tipo<select value={templateTypeFilter} onChange={(event) => setTemplateTypeFilter(event.target.value)}><option value="all">Todos</option>{workoutTypes.map((type) => <option key={type}>{type}</option>)}</select></label><span>{visibleWorkoutTemplates.length} disponibles</span></div>
         {visibleWorkoutTemplates.length ? <div className="workout-template-blocks">{visibleWorkoutTemplates.map((template) => <button type="button" draggable key={template.id} className={`workout-template-block workout-color-${workoutColor(template.type)}`} onDragStart={(event) => { event.dataTransfer.setData('application/x-edurance-template', String(template.id)); event.dataTransfer.effectAllowed = 'copy'; }} onDragEnd={() => setDropTarget('')}>
-          <b>{template.type}</b><span>{template.desc || template.blocks || 'Sin descripción'}</span><small>{template.mins || 0} min · {format(template.km)} km</small>
+          <b>{template.type}</b><span title={templateName(template)}>{templateName(template)}</span><TemplateMetrics as="small" template={template} />
         </button>)}</div> : <p className="workout-template-filter-empty">No hay entrenamientos predefinidos de este tipo.</p>}
       </section> : <section className="workout-template-library workout-template-library-empty"><b>Entrenamientos predefinidos</b><span>No hay entrenamientos guardados. Puedes seguir planificando cada día manualmente.</span></section>}
       <div className="coach-week-grid">{current.days.map((day) => <div
@@ -404,7 +406,7 @@ export default function PreparationPage({ initialAthleteId = null, hasOwnPlan = 
       onPick={(template) => {
         saveDay({ ...template, day: templatePickerDay.day, date: templatePickerDay.date, month: templatePickerDay.month });
         setNotice('');
-        setToast(`${templatePickerDay.day}: plantilla «${template.type}» aplicada`);
+        setToast(`${templatePickerDay.day}: plantilla «${templateName(template)}» aplicada`);
         setTemplatePickerDay(null);
       }}
     />}

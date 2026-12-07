@@ -3,7 +3,8 @@ import { gymExercises, isCyclingWorkout, workoutTypes } from '../../data/coachAt
 import { format } from '../../utils/format.js';
 import InfoTip from '../ui/InfoTip.jsx';
 import ModalShell from '../modals/ModalShell.jsx';
-import { Plus } from 'lucide-react';
+import { Plus, Trash2 } from 'lucide-react';
+import { showsDistance, templateName } from '../../domain/workoutTemplate.js';
 import Icon from '../ui/Icon.jsx';
 
 const effortZones = ['Suave · hasta LT1', 'Umbral · LT1–LT2', 'Fuerte · sobre LT2'];
@@ -12,8 +13,9 @@ const conditioningTypes = ['Core', 'Ejercicios para lesión', 'Pliometría', 'T�
 
 const shoeTypes = ['Rodadoras', 'Voladoras', 'Clavos'];
 
-export function WorkoutEditor({ day, mode, onClose, onSave }) {
-  const [values, setValues] = useState(() => ({ ...day, details: day.details || {}, zones: day.zones || [0, 0, 0] }));
+// `onDelete` (opcional) añade «Eliminar» al detalle en modo de solo lectura (4.8).
+export function WorkoutEditor({ day, mode, onClose, onSave, onDelete }) {
+  const [values, setValues] = useState(() => ({ ...day, name: day.name || '', details: day.details || {}, zones: day.zones || [0, 0, 0] }));
   const [exerciseRows, setExerciseRows] = useState(values.details.exercises || []);
   const [conditioningBlocks, setConditioningBlocks] = useState(values.details.conditioningBlocks || [{ type: 'Core', exercises: '', volume: '', comment: '' }]);
   const [workoutGroups, setWorkoutGroups] = useState(() => (values.details.groups || [{ repetitions: '', interval: '', guide: 'Sin objetivo', target: '', recovery: '', comment: '', withSled: false }]).map((group) => ({ recovery: '', ...group })));
@@ -25,6 +27,12 @@ export function WorkoutEditor({ day, mode, onClose, onSave }) {
   const isCycling = isCyclingWorkout(type);
   const intervalType = ['Cambios', 'Cuestas', 'Series largas', 'Series cortas'].includes(type);
   const intervalLimit = type === 'Cambios' ? 25 : type === 'Cuestas' ? 30 : 50;
+
+  // Plantillas (crear o ver) frente a un día del plan: en el día, el título sigue siendo tipo · día.
+  const isTemplate = mode.startsWith('template') || mode === 'new';
+  // En modo ver no se repite la descripción si es el propio nombre (datos de ejemplo: desc = name).
+  const shownDescription = (values.desc || values.blocks || '').trim();
+  const descriptionRepeatsName = isReadOnly && isTemplate && Boolean(shownDescription) && shownDescription.toLowerCase() === templateName(values).trim().toLowerCase();
 
   const submit = (event) => {
     event.preventDefault();
@@ -46,20 +54,23 @@ export function WorkoutEditor({ day, mode, onClose, onSave }) {
     } else {
       delete details.speedFrom; delete details.speedTo;
     }
-    onSave({ ...values, desc: description, blocks: description, details, tone: type === 'Descanso' ? 'rest' : 'blue' });
+    // Sin nombre se guarda vacío y templateName muestra el tipo actual (así sigue al tipo si luego cambia).
+    const name = values.name.trim();
+    onSave({ ...values, name, desc: description, blocks: description, details, tone: type === 'Descanso' ? 'rest' : 'blue' });
   };
 
   return <ModalShell as="form" wide className="workout-editor-modal" labelledBy="workout-editor-title" onClose={onClose} onSubmit={submit}>
-    <h2 id="workout-editor-title">{day.type || 'Añadir entrenamiento'}{!mode.startsWith('template') && ` · ${day.day}`}</h2>
-    {isReadOnly && mode.startsWith('template') && <div className="workout-practical-metrics"><b>{values.mins || 0} min</b><b>{format(values.km)} km</b></div>}
+    <h2 id="workout-editor-title">{isTemplate ? (day.type ? templateName(day) : 'Añadir entrenamiento') : `${day.type || 'Añadir entrenamiento'} · ${day.day}`}</h2>
+    {isReadOnly && mode.startsWith('template') && (Number(values.mins) > 0 || showsDistance(values)) && <div className="workout-practical-metrics">{Number(values.mins) > 0 && <b><span className="num">{format(values.mins)}</span> min</b>}{showsDistance(values) && <b><span className="num">{format(values.km)}</span> km</b>}</div>}
     {isReadOnly && !mode.startsWith('template') && <div className="workout-practical-metrics"><b>WT {values.wt ?? '—'}/50</b><b>FC media {values.averageHr ?? '—'} ppm</b><b>FC reposo {values.restingHr ?? '—'} ppm</b><b>HRV {values.hrv ?? '—'} ms</b></div>}
+    <label className="field-label">Nombre<input disabled={isReadOnly} maxLength={80} value={values.name} onChange={(event) => update('name', event.target.value)} placeholder={type ? `Si lo dejas vacío: ${type}` : 'Si lo dejas vacío, se usa el tipo'} /></label>
     <div className="workout-editor-grid">
       <label className="field-label">Tipo de entrenamiento<select required={!isReadOnly && mode.startsWith('template')} disabled={isReadOnly} value={type} onChange={(event) => update('type', event.target.value)}><option value="">Selecciona tipo…</option>{workoutTypes.map((item) => <option key={item}>{item}</option>)}</select></label>
       <label className="field-label">Zapatillas recomendadas<select disabled={isReadOnly} value={values.shoes || ''} onChange={(event) => update('shoes', event.target.value)}><option value="">Sin indicación</option>{shoeTypes.map((item) => <option key={item}>{item}</option>)}</select></label>
       <label className="field-label">Duración · min<input disabled={isReadOnly} type="number" min="0" value={values.mins || ''} onChange={(event) => update('mins', Number(event.target.value))} /></label>
       <label className="field-label">Distancia · km<input disabled={isReadOnly} type="number" min="0" step="0.1" value={values.km || ''} onChange={(event) => update('km', Number(event.target.value))} /></label>
     </div>
-    <label className="field-label">Descripción del entrenamiento<textarea disabled={isReadOnly} rows="3" value={values.desc || values.blocks || ''} onChange={(event) => { update('desc', event.target.value); update('blocks', event.target.value); }} placeholder="Estructura y detalles de la sesión" /></label>
+    {!descriptionRepeatsName && <label className="field-label">Descripción del entrenamiento<textarea disabled={isReadOnly} rows="3" value={values.desc || values.blocks || ''} onChange={(event) => { update('desc', event.target.value); update('blocks', event.target.value); }} placeholder="Estructura y detalles de la sesión" /></label>}
     {['Cambios', 'Cuestas', 'Series largas', 'Series cortas', 'Competición', 'Test'].includes(type) && <div className="workout-editor-grid">
       <label className="field-label">Calentamiento<input disabled={isReadOnly} value={values.warmup || ''} onChange={(event) => update('warmup', event.target.value)} placeholder="Ej. 15 min suaves + movilidad" /></label>
       <label className="field-label">Enfriamiento<input disabled={isReadOnly} value={values.cooldown || ''} onChange={(event) => update('cooldown', event.target.value)} placeholder="Ej. 10 min suaves" /></label>
@@ -121,6 +132,6 @@ export function WorkoutEditor({ day, mode, onClose, onSave }) {
     </fieldset>}
     <fieldset className="workout-fieldset"><legend>Distribución por zonas <InfoTip term="umbrales" /></legend><div className="workout-editor-grid">{effortZones.map((zone, index) => <label className="field-label" key={zone}>{zone} · min<input disabled={isReadOnly} type="number" min="0" value={values.zones[index] || 0} onChange={(event) => update('zones', values.zones.map((minutes, i) => i === index ? Number(event.target.value) : minutes))} /></label>)}</div></fieldset>
     {error && <p className="form-error" role="alert">{error}</p>}
-    <div className="inline-actions">{isReadOnly && <button className="button secondary" type="button" onClick={() => setIsReadOnly(false)}>Editar entrenamiento</button>}<button className="button secondary" type="button" onClick={onClose}>{isReadOnly ? 'Cerrar' : 'Cancelar'}</button>{!isReadOnly && <button className="button primary" type="submit">Guardar entrenamiento</button>}</div>
+    <div className="inline-actions">{isReadOnly && onDelete && <button className="button secondary is-danger with-icon" type="button" onClick={onDelete}><Icon icon={Trash2} />Eliminar</button>}{isReadOnly && <button className="button secondary" type="button" onClick={() => setIsReadOnly(false)}>Editar entrenamiento</button>}<button className="button secondary" type="button" onClick={onClose}>{isReadOnly ? 'Cerrar' : 'Cancelar'}</button>{!isReadOnly && <button className="button primary" type="submit">Guardar entrenamiento</button>}</div>
   </ModalShell>;
 }

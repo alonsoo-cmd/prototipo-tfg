@@ -1,4 +1,5 @@
 import { workoutTypes } from './coachAthletes.js';
+import { noDistanceTypes } from '../domain/workoutTemplate.js';
 
 const descriptions = {
   'Rodaje': ['Rodaje cómodo en terreno llano', 'Rodaje progresivo con final controlado', 'Rodaje aeróbico por caminos'],
@@ -31,7 +32,6 @@ const sessionPace = {
   'Test': 5,
 };
 const cyclingSpeed = 26; // km/h
-const noDistanceTypes = ['Gimnasio', 'Acondicionamiento físico', 'Core', 'Movilidad', 'Pliometría', 'Descanso'];
 
 export function createSampleWorkoutTemplates() {
   return Array.from({ length: 30 }, (_, index) => {
@@ -65,7 +65,7 @@ export function createSampleWorkoutTemplates() {
     if (type === 'Acondicionamiento físico') details.conditioningBlocks = [{ type: 'Core', exercises: 'Plancha y bird dog', volume: '3 × 30 s', comment: 'Sin dolor' }];
     return {
       id: `sample-${String(index + 1).padStart(2, '0')}`,
-      day: 'Plantilla', type, tone: type === 'Descanso' ? 'rest' : 'blue',
+      day: 'Plantilla', name: description, type, tone: type === 'Descanso' ? 'rest' : 'blue',
       desc: description, blocks: description, mins, km,
       zones, details, shoes: type === 'Series cortas' ? 'Voladoras' : '',
       state: 'Planificado', time: '—', wt: 0,

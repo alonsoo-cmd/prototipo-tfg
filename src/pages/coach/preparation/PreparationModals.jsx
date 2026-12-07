@@ -2,7 +2,8 @@ import { useState } from 'react';
 import DatePicker from '../../../components/ui/DatePicker.jsx';
 import ModalShell from '../../../components/modals/ModalShell.jsx';
 import { workoutColor } from '../../../data/coachAthletes.js';
-import { format } from '../../../utils/format.js';
+import { templateName } from '../../../domain/workoutTemplate.js';
+import TemplateMetrics from '../../../components/workouts/TemplateMetrics.jsx';
 
 export function NewPreparationModal({ athlete, onClose, onCreate }) {
   const [eventDate, setEventDate] = useState('');
@@ -49,7 +50,7 @@ export function TemplatePickerModal({ day, templates, onPick, onClose }) {
   return <ModalShell onClose={onClose} wide labelledBy="template-picker-title">
     <div className="eyebrow">PLANIFICAR · {day.day.toUpperCase()} {day.date} {(day.month || '').toUpperCase()}</div>
     <h2 id="template-picker-title">Usar una plantilla</h2>
-    <p className="muted">Elige un entrenamiento predefinido para el {day.day.toLocaleLowerCase('es-ES')}. {day.type ? `Sustituirá a «${day.type}». Podrás deshacerlo.` : ''}</p>
+    <p className="muted">Elige un entrenamiento predefinido para el {day.day.toLocaleLowerCase('es-ES')}. {day.type ? `Sustituirá a «${templateName(day)}». Podrás deshacerlo.` : ''}</p>
     <label className="field-label template-picker-filter">Tipo<select value={typeFilter} onChange={(event) => setTypeFilter(event.target.value)}>
       <option value="all">Todos ({templates.length})</option>
       {types.map((type) => <option key={type} value={type}>{type}</option>)}
@@ -58,8 +59,8 @@ export function TemplatePickerModal({ day, templates, onPick, onClose }) {
       {visible.map((template) => <li key={template.id}>
         <button type="button" className={`template-picker-option workout-color-${workoutColor(template.type)}`} onClick={() => onPick(template)}>
           <b>{template.type}</b>
-          <span>{template.desc || template.blocks || 'Sin descripción'}</span>
-          <small>{template.mins || 0} min · {format(template.km)} km</small>
+          <span>{templateName(template)}</span>
+          <TemplateMetrics as="small" template={template} />
         </button>
       </li>)}
     </ul> : <p className="muted">No hay plantillas de este tipo.</p>}
