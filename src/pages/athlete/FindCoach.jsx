@@ -35,7 +35,6 @@ export default function FindCoach({ onRequest, requestCoach = null, onSelfPrepar
   return <div className="content">
     <div className="page-heading">
       <div>
-        <div className="eyebrow">DIRECTORIO</div>
         <h1>Encuentra un entrenador</h1>
         <p>Consulta perfiles y solicita una preparación. Solo puedes tener un entrenador.</p>
       </div>

@@ -10,7 +10,6 @@ const targetDistances = ['400 m', '800 m', '1.500 m', '3.000 m', '5 km', '10 km'
 /** Atleta: formulario para solicitar una preparación a un entrenador. */
 export function PreparationRequestForm({ coachName, requestDate, setRequestDate, onSubmit }) {
   return <>
-    <div className="eyebrow">SOLICITUD DE PREPARACIÓN{coachName ? ` · ${coachName.toUpperCase()}` : ''}</div>
     <h2 id="app-modal-title">Cuéntanos tu objetivo</h2>
     <p className="muted">La solicitud se enviará a {coachName || 'el entrenador'} para su revisión. Solo puedes tener un entrenador: mientras esté pendiente no podrás pedir otra.</p>
     <label className="field-label">Fecha objetivo<DatePicker value={requestDate} onChange={setRequestDate} ariaLabel="Elegir fecha objetivo" /></label>
@@ -26,7 +25,6 @@ export function PreparationRequestForm({ coachName, requestDate, setRequestDate,
 export function RequestSentNotice({ coachName, onBack }) {
   return <div className="center-state">
     <div className="success-icon"><Icon icon={Check} size={22} /></div>
-    <div className="eyebrow">SOLICITUD ENVIADA</div>
     <h2 id="app-modal-title">Solicitud registrada</h2>
     <p>{coachName || 'El entrenador'} recibirá los datos de tu objetivo y fechas. Te avisaremos cuando responda.</p>
     <button className="button primary" onClick={onBack}>Volver a Inicio</button>

@@ -7,7 +7,7 @@
 }
 
 .dashboard-heading h1 {
-  margin: 7px 0 5px;
+  margin: 0 0 5px;
   color: var(--ink);
   font: 700 28px var(--font-sans);
   letter-spacing: -.7px;
@@ -169,7 +169,7 @@
 }
 
 .dashboard-week-heading h2 {
-  margin: 5px 0 3px;
+  margin: 0 0 3px;
   color: var(--nav-bg);
   font: 700 17px var(--font-sans);
 }

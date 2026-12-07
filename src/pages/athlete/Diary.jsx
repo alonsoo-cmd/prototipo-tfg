@@ -67,7 +67,6 @@ export default function Diary({
     <div className="content diary-page">
       <div className="page-heading">
         <div>
-          <div className="eyebrow">PREPARACIÓN ACTIVA <span className="bullet">•</span> EJEMPLO</div>
           <h1>{primaryObjective?.name || 'Media Maratón Madrid'} <span className="phase-badge">{weekPhase(coachWeeks, week)}</span><InfoTip term="fases" /></h1>
           <p>{objectives.length > 1 ? `Objetivos · ${objectives.map((objective) => `${objective.name} (${objective.distance})`).join(' · ')}` : `Objetivo · ${primaryObjective?.distance || 'Media maratón'} · ${primaryObjective?.eventDate ? formatGoalDate(primaryObjective.eventDate) : '6 diciembre 2026'}`}</p>
         </div>
@@ -229,7 +228,7 @@ function WeeklyLoad({ role, week, coachWeeks, trainingLogs }) {
 
   return (
     <aside className="weekly-summary">
-      <div className="summary-top"><div><div className="eyebrow">RESUMEN</div><h2>Semana {week}</h2></div><span className="summary-calendar"><Icon icon={CalendarDays} /></span></div>
+      <div className="summary-top"><div><h2>Semana {week}</h2></div><span className="summary-calendar"><Icon icon={CalendarDays} /></span></div>
       <div className="summary-labels"><span /><span>BAJA</span><span>MEDIA</span><span>ALTA</span><span>TOTAL</span></div>
       {rows.map(([label, ...values]) => (
         <div className="summary-row" key={label}>

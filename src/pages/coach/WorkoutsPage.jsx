@@ -54,7 +54,7 @@ export default function WorkoutsPage({ templates = [], setTemplates }) {
 
   return <div className="content coach-workouts-page">
     <div className="page-heading">
-      <div><div className="eyebrow">ENTRENADOR · BIBLIOTECA</div><h1>Entrenamientos</h1><p>Crea y consulta entrenamientos prefabricados para tus planificaciones.</p></div>
+      <div><h1>Entrenamientos</h1><p>Crea y consulta entrenamientos prefabricados para tus planificaciones.</p></div>
       <button className="button primary with-icon" onClick={() => { setNotice(''); setEditing({ day: blankTemplate(), mode: 'new' }); }}><Icon icon={Plus} />Crear entrenamiento</button>
     </div>
     {notice && <p className="workout-template-notice" role="status">{notice}</p>}

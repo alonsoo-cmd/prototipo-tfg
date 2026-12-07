@@ -42,7 +42,6 @@ export default function CoachHome({hasOwnPlan=true,go,openAthlete,openRequest,re
   return <div className="content">
     <div className="page-heading">
     <div>
-    <div className="eyebrow">VISTA ENTRENADOR <span className="bullet">•</span> PREPARACIÓN DE EJEMPLO</div>
     <h1>Panel de entrenador</h1>
     <p className="coach-summary">
       <span className="num">{athletes.length}</span> {athletes.length === 1 ? 'atleta' : 'atletas'}
@@ -149,8 +148,7 @@ function GroupAttendancePanel({ currentWeek, trainingLogs, selectedWeek, setSele
     <section className="panel" style={{ marginTop: '24px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '12px' }}>
         <div>
-          <div className="eyebrow">CONTROL GRUPAL</div>
-          <h2 style={{ margin: '4px 0 0' }}>Asistencia de la Semana {currentWeek?.number || CURRENT_WEEK}</h2>
+          <h2 style={{ margin: 0 }}>Asistencia de la Semana {currentWeek?.number || CURRENT_WEEK}</h2>
           <p style={{ margin: '4px 0 0', color: 'var(--ink-soft)' }}>✓ Completado · ½ A medias · ✕ No realizado · — Pendiente</p>
         </div>
         {setSelectedWeek && (

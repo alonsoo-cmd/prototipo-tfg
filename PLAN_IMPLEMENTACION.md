@@ -268,8 +268,8 @@
 - [ ] Pendiente (ya existía): transiciones de movimiento que prefers-reduced-motion no cubre en JournalModal.css (158, 169, 173), WeekTimeline.css (48-82), DataPage.css (59-74, 407) y Dashboard.css (82-117); añadir esos selectores al bloque reduce (5.3).
 
 ### 4.6 Rótulos en mayúsculas (S)
-- [ ] Quitar los que repiten la miga de pan o el título ("INICIO · ATLETA", "ENTRENADOR · PREPARACIONES", "ENTRENADOR · BIBLIOTECA").
-- [ ] Mantener los que aportan un dato ("SEMANA 8 · BII · ACUMULACIÓN").
+- [x] Quitar los que repiten la miga de pan o el título ("INICIO · ATLETA", "ENTRENADOR · PREPARACIONES", "ENTRENADOR · BIBLIOTECA"). *(7 dic: criterio: fuera los rótulos que solo repiten la miga, el rol, el título al que acompañan o el menú. Se quitan 18: los tres citados, «VISTA ENTRENADOR • PREPARACIÓN DE EJEMPLO», «ANÁLISIS DE LA PREPARACIÓN», «CUENTA», «DIRECTORIO», «PREPARACIÓN ACTIVA • EJEMPLO» del Diario, «PREPARACIÓN ACTIVA» de Inicio, «RESUMEN», «CONTROL GRUPAL», «PREPARACIÓN PRÁCTICA», «PREPARACIÓN TEÓRICA», «PLANIFICACIÓN» y, en modales, el del editor de entrenamientos, «MEDIAS DEL DIARIO», «SOLICITUD DE PREPARACIÓN · …» y «SOLICITUD ENVIADA». Con ellos se van el espacio que dejaban y el CSS sin uso (`.page-heading .eyebrow`, `.bullet`): el `h1` queda a la misma altura en todas las páginas (33 px a 1440, 24 px a 375; antes Inicio iba más abajo que el resto) y el `h2` de los modales sin rótulo, a 30 px, donde antes estaba el rótulo.)*
+- [x] Mantener los que aportan un dato ("SEMANA 8 · BII · ACUMULACIÓN"). *(Se quedan los que dan semana, fase, fecha, recuento o estado, y los que hacen de título único de su bloque: «SEMANA 8 · BII · ACUMULACIÓN», «PREPARACIÓN ACTIVA · SEMANA 8 DE 12», «PREPARACIÓN ACTIVA · 12 SEMANAS · 1 OBJETIVO», «PLANIFICAR · día fecha», el día y la fecha del diario y del detalle de sesión, «SOLICITUD RECIBIDA · hace…», «PERFIL DEL ENTRENADOR · VERIFICADO», «SIN PREPARACIÓN», «SOLICITUD PENDIENTE», «MÁS DETALLES · OPCIONAL», «NUEVA PREPARACIÓN» (el `h2` es solo el nombre) y los de bloque «BIENESTAR DE HOY», «SALUD», «MOLESTIAS», «HISTÓRICO DE LA PREPARACIÓN» y «ÚLTIMOS 7 DÍAS». Mismo estilo; tamaño y jerarquía, en la 4.7.)*
 
 ### 4.7 Jerarquía (M)
 - [ ] `h1` de 24 a 28-32 px.
@@ -280,6 +280,7 @@
 - **Archivo:** `src/pages/coach/WorkoutsPage.jsx`.
 - [ ] La tarjeta muestra el tipo dos veces ("RODAJE" y "Rodaje"): añadir un campo `name` a las plantillas o quitar el rótulo.
 - [ ] "Eliminar" visible en todas las tarjetas: moverlo al detalle.
+- [ ] Pendiente (ya existía): «Ver» una plantilla abre el editor vacío; `WorkoutsPage.jsx:75` pasa `editing.day || editing` y las plantillas tienen `day: 'Plantilla'`.
 
 ### 4.9 Preparaciones (L, opcional)
 - **Visto:** la página mide unos 7.000 px de alto en móvil.

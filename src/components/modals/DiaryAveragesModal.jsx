@@ -53,7 +53,6 @@ export default function DiaryAveragesModal({ onClose, trainingLogs, coachWeeks, 
 
   return (
     <ModalShell className="diary-averages-modal" labelledBy="diary-averages-title" onClose={onClose}>
-        <div className="eyebrow">MEDIAS DEL DIARIO</div>
         <h2 id="diary-averages-title">Valores medios</h2>
         <p className="muted">Medias de todas las variables registradas en el diario.</p>
 

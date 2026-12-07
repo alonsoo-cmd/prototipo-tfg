@@ -63,7 +63,6 @@ export default function Profile({ role = 'atleta', preparation = null, email = '
   return <form className="content" onSubmit={save}>
     <div className="page-heading">
       <div>
-        <div className="eyebrow">CUENTA</div>
         <h1>{role === 'entrenador' ? 'Perfil del entrenador' : 'Perfil del atleta'}</h1>
         <p>Información personal, preparación y referencias de rendimiento</p>
       </div>

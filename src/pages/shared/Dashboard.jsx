@@ -50,7 +50,6 @@ export default function Dashboard({ role, weeks, preparation = null, fcMax = 200
   return (
     <div className="content dashboard">
       <section className="dashboard-heading">
-        <div className="eyebrow">INICIO · {{ atleta: 'ATLETA', grupo: 'GRUPO', entrenador: 'ENTRENADOR' }[role] || 'ATLETA'}</div>
         <h1>Hola, {currentUser.firstName}</h1>
         <p>{dashboardSubtitles[role] || dashboardSubtitles.atleta}</p>
       </section>
@@ -201,7 +200,6 @@ export default function Dashboard({ role, weeks, preparation = null, fcMax = 200
       <section className="dashboard-week panel">
         <div className="dashboard-week-heading">
           <div>
-            <div className="eyebrow">PREPARACIÓN ACTIVA</div>
             <h2>Esta semana <span>· Semana {planWeekNumber}</span></h2>
             <p>Media Maratón Madrid · {weekPhase(weeks, planWeekNumber)}</p>
           </div>

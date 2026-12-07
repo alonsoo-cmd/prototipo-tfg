@@ -50,7 +50,7 @@ export function WorkoutEditor({ day, mode, onClose, onSave }) {
   };
 
   return <ModalShell as="form" wide className="workout-editor-modal" labelledBy="workout-editor-title" onClose={onClose} onSubmit={submit}>
-    <div className="eyebrow">{isReadOnly ? 'ENTRENAMIENTO · DETALLE' : mode.startsWith('template') ? 'ENTRENAMIENTOS PREFABRICADOS' : 'PLANIFICACIÓN TEÓRICA'}{!mode.startsWith('template') && ` · ${day.day.toUpperCase()}`}</div><h2 id="workout-editor-title">{day.type || 'Añadir entrenamiento'}{!mode.startsWith('template') && ` · ${day.day}`}</h2>
+    <h2 id="workout-editor-title">{day.type || 'Añadir entrenamiento'}{!mode.startsWith('template') && ` · ${day.day}`}</h2>
     {isReadOnly && mode.startsWith('template') && <div className="workout-practical-metrics"><b>{values.mins || 0} min</b><b>{format(values.km)} km</b></div>}
     {isReadOnly && !mode.startsWith('template') && <div className="workout-practical-metrics"><b>WT {values.wt ?? '—'}/50</b><b>FC media {values.averageHr ?? '—'} ppm</b><b>FC reposo {values.restingHr ?? '—'} ppm</b><b>HRV {values.hrv ?? '—'} ms</b></div>}
     <div className="workout-editor-grid">

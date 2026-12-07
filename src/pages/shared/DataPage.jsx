@@ -66,7 +66,6 @@ export default function DataPage({ trainingLogs = {}, setTrainingLogs, onSession
     <div className="content data-page">
       <div className="page-heading">
         <div>
-          <div className="eyebrow">ANÁLISIS DE LA PREPARACIÓN</div>
           <h1>Datos de entrenamiento</h1>
           <p>Consulta los entrenamientos, la carga y la evolución de tus métricas.</p>
         </div>

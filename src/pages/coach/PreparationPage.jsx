@@ -239,7 +239,7 @@ export default function PreparationPage({ initialAthleteId = null, hasOwnPlan = 
 
   return <div className="content coach-preparation-page">
     <div className="page-heading">
-      <div><div className="eyebrow">ENTRENADOR · PREPARACIONES</div><h1>Preparaciones</h1><p>Una persona solo puede tener una preparación activa. Para iniciar otra, elige un atleta sin preparación.</p></div>
+      <div><h1>Preparaciones</h1><p>Una persona solo puede tener una preparación activa. Para iniciar otra, elige un atleta sin preparación.</p></div>
       <button className="button secondary with-icon" onClick={() => document.getElementById('available-athletes')?.scrollIntoView({ behavior: 'smooth' })}><Icon icon={Plus} />Buscar atletas</button>
     </div>
 
@@ -272,7 +272,6 @@ export default function PreparationPage({ initialAthleteId = null, hasOwnPlan = 
     <section className="panel coach-practical-section">
       <div className="schedule-heading">
         <div>
-          <div className="eyebrow">PREPARACIÓN PRÁCTICA</div>
           <h2>Resumen de los últimos 7 días de entrenamientos <span className="subtle-dates">{formatRecentDateRange([{ date: last7Range.to }, { date: last7Range.from }])}</span></h2>
           <p>Entrenamientos realizados y registros de {athlete.name} en los últimos 7 días.</p>
         </div>
@@ -352,7 +351,7 @@ export default function PreparationPage({ initialAthleteId = null, hasOwnPlan = 
     </section>
 
     <section className="panel schedule-editor coach-theory-section">
-      <div className="schedule-heading"><div><div className="eyebrow">PREPARACIÓN TEÓRICA</div><h2>Plan semanal</h2><p>{[athlete.distance, athlete.eventDate, planWeeks.length < plannedWeeks ? `${planWeeks.length} de ${plannedWeeks} semanas planificadas` : athlete.duration].filter(Boolean).join(' · ')}</p></div><div className="schedule-actions"><button className="button secondary with-icon" onClick={() => setShowAllWeeks(true)}>Semana {current.number} · ver todas <Icon icon={ArrowUpRight} /></button><button className="button primary with-icon" onClick={createWeek} disabled={planWeeks.length >= (Number.parseInt(athlete.duration, 10) || 12)}><Icon icon={Plus} />Nueva semana</button></div></div>
+      <div className="schedule-heading"><div><h2>Plan semanal</h2><p>{[athlete.distance, athlete.eventDate, planWeeks.length < plannedWeeks ? `${planWeeks.length} de ${plannedWeeks} semanas planificadas` : athlete.duration].filter(Boolean).join(' · ')}</p></div><div className="schedule-actions"><button className="button secondary with-icon" onClick={() => setShowAllWeeks(true)}>Semana {current.number} · ver todas <Icon icon={ArrowUpRight} /></button><button className="button primary with-icon" onClick={createWeek} disabled={planWeeks.length >= (Number.parseInt(athlete.duration, 10) || 12)}><Icon icon={Plus} />Nueva semana</button></div></div>
       <WeekTimeline
         weeks={planWeeks}
         selectedWeek={selectedWeek}
@@ -385,7 +384,7 @@ export default function PreparationPage({ initialAthleteId = null, hasOwnPlan = 
       <div className="coach-total-strip weekly-totals"><Stat label={`Km · semana ${current.number}`} value={<><Num>{format(totals.km)}</Num> km</>} /><Stat label="Minutos" value={<><Num>{totals.mins}</Num> min</>} /><button className="text-button with-icon" onClick={() => setShowAllWeeks(true)}>Ver desglose BX · BI · BII <Icon icon={ArrowRight} /></button></div>
     </section>
 
-    <section className="panel new-week-section"><div><div className="eyebrow">PLANIFICACIÓN</div><h2>Nueva semana</h2><p>La semana {planWeeks.length + 1} se abrirá con los siete días en blanco para planificar desde cero.</p></div><button className="button primary with-icon" onClick={createWeek} disabled={planWeeks.length >= (Number.parseInt(athlete.duration, 10) || 12)}><Icon icon={Plus} />Crear semana {planWeeks.length + 1}</button></section>
+    <section className="panel new-week-section"><div><h2>Nueva semana</h2><p>La semana {planWeeks.length + 1} se abrirá con los siete días en blanco para planificar desde cero.</p></div><button className="button primary with-icon" onClick={createWeek} disabled={planWeeks.length >= (Number.parseInt(athlete.duration, 10) || 12)}><Icon icon={Plus} />Crear semana {planWeeks.length + 1}</button></section>
     <section className="panel available-athletes-panel" id="available-athletes">
       <div className="panel-title"><div><h2>Atletas disponibles</h2><p>Solo aparecen atletas que no están asignados a otro entrenador y no tienen una preparación activa.</p></div><span className="count-badge">{availableAthletes.length}</span></div>
       {availableAthletes.length ? <div className="available-athlete-list">{availableAthletes.map((candidate) => <article className="available-athlete-row" key={candidate.id}>
