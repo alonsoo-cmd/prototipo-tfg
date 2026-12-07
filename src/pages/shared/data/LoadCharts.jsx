@@ -4,18 +4,35 @@ import { round, sessionFromRecord } from './dataStats.js';
 import { format } from '../../../utils/format.js';
 import { ArrowUpRight } from 'lucide-react';
 import Icon from '../../../components/ui/Icon.jsx';
+import { workoutColor } from '../../../data/coachAthletes.js';
 
-function getColorForType(type) {
-  if (!type) return '#cbd5e1';
-  const t = type.toLowerCase();
-  if (t.includes('competición')) return '#9d7aa9';
-  if (t.includes('test')) return '#d0a054';
-  if (t.includes('rodaje')) return '#78a487';
-  if (t.includes('bicicleta') || t.includes('bici') || t.includes('ciclismo')) return '#319785';
-  if (t.includes('series') || t.includes('cambio') || t.includes('cuesta')) return '#6892ad';
-  if (t.includes('tirada') || t.includes('long')) return '#bd8b56';
-  if (t.includes('fuerza') || t.includes('gym')) return '#6c7fa4';
-  return '#8e9ca5';
+// Color de cada grupo de workoutColor (src/data/coachAthletes.js): el mismo que marca la sesión
+// en el calendario de Datos y en las plantillas (borde de color, DataPage.css y styles.css).
+const SESSION_COLOR_TOKENS = {
+  easy: '--session-easy',
+  bike: '--session-easy',
+  long: '--session-easy-t90',
+  conditioning: '--session-easy-t90',
+  threshold: '--session-quality',
+  hills: '--session-quality',
+  changes: '--session-quality-t90',
+  series: '--session-series',
+  race: '--session-race',
+  gym: '--session-gym',
+  test: '--session-test',
+  rest: '--session-rest',
+  default: '--session-gym-t90',
+};
+
+/** Color de un tipo de sesión en las gráficas: el mismo que en el calendario y las plantillas. */
+export function sessionChartColor(type) {
+  if (!type) return 'var(--ink-t20)';
+  return `var(${SESSION_COLOR_TOKENS[workoutColor(type)] || SESSION_COLOR_TOKENS.default})`;
+}
+
+/** Muesca de color delante de un nombre (leyenda y burbuja). */
+function Swatch({ color }) {
+  return <i aria-hidden="true" style={{ background: color }} />;
 }
 
 export function InternalLoadChart({ data, onSession }) {
@@ -39,19 +56,31 @@ export function InternalLoadChart({ data, onSession }) {
     const yHrv = d.hrv ? padding.top + plotHeight - ((d.hrv - minLine) / (maxLine - minLine)) * plotHeight : null;
     const yFcr = d.restingHr ? padding.top + plotHeight - ((d.restingHr - minLine) / (maxLine - minLine)) * plotHeight : null;
     
-    let barColor = '#e2e8f0';
+    let barColor = 'var(--ink-t10)';
+    let barType = null;
     if (d.records?.length > 0) {
-      const type = d.records.find(r => r.type && r.type !== 'Descanso')?.type;
-      barColor = getColorForType(type);
+      const type = d.records.find(r => r.type && r.type !== 'Descanso')?.type || d.records[0]?.type;
+      barType = type || null;
+      barColor = sessionChartColor(type);
     } else if (d.wellbeingTotal) {
-      barColor = '#cbd5e1';
+      barColor = 'var(--ink-t20)';
     }
     
-    return { ...d, x, yWT, yHrv, yFcr, barColor };
+    return { ...d, x, yWT, yHrv, yFcr, barColor, barType };
   });
 
   const hrvPath = points.filter(p => p.yHrv !== null).map((p, i) => `${i===0?'M':'L'} ${p.x} ${p.yHrv}`).join(' ');
   const fcrPath = points.filter(p => p.yFcr !== null).map((p, i) => `${i===0?'M':'L'} ${p.x} ${p.yFcr}`).join(' ');
+
+  // Leyenda: un elemento por cada color que sale en las barras, con los tipos que lo usan.
+  const legend = [];
+  points.forEach((p) => {
+    if (!p.wellbeingTotal) return;
+    const name = p.barType || 'Sin sesión registrada';
+    const entry = legend.find((item) => item.color === p.barColor);
+    if (!entry) legend.push({ color: p.barColor, names: [name] });
+    else if (!entry.names.includes(name)) entry.names.push(name);
+  });
 
   return (
     <section className="panel chart-card internal-load-chart">
@@ -70,11 +99,11 @@ export function InternalLoadChart({ data, onSession }) {
             <rect key={`bar-${i}`} x={p.x - barWidth/2} y={p.yWT} width={barWidth} height={Math.max(0, padding.top + plotHeight - p.yWT)} fill={p.barColor} rx={3} opacity={0.85} />
           ) : null)}
 
-          {hrvPath && <path d={hrvPath} fill="none" stroke="#618eb1" strokeWidth="2.5" strokeLinejoin="round" />}
-          {fcrPath && <path d={fcrPath} fill="none" stroke="#73a681" strokeWidth="2.5" strokeLinejoin="round" />}
+          {hrvPath && <path d={hrvPath} fill="none" stroke="var(--ink)" strokeWidth="2.5" strokeLinejoin="round" />}
+          {fcrPath && <path d={fcrPath} fill="none" stroke="var(--ink-soft)" strokeWidth="2.5" strokeLinejoin="round" />}
           
-          {points.map((p, i) => p.yHrv !== null && <circle key={`hrv-${i}`} cx={p.x} cy={p.yHrv} r={4} fill="#618eb1" stroke="#fff" strokeWidth="1.5" />)}
-          {points.map((p, i) => p.yFcr !== null && <circle key={`fcr-${i}`} cx={p.x} cy={p.yFcr} r={4} fill="#73a681" stroke="#fff" strokeWidth="1.5" />)}
+          {points.map((p, i) => p.yHrv !== null && <circle key={`hrv-${i}`} cx={p.x} cy={p.yHrv} r={4} fill="var(--ink)" stroke="var(--surface)" strokeWidth="1.5" />)}
+          {points.map((p, i) => p.yFcr !== null && <circle key={`fcr-${i}`} cx={p.x} cy={p.yFcr} r={4} fill="var(--ink-soft)" stroke="var(--surface)" strokeWidth="1.5" />)}
 
           {points.map((p, i) => (
              <rect key={`interact-${i}`} x={padding.left + i * dx} y={padding.top} width={dx} height={plotHeight} fill="transparent" 
@@ -101,37 +130,31 @@ export function InternalLoadChart({ data, onSession }) {
             position: 'absolute',
             left: Math.min(hoveredDay.x, width - 180),
             top: 20,
-            background: '#1b2c3a',
-            color: '#fff',
             padding: '10px 14px',
             borderRadius: 8,
             pointerEvents: 'none',
             fontSize: 'var(--text-sm)',
             zIndex: 10,
-            width: 170,
-            boxShadow: '0 4px 12px rgba(0,0,0,0.15)'
+            width: 170
           }}>
-            <b style={{ display: 'block', color: '#99a3ac', marginBottom: 6, fontSize: 'var(--text-xs)' }}>{hoveredDay.date}</b>
+            <b style={{ display: 'block', color: 'var(--nav-ink-s80)', marginBottom: 6, fontSize: 'var(--text-xs)' }}>{hoveredDay.date}</b>
             {hoveredDay.records.map((r, i) => (
               <div key={i} style={{ marginBottom: i < hoveredDay.records.length - 1 ? 8 : 0 }}>
-                <strong style={{ display: 'block', color: getColorForType(r.type), marginBottom: 2 }}>{r.type || 'Entrenamiento'}</strong>
-                <span style={{ fontSize: 'var(--text-xs)', color: '#e2e8f0' }}>{r.distance ? `${format(r.distance)} km · ` : ''}{r.minutes ? `${r.minutes} min` : ''}</span>
+                <strong className="chart-tooltip-type"><Swatch color={sessionChartColor(r.type)} />{r.type || 'Entrenamiento'}</strong>
+                <span style={{ fontSize: 'var(--text-xs)', color: 'var(--nav-ink-t60)' }}>{r.distance ? `${format(r.distance)} km · ` : ''}{r.minutes ? `${r.minutes} min` : ''}</span>
               </div>
             ))}
-            {hoveredDay.wellbeingTotal > 0 && <div style={{ marginTop: 8, paddingTop: 8, borderTop: '1px solid #3b4c5a', fontSize: 'var(--text-xs)', color: '#cbd5e1' }}>
+            {hoveredDay.wellbeingTotal > 0 && <div style={{ marginTop: 8, paddingTop: 8, borderTop: '1px solid var(--nav-bg-t90)', fontSize: 'var(--text-xs)', color: 'var(--nav-ink)' }}>
               WT: <b>{Math.round(hoveredDay.wellbeingTotal)}</b> · HRV: <b>{Math.round(hoveredDay.hrv)}</b> · FCR: <b>{Math.round(hoveredDay.restingHr || 0)}</b>
             </div>}
-            <div className="with-icon" style={{ marginTop: 8, color: '#8fb4d3', fontSize: 'var(--text-xs)', fontWeight: 500 }}>Clic para ver detalles <Icon icon={ArrowUpRight} size={12} /></div>
+            <div className="with-icon" style={{ marginTop: 8, color: 'var(--nav-ink)', fontSize: 'var(--text-xs)', fontWeight: 500 }}>Clic para ver detalles <Icon icon={ArrowUpRight} size={12} /></div>
           </div>
         )}
       </div>
       <div className="chart-legend">
-        <span><i style={{ background: '#78a487' }} />Rodaje</span>
-        <span><i style={{ background: '#319785' }} />Bicicleta</span>
-        <span><i style={{ background: '#6892ad' }} />Series/Intensidad</span>
-        <span><i style={{ background: '#9d7aa9' }} />Competición</span>
-        <span><i style={{ background: '#618eb1', borderRadius: '50%' }} />HRV</span>
-        <span><i style={{ background: '#73a681', borderRadius: '50%' }} />FCR</span>
+        {legend.map(({ color, names }) => <span key={color}><Swatch color={color} />{names.join(' · ')}</span>)}
+        <span><i style={{ background: 'var(--ink)', borderRadius: '50%' }} />HRV</span>
+        <span><i style={{ background: 'var(--ink-soft)', borderRadius: '50%' }} />FCR</span>
       </div>
     </section>
   );
@@ -171,25 +194,25 @@ export function ExternalLoadChart({ data }) {
         <svg viewBox={`0 0 ${width} ${height}`} className="line-chart" style={{ minWidth: `${width}px` }}>
            <defs>
              <linearGradient id="kmGradient" x1="0" y1="0" x2="0" y2="1">
-               <stop offset="0%" stopColor="#4c88ad" stopOpacity="0.25" />
-               <stop offset="100%" stopColor="#4c88ad" stopOpacity="0" />
+               <stop offset="0%" stopColor="var(--ink)" stopOpacity="0.25" />
+               <stop offset="100%" stopColor="var(--ink)" stopOpacity="0" />
              </linearGradient>
            </defs>
            {[0, 0.25, 0.5, 0.75, 1].map(pct => {
              const y = padding.top + plotHeight * pct;
              return <g key={pct}>
                <line x1={padding.left} x2={width - padding.right} y1={y} y2={y} className="chart-gridline" />
-               <text x={padding.left - 8} y={y + 4} textAnchor="end" className="chart-y-label" fill="#4c88ad" fontWeight="bold">{Math.round(maxKm - pct * maxKm)}</text>
-               <text x={width - padding.right + 8} y={y + 4} textAnchor="start" className="chart-y-label" fill="#70a582" fontWeight="bold">{Math.round(maxMin - pct * maxMin)}</text>
+               <text x={padding.left - 8} y={y + 4} textAnchor="end" className="chart-y-label" fill="var(--ink)" fontWeight="bold">{Math.round(maxKm - pct * maxKm)}</text>
+               <text x={width - padding.right + 8} y={y + 4} textAnchor="start" className="chart-y-label" fill="var(--ink-soft)" fontWeight="bold">{Math.round(maxMin - pct * maxMin)}</text>
              </g>
            })}
 
            {kmAreaPath && <path d={kmAreaPath} fill="url(#kmGradient)" />}
 
-           <path d={kmPath} fill="none" stroke="#4c88ad" strokeWidth="3" strokeLinejoin="round" />
-           <path d={minPath} fill="none" stroke="#70a582" strokeWidth="2.5" strokeDasharray="6 6" strokeLinecap="round" strokeLinejoin="round" />
+           <path d={kmPath} fill="none" stroke="var(--ink)" strokeWidth="3" strokeLinejoin="round" />
+           <path d={minPath} fill="none" stroke="var(--ink-soft)" strokeWidth="2.5" strokeDasharray="6 6" strokeLinecap="round" strokeLinejoin="round" />
            
-           {points.map((p, i) => <circle key={`km-${i}`} cx={p.x} cy={p.yKm} r={4} fill="#4c88ad" stroke="#fff" strokeWidth="1.5" />)}
+           {points.map((p, i) => <circle key={`km-${i}`} cx={p.x} cy={p.yKm} r={4} fill="var(--ink)" stroke="var(--surface)" strokeWidth="1.5" />)}
            
            {points.map((p, i) => (
              <rect key={`interact-${i}`} x={Math.max(0, p.x - dx/2)} y={padding.top} width={dx} height={plotHeight} fill="transparent" 
@@ -208,29 +231,26 @@ export function ExternalLoadChart({ data }) {
             position: 'absolute',
             left: Math.min(hoveredDay.x, width - 140),
             top: 20,
-            background: '#1b2c3a',
-            color: '#fff',
             padding: '10px 14px',
             borderRadius: 8,
             pointerEvents: 'none',
             fontSize: 'var(--text-sm)',
             zIndex: 10,
-            width: 130,
-            boxShadow: '0 4px 12px rgba(0,0,0,0.15)'
+            width: 130
           }}>
-            <b style={{ display: 'block', color: '#99a3ac', marginBottom: 6, fontSize: 'var(--text-xs)' }}>{hoveredDay.date} (Últ. 7d)</b>
-            <div style={{ marginBottom: 4 }}><strong style={{ color: '#4c88ad' }}>{hoveredDay.rollingDistance}</strong> km</div>
-            <div><strong style={{ color: '#70a582' }}>{hoveredDay.rollingMinutes}</strong> min</div>
+            <b style={{ display: 'block', color: 'var(--nav-ink-s80)', marginBottom: 6, fontSize: 'var(--text-xs)' }}>{hoveredDay.date} (Últ. 7d)</b>
+            <div style={{ marginBottom: 4 }}><strong>{hoveredDay.rollingDistance}</strong> km</div>
+            <div><strong>{hoveredDay.rollingMinutes}</strong> min</div>
           </div>
         )}
       </div>
       <div className="chart-legend">
         <span style={{ display: 'flex', alignItems: 'center' }}>
-          <i style={{ background: 'linear-gradient(to bottom, rgba(76,136,173,0.5), transparent)', borderTop: '3px solid #4c88ad', height: 8, width: 12, marginRight: 6, display: 'inline-block', borderRadius: 0 }} />
+          <i style={{ background: 'linear-gradient(to bottom, color-mix(in oklab, var(--ink) 50%, transparent), transparent)', borderTop: '3px solid var(--ink)', height: 8, width: 12, marginRight: 6, display: 'inline-block', borderRadius: 0 }} />
           Kilómetros (max {Math.round(maxKm)})
         </span>
         <span style={{ display: 'flex', alignItems: 'center' }}>
-          <i style={{ borderBottom: '2.5px dashed #70a582', height: 0, width: 14, marginRight: 6, display: 'inline-block', borderRadius: 0, background: 'transparent' }} />
+          <i style={{ borderBottom: '2.5px dashed var(--ink-soft)', height: 0, width: 14, marginRight: 6, display: 'inline-block', borderRadius: 0, background: 'transparent' }} />
           Minutos (max {Math.round(maxMin)})
         </span>
       </div>

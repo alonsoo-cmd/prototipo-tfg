@@ -38,8 +38,8 @@ class ErrorBoundary extends Component {
     if (this.state.hasError) {
       return (
         <div style={{ padding: '40px 20px', maxWidth: '500px', margin: '40px auto', textAlign: 'center', fontFamily: 'var(--font-sans)' }}>
-          <h2 style={{ color: '#2d5134' }}>Ha ocurrido un error inesperado</h2>
-          <p style={{ color: '#55695a', fontSize: 'var(--text-lg)', marginBottom: '20px' }}>{this.state.error?.message || 'Error al renderizar la aplicación.'}</p>
+          <h2 style={{ color: 'var(--ink)' }}>Ha ocurrido un error inesperado</h2>
+          <p style={{ color: 'var(--ink-soft)', fontSize: 'var(--text-lg)', marginBottom: '20px' }}>{this.state.error?.message || 'Error al renderizar la aplicación.'}</p>
           <button
             type="button"
             className="button primary"

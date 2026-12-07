@@ -175,6 +175,11 @@
 .chart-axis-label { fill: var(--ink-soft-t70); font: var(--text-xs) var(--font-mono); font-weight: 400; font-variant-numeric: tabular-nums; }
 .chart-y-label { fill: var(--nav-bg-t60); font: var(--text-xs) var(--font-mono); font-weight: 400; font-variant-numeric: tabular-nums; }
 
+/* Burbuja de las gráficas de carga: flota sobre la gráfica (--shadow), en el navy del menú. */
+.chart-tooltip { background: var(--nav-bg-s90); color: white; box-shadow: var(--shadow); }
+.chart-tooltip-type { display: flex; align-items: center; gap: 6px; margin-bottom: 2px; color: white; }
+.chart-tooltip-type i { flex: none; width: 8px; height: 8px; border-radius: 50%; }
+
 .chart-legend {
   display: flex;
   flex-wrap: wrap;

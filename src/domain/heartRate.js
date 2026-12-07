@@ -1,3 +1,5 @@
+import { intensityColor } from './intensity.js';
+
 // Porcentaje de la FC máxima: dato informativo de cada actividad.
 // % FC máx = FC media de la actividad / FC máxima del perfil del atleta × 100.
 
@@ -25,23 +27,20 @@ export function hrZone(percent) {
   return hrZones.find((zone) => percent >= zone.from && percent < zone.to) || hrZones.at(-1);
 }
 
-// Gradiente continuo anclado a las zonas: verde (bajo) → amarillo → naranja → rojo (alto).
-// Pares [porcentaje, tono HSL].
-const hueStops = [[50, 135], [60, 100], [70, 52], [80, 32], [90, 8], [100, 0]];
+// Escala continua verde (bajo) → amarillo → rojo (alto), anclada a las zonas: el 50 % es el verde
+// y el 100 % el rojo (src/domain/intensity.js, con los tokens de estado).
 
-/** Tono HSL (0 = rojo, 135 = verde) para un porcentaje, interpolado entre anclas. */
-export function hrHue(percent) {
-  if (percent <= hueStops[0][0]) return hueStops[0][1];
-  for (let i = 1; i < hueStops.length; i += 1) {
-    const [toPct, toHue] = hueStops[i];
-    const [fromPct, fromHue] = hueStops[i - 1];
-    if (percent <= toPct) return fromHue + ((percent - fromPct) / (toPct - fromPct)) * (toHue - fromHue);
-  }
-  return hueStops.at(-1)[1];
+/** Posición del porcentaje en la escala de intensidad (0 = 50 % o menos, 1 = 100 %). */
+export function hrPosition(percent) {
+  return Math.min(1, Math.max(0, (percent - 50) / 50));
 }
 
-/** Colores de texto y fondo (contraste suficiente sobre blanco) para el porcentaje. */
+/** Colores de texto, fondo y borde (contraste suficiente sobre su fondo) para el porcentaje. */
 export function hrColors(percent) {
-  const hue = Math.round(hrHue(percent));
-  return { color: `hsl(${hue} 70% 32%)`, background: `hsl(${hue} 80% 92%)`, solid: `hsl(${hue} 72% 45%)` };
+  const position = hrPosition(percent);
+  return {
+    color: intensityColor(position, 'text'),
+    background: intensityColor(position, 'background'),
+    solid: intensityColor(position, 'solid'),
+  };
 }

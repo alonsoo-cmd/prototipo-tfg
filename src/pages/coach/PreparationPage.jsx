@@ -280,7 +280,7 @@ export default function PreparationPage({ initialAthleteId = null, hasOwnPlan = 
         <button className="text-button with-icon" type="button" onClick={() => setShowAllDays(true)}>Ver todos los entrenamientos <Icon icon={ArrowRight} /></button>
       </div>
 
-      <div className="coach-total-strip weekly-totals" style={{ margin: '14px 0 16px', padding: '12px 14px', background: 'rgba(255,255,255,0.7)', borderRadius: '8px', border: '1px solid #dce8dc' }}>
+      <div className="coach-total-strip weekly-totals" style={{ margin: '14px 0 16px', padding: '12px 14px', background: 'var(--surface)', borderRadius: '8px', border: '1px solid var(--line)' }}>
         <Stat label="Kilómetros (7d)" value={<><Num>{format(last7Totals.km)}</Num> <span className="unit">km</span></>} hero />
         <Stat label="Tiempo total" value={<><Num>{last7Totals.mins}</Num> min</>} />
         <Stat label="Completados" value={<><Num>{last7Totals.completed}</Num> de <Num>{last7Workouts.length}</Num></>} />
@@ -305,16 +305,16 @@ export default function PreparationPage({ initialAthleteId = null, hasOwnPlan = 
                 <span style={{
                   display: 'inline-flex', alignItems: 'center', gap: '5px',
                   padding: '2px 8px', borderRadius: '10px', fontSize: 'var(--text-sm)', fontWeight: '600',
-                  background: isCompleted ? '#dcfce7' : isPartial ? '#fef9c3' : '#fee2e2',
-                  color: isCompleted ? '#15803d' : isPartial ? '#854d0e' : '#b91c1c'
+                  background: isCompleted ? 'var(--ok-t20)' : isPartial ? 'var(--warn-t30)' : 'var(--bad-t10)',
+                  color: isCompleted ? 'var(--ok-s70)' : isPartial ? 'var(--warn-s60)' : 'var(--bad-s80)'
                 }}>
                   <span style={{
                     width: '6px', height: '6px', borderRadius: '50%',
-                    background: isCompleted ? '#22c55e' : isPartial ? '#eab308' : '#ef4444'
+                    background: isCompleted ? 'var(--ok)' : isPartial ? 'var(--warn)' : 'var(--bad)'
                   }} />
                   {item.status}
                 </span>
-                <span style={{ fontSize: 'var(--text-md)', fontWeight: '700', color: '#1f2937' }}>{item.type}</span>
+                <span style={{ fontSize: 'var(--text-md)', fontWeight: '700', color: 'var(--ink)' }}>{item.type}</span>
               </div>
             </header>
             <div className="practical-log-activity">
@@ -332,7 +332,7 @@ export default function PreparationPage({ initialAthleteId = null, hasOwnPlan = 
             <div className="practical-log-wellbeing">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
                 <b>Bienestar · 1 mejor – 10 peor <InfoTip term="wt" /></b>
-                <span style={{ fontSize: 'var(--text-sm)', fontWeight: '700', color: '#3f7048' }}>WT {item.wellbeingTotal}/50</span>
+                <span style={{ fontSize: 'var(--text-sm)', fontWeight: '700', color: 'var(--ink)' }}>WT {item.wellbeingTotal}/50</span>
               </div>
               <div>
                 <LogValue label="Fatiga" value={item.fatigue} />

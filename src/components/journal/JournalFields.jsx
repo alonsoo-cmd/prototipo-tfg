@@ -1,5 +1,6 @@
 import { isSubKilometerSeries, isValidDuration } from './workoutDetailSections.js';
 import { TermLabel } from '../ui/InfoTip.jsx';
+import { wellbeingColor } from '../../domain/intensity.js';
 
 export function WorkoutDetailRow({ item, index, fields, allowHundredths = false, showCompletion = false, onChange }) {
   const shortDistance = allowHundredths && isSubKilometerSeries(item.label);
@@ -53,7 +54,7 @@ const RANGE_KEYS = ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', '
 export function RangeField({ id, label, value, onChange, required = false, invalid = false, low = 'Verde', high = 'Rojo' }) {
   const selectedValue = value === '' || value === undefined || value === null ? null : Number(value);
   const isEmpty = selectedValue === null;
-  const color = isEmpty ? '#636f7d' : `hsl(${120 - (selectedValue - 1) * (120 / 9)} 58% 38%)`;
+  const color = isEmpty ? 'var(--ink-soft)' : wellbeingColor(selectedValue);
   // Sin valor el control se dibuja en 1; al tocarlo por primera vez se registra 1
   // para que también se pueda elegir ese valor (si no, no habría evento change).
   const claimIfEmpty = () => { if (isEmpty) onChange('1'); };

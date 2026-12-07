@@ -192,9 +192,11 @@
   --warn-s40: color-mix(in oklab, var(--warn) 40%, black);
   --warn-s50: color-mix(in oklab, var(--warn) 50%, black);
   --warn-s60: color-mix(in oklab, var(--warn) 60%, black);
+  --warn-s70: color-mix(in oklab, var(--warn) 70%, black);
   --warn-s80: color-mix(in oklab, var(--warn) 80%, black);
   --warn-s90: color-mix(in oklab, var(--warn) 90%, black);
   --bad-t10: color-mix(in oklab, var(--bad) 10%, white);
+  --bad-t20: color-mix(in oklab, var(--bad) 20%, white);
   --bad-t40: color-mix(in oklab, var(--bad) 40%, white);
   --bad-t60: color-mix(in oklab, var(--bad) 60%, white);
   --bad-s60: color-mix(in oklab, var(--bad) 60%, black);

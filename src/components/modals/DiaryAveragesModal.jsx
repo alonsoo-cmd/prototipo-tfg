@@ -2,6 +2,7 @@ import { useState, useMemo } from 'react';
 import { createTrainingHistory } from '../../data/trainingHistory.js';
 import { getWeekDateRange } from '../ui/WeekTimeline.jsx';
 import { wellbeingFields } from '../../domain/wellbeing.js';
+import { wellbeingColor } from '../../domain/intensity.js';
 import './DiaryAveragesModal.css';
 import InfoTip, { TermLabel } from '../ui/InfoTip.jsx';
 import HrPercent from '../ui/HrPercent.jsx';
@@ -169,9 +170,7 @@ function AvgMetric({ label, value, unit, hero = false }) {
 
 function WellbeingBar({ label, value }) {
   const numValue = value ?? 0;
-  const color = numValue === 0
-    ? '#8793a0'
-    : `hsl(${120 - (numValue - 1) * (120 / 9)} 58% 38%)`;
+  const color = numValue === 0 ? 'var(--ink-t50)' : wellbeingColor(numValue);
   const widthPercent = numValue ? (numValue / 10) * 100 : 0;
 
   return (
