@@ -1,4 +1,4 @@
-import { Fragment, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { getWeekDateRange } from '../../../components/ui/WeekTimeline.jsx';
 import { workoutColor } from '../../../data/coachAthletes.js';
 import { capitalize, formatDate, formatNumber, groupBy, monthFormatter, sessionFromRecord, toDateKey } from './dataStats.js';
@@ -58,7 +58,6 @@ export function DataSection({ records, recentSevenDays, onSession, setTrainingLo
                 records={monthRecords}
                 allRecords={records}
                 onSession={onSession}
-                setTrainingLogs={setTrainingLogs}
               />
             ))}
           </div>
@@ -99,7 +98,26 @@ function RpeBadge({ rpe }) {
   );
 }
 
+// Cuando la tabla o el calendario no caben y se desplazan en horizontal (móvil, tableta), su marco entra
+// en el orden del tabulador para poder moverla con las flechas; si cabe, no añade una parada más (2.4).
+function useHorizontalOverflow(mounted) {
+  const ref = useRef(null);
+  const [overflows, setOverflows] = useState(false);
+  useEffect(() => {
+    const element = ref.current;
+    if (!element) return undefined;
+    const update = () => setOverflows(element.scrollWidth > element.clientWidth + 1);
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(element);
+    if (element.firstElementChild) observer.observe(element.firstElementChild);
+    return () => observer.disconnect();
+  }, [mounted]);
+  return [ref, overflows];
+}
+
 function DetailedTrainingTable({ records, onSession, setTrainingLogs, fcMax = 200 }) {
+  const [scrollRef, overflows] = useHorizontalOverflow(records.length > 0);
   const weekGroups = useMemo(() => {
     const groups = groupBy(records, (r) => r.preparationWeek);
     return [...groups.entries()].sort(([weekA], [weekB]) => Number(weekB) - Number(weekA));
@@ -110,7 +128,11 @@ function DetailedTrainingTable({ records, onSession, setTrainingLogs, fcMax = 20
   }
 
   return (
-    <div className="table-scroll detailed-training-table-wrap">
+    <div
+      ref={scrollRef}
+      className="table-scroll detailed-training-table-wrap"
+      {...(overflows && { tabIndex: 0, role: 'region', 'aria-label': 'Tabla detallada de entrenamientos (se desplaza en horizontal)' })}
+    >
       <table className="analytics-table detailed-analytics-table">
         <thead>
           <tr>
@@ -263,13 +285,15 @@ function DetailedTrainingTable({ records, onSession, setTrainingLogs, fcMax = 20
   );
 }
 
-function TrainingCalendarMonth({ month, records, allRecords, onSession, setTrainingLogs }) {
+function TrainingCalendarMonth({ month, records, allRecords, onSession }) {
   const [year, monthNumber] = month.split('-').map(Number);
   const daysInMonth = new Date(Date.UTC(year, monthNumber, 0)).getUTCDate();
   const firstWeekday = (new Date(Date.UTC(year, monthNumber - 1, 1)).getUTCDay() + 6) % 7;
   const recordsByDay = groupBy(records, (record) => Number(record.date.slice(8, 10)));
   const cells = [...Array(firstWeekday).fill(null), ...Array.from({ length: daysInMonth }, (_, index) => index + 1)];
   while (cells.length % 7) cells.push(null);
+  const monthLabel = capitalize(monthFormatter.format(new Date(`${month}-01T00:00:00Z`)));
+  const [scrollRef, overflows] = useHorizontalOverflow(true);
   return (
     <section className="training-calendar-month" aria-label={capitalize(monthFormatter.format(new Date(`${month}-01T00:00:00Z`)))}>
       <div className="training-calendar-month-header">
@@ -280,6 +304,11 @@ function TrainingCalendarMonth({ month, records, allRecords, onSession, setTrain
           <span><span className="calendar-status-dot status-missed" aria-hidden="true" />No realizado</span>
         </div>
       </div>
+      <div
+        ref={scrollRef}
+        className="training-calendar-scroll"
+        {...(overflows && { tabIndex: 0, role: 'region', 'aria-label': `Calendario de ${monthLabel} (se desplaza en horizontal)` })}
+      >
       <div className="training-calendar-grid">
         {['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'].map((day) => <b className="training-calendar-weekday" key={day}>{day}</b>)}
         <b className="training-calendar-weekday training-calendar-summary-heading">Semana</b>
@@ -317,25 +346,10 @@ function TrainingCalendarMonth({ month, records, allRecords, onSession, setTrain
                       >
                         <div className="training-calendar-session-header">
                           <b>{record.type}</b>
-                          <span
-                            className={`calendar-status-dot status-${compStatus}`}
-                            title={`${statusLabel}${setTrainingLogs ? ' · Clic para alternar estado' : ''}`}
-                            role="img"
-                            aria-label={statusLabel}
-                            onClick={(event) => {
-                              if (setTrainingLogs) {
-                                event.stopPropagation();
-                                const next = compStatus === 'completed' ? 'partial' : compStatus === 'partial' ? 'missed' : 'completed';
-                                setTrainingLogs((prev) => ({
-                                  ...prev,
-                                  [record.id]: {
-                                    ...prev[record.id],
-                                    completionStatus: next,
-                                  }
-                                }));
-                              }
-                            }}
-                          />
+                          {/* Solo indica el estado (que ya dice el nombre accesible de la sesión). Antes alternaba el
+                              estado con un clic, pero era un control de 8 px dentro de otro botón; el estado se
+                              cambia en la tabla detallada (2.4). */}
+                          <span className={`calendar-status-dot status-${compStatus}`} title={statusLabel} aria-hidden="true" />
                         </div>
                         <span className="training-calendar-session-meta">
                           {formatNumber(record.distance, 1)} km · {record.minutes} min
@@ -351,6 +365,7 @@ function TrainingCalendarMonth({ month, records, allRecords, onSession, setTrain
             </div>
           </Fragment>;
         })}
+      </div>
       </div>
     </section>
   );

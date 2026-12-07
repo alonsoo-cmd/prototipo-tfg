@@ -5157,6 +5157,153 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+/*
+ * ── Áreas táctiles (2.4) ──
+ * Por debajo de 760 px (el mismo corte que el resto del diseño móvil) todo control se puede pulsar
+ * en al menos 40 px de alto, y en 44 px los botones (.button) y la navegación.
+ * - Botones, campos, selectores y pestañas crecen de verdad (min-height).
+ * - Lo que se ve pequeño a propósito (ⓘ, flechas de semana y de mes, enlaces de texto, días del
+ *   calendario, acciones de tarjeta…) mantiene su aspecto y amplía solo el área que se pulsa con un
+ *   ::after invisible y centrado, de 40 px como mínimo en alto y en ancho, sin tapar a sus vecinos.
+ * - Excepción: los input type=range (se pulsa el pulgar, de 20-22 px; la pista entera responde).
+ * En escritorio no cambia nada.
+ */
+@media (max-width: 760px) {
+  .button,
+  .mobile-menu-button {
+    min-height: 44px;
+  }
+  .mobile-menu-button {
+    width: 44px;
+    height: 44px;
+  }
+  .role-switch button,
+  .view-mode-button,
+  [role="tab"],
+  select,
+  input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]),
+  .date-picker-trigger,
+  .coach-day-action,
+  summary {
+    min-height: 40px;
+  }
+  .demo-plan-toggle {
+    min-height: 40px;
+    margin-top: 4px;
+  }
+  .info-tip-button,
+  .bare-arrow,
+  .text-button,
+  .today-open-link,
+  .remove-pill,
+  .ghost-action,
+  .journal-button,
+  .date-picker-day,
+  .date-picker-month-arrow,
+  .date-picker-footer button,
+  .toast-action,
+  .toast-close,
+  .today-injury-remove,
+  .injury-marked-list li button,
+  .status-semaphor-pill {
+    position: relative; /* .modal-close ya es absolute */
+  }
+  .info-tip-button::after,
+  .bare-arrow::after,
+  .text-button::after,
+  .today-open-link::after,
+  .remove-pill::after,
+  .ghost-action::after,
+  .journal-button::after,
+  .modal-close::after,
+  .date-picker-day::after,
+  .date-picker-month-arrow::after,
+  .date-picker-footer button::after,
+  .toast-action::after,
+  .toast-close::after,
+  .today-injury-remove::after,
+  .injury-marked-list li button::after,
+  .status-semaphor-pill::after {
+    content: "";
+    position: absolute;
+    top: min(0px, calc(50% - 20px));
+    bottom: min(0px, calc(50% - 20px));
+    left: min(0px, calc(50% - 20px));
+    right: min(0px, calc(50% - 20px));
+  }
+  /* La ⓘ de una etiqueta de campo crece hacia arriba: debajo, a unos 5 px, empieza el campo. */
+  .field-label .info-tip-button::after,
+  .data-filters label > span .info-tip-button::after {
+    top: -20px;
+    bottom: -4px;
+  }
+  /* En el diario, 8 px más entre filas de campos para que esa área no pise el campo de encima. */
+  div.journal-input-grid {
+    row-gap: 8px;
+  }
+  /* Cabeceras de las tablas de Datos: 2 px más de alto para que la ⓘ quepa entera en su marco desplazable. */
+  table.analytics-table th {
+    padding-top: 11px;
+    padding-bottom: 11px;
+  }
+  /* Días del calendario: 8 px entre filas para que sus áreas de 40 px no se monten. */
+  .date-picker-grid {
+    row-gap: 8px;
+  }
+
+  /* Desbordamientos a 375 px (2.4) */
+  /* Calendario de Datos: se desplaza en horizontal dentro de su marco con días de 124 px, en los que
+     caben las sesiones (112 px como mucho) sin montarse, y la columna Semana al final, entera. */
+  .training-calendar-month {
+    min-width: 0;
+  }
+  .training-calendar-scroll {
+    overflow-x: auto;
+  }
+  .training-calendar-scroll .training-calendar-grid {
+    grid-template-columns: repeat(7, minmax(124px, 1fr)) minmax(88px, 0.62fr);
+  }
+  /* Sin preparación: la tarjeta medía 430 px fijos. */
+  .empty-card {
+    width: 100%;
+    max-width: 430px;
+    padding: 32px 20px 28px;
+  }
+  /* Resumen de fases: cada sesión en una columna. La flecha pasa junto al título y «Ir a semana» va
+     al final, a la derecha de su línea (baja a una segunda línea si no cabe). Antes quedaba centrado
+     y su área tapaba el centro de la tarjeta, que debe abrir y cerrar la semana. */
+  .phase-week > summary {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+  .phase-week > summary > .summary-chevron {
+    order: 1;
+    margin-left: 0;
+  }
+  .phase-week > summary > .text-button {
+    order: 2;
+  }
+  .phase-workout-item {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  /* Semanas de una preparación (Preparaciones · «ver todas»): igual, una columna por fila. */
+  .overview-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  .overview-row > div {
+    flex-wrap: wrap;
+  }
+}
+
+/* Perfil por debajo de 480 px: los campos en una columna para que el correo y la fecha quepan enteros (2.4). */
+@media (max-width: 480px) {
+  .profile-panel .form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* Movimiento reducido: al final del archivo para que gane a las reglas de arriba con la misma especificidad. */
 @media (prefers-reduced-motion: reduce) {
   .toast {

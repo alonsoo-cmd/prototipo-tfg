@@ -48,7 +48,9 @@ export default function DatePicker({ value = '', onChange, name, allowClear = fa
     if (!open) {
       const bounds = triggerRef.current?.getBoundingClientRect();
       if (bounds) {
-        const width = Math.min(286, window.innerWidth - 24);
+        // Por debajo de 760 px, 304 px: cada día del calendario cabe en 40 × 40 sin pisar al vecino (2.4).
+        const preferredWidth = window.matchMedia('(max-width: 760px)').matches ? 304 : 286;
+        const width = Math.min(preferredWidth, window.innerWidth - 24);
         const height = Math.min(360, window.innerHeight - 24);
         const left = Math.max(12, Math.min(bounds.left, window.innerWidth - width - 12));
         const roomBelow = window.innerHeight - bounds.bottom - 8;
