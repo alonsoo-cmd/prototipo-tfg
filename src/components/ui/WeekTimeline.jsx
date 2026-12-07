@@ -1,5 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { CURRENT_WEEK, weekRange } from '../../domain/calendar.js';
+import { ArrowRight, ChevronLeft, ChevronRight, CircleDot } from 'lucide-react';
+import Icon from './Icon.jsx';
 import './WeekTimeline.css';
 
 export function getWeekStatus(weekNumber, currentWeek = CURRENT_WEEK) {
@@ -63,17 +65,17 @@ export default function WeekTimeline({
         {showReturnButton && isViewingDifferentWeek && (
           <button
             type="button"
-            className="return-current-week-btn"
+            className="return-current-week-btn with-icon"
             onClick={() => onSelectWeek(currentWeek)}
             aria-label={`Volver a la semana actual, Semana ${currentWeek}`}
           >
-            Volver a semana actual ({currentWeek}) →
+            Volver a semana actual ({currentWeek}) <Icon icon={ArrowRight} />
           </button>
         )}
         {showArrows && weeks.length > 0 && <div className="week-timeline-arrows">
-          <button type="button" className="bare-arrow" onClick={() => onSelectWeek(Math.max(firstWeek, selectedWeek - 1))} disabled={selectedWeek <= firstWeek} aria-label="Semana anterior">‹</button>
+          <button type="button" className="bare-arrow" onClick={() => onSelectWeek(Math.max(firstWeek, selectedWeek - 1))} disabled={selectedWeek <= firstWeek} aria-label="Semana anterior"><Icon icon={ChevronLeft} /></button>
           <span aria-live="polite">Semana {selectedWeek}</span>
-          <button type="button" className="bare-arrow" onClick={() => onSelectWeek(Math.min(lastWeek, selectedWeek + 1))} disabled={selectedWeek >= lastWeek} aria-label="Semana siguiente">›</button>
+          <button type="button" className="bare-arrow" onClick={() => onSelectWeek(Math.min(lastWeek, selectedWeek + 1))} disabled={selectedWeek >= lastWeek} aria-label="Semana siguiente"><Icon icon={ChevronRight} /></button>
         </div>}
         </div>
       </div>
@@ -96,9 +98,9 @@ export default function WeekTimeline({
             >
               <div className="week-timeline-card-top">
                 <span className="week-timeline-num">Semana {weekNum}</span>
-                <span className={`week-timeline-badge ${status}`}>
+                <span className={`week-timeline-badge with-icon ${status}`}>
                   {status === 'past' && '✓ Realizada'}
-                  {status === 'current' && '● Actual'}
+                  {status === 'current' && <><Icon icon={CircleDot} size={12} /> Actual</>}
                   {status === 'future' && 'Planificada'}
                 </span>
               </div>
@@ -116,8 +118,8 @@ export default function WeekTimeline({
               ? `Estás consultando el histórico de la Semana ${selectedWeek} (Realizada).`
               : `Estás consultando la planificación de la Semana ${selectedWeek} (Planificada).`}
           </span>
-          <button type="button" onClick={() => onSelectWeek(currentWeek)}>
-            Volver a la semana actual (Semana {currentWeek}) →
+          <button type="button" className="with-icon" onClick={() => onSelectWeek(currentWeek)}>
+            Volver a la semana actual (Semana {currentWeek}) <Icon icon={ArrowRight} />
           </button>
         </div>
       )}

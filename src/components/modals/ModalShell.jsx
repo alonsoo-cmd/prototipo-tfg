@@ -1,4 +1,6 @@
 import { useEffect, useRef } from 'react';
+import { X } from 'lucide-react';
+import Icon from '../ui/Icon.jsx';
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
@@ -54,7 +56,7 @@ export default function ModalShell({ onClose, wide = false, labelledBy, as: Box 
       tabIndex={-1}
       onKeyDown={trapFocus}
     >
-      <button className="modal-close" type="button" onClick={onClose} aria-label="Cerrar">×</button>
+      <button className="modal-close" type="button" onClick={onClose} aria-label="Cerrar"><Icon icon={X} size={18} /></button>
       {children}
     </Box>
   </div>;

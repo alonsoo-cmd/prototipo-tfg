@@ -6,6 +6,8 @@ import './DiaryAveragesModal.css';
 import InfoTip, { TermLabel } from '../ui/InfoTip.jsx';
 import HrPercent from '../ui/HrPercent.jsx';
 import ModalShell from './ModalShell.jsx';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import Icon from '../ui/Icon.jsx';
 
 const monthFormatter = new Intl.DateTimeFormat('es-ES', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 
@@ -79,20 +81,20 @@ export default function DiaryAveragesModal({ onClose, trainingLogs, coachWeeks, 
         <div className="averages-period-nav">
           {mode === 'weekly' ? (
             <>
-              <button type="button" className="bare-arrow" onClick={() => setSelectedWeek(Math.max(1, selectedWeek - 1))} aria-label="Semana anterior">‹</button>
+              <button type="button" className="bare-arrow" onClick={() => setSelectedWeek(Math.max(1, selectedWeek - 1))} aria-label="Semana anterior"><Icon icon={ChevronLeft} /></button>
               <div>
                 <strong>Semana {selectedWeek}</strong>
                 <small>{weekPhase} · {weekDateRange}</small>
               </div>
-              <button type="button" className="bare-arrow" onClick={() => setSelectedWeek(Math.min(maxWeek, selectedWeek + 1))} aria-label="Semana siguiente">›</button>
+              <button type="button" className="bare-arrow" onClick={() => setSelectedWeek(Math.min(maxWeek, selectedWeek + 1))} aria-label="Semana siguiente"><Icon icon={ChevronRight} /></button>
             </>
           ) : (
             <>
-              <button type="button" className="bare-arrow" onClick={() => setSelectedMonthIndex(Math.max(0, selectedMonthIndex - 1))} aria-label="Mes anterior">‹</button>
+              <button type="button" className="bare-arrow" onClick={() => setSelectedMonthIndex(Math.max(0, selectedMonthIndex - 1))} aria-label="Mes anterior"><Icon icon={ChevronLeft} /></button>
               <div>
                 <strong>{monthLabel}</strong>
               </div>
-              <button type="button" className="bare-arrow" onClick={() => setSelectedMonthIndex(Math.min(availableMonths.length - 1, selectedMonthIndex + 1))} aria-label="Mes siguiente">›</button>
+              <button type="button" className="bare-arrow" onClick={() => setSelectedMonthIndex(Math.min(availableMonths.length - 1, selectedMonthIndex + 1))} aria-label="Mes siguiente"><Icon icon={ChevronRight} /></button>
             </>
           )}
         </div>

@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { CalendarDays, ChevronDown, ChevronLeft, ChevronRight } from 'lucide-react';
+import Icon from './Icon.jsx';
 
 const weekDays = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 
@@ -70,15 +72,15 @@ export default function DatePicker({ value = '', onChange, name, allowClear = fa
   return <div className="date-picker" ref={rootRef}>
     {name && <input type="hidden" name={name} value={value} />}
     <button ref={triggerRef} type="button" className={`date-picker-trigger ${open ? 'is-open' : ''}`} onClick={show} aria-label={ariaLabel} aria-haspopup="dialog" aria-expanded={open}>
-      <span className="date-picker-icon" aria-hidden="true">▦</span>
+      <Icon icon={CalendarDays} className="date-picker-icon" />
       <span className={value ? '' : 'date-picker-placeholder'}>{selectedDate ? formatSelectedDate(selectedDate) : placeholder}</span>
-      <span className="date-picker-chevron" aria-hidden="true">{open ? '⌃' : '⌄'}</span>
+      <Icon icon={ChevronDown} className="date-picker-chevron" />
     </button>
     {open && createPortal(<div ref={popoverRef} className="date-picker-popover" style={{ left: popoverPosition.left, top: popoverPosition.top, width: popoverPosition.width }} role="dialog" aria-label="Calendario">
       <div className="date-picker-header">
-        <button type="button" className="date-picker-month-arrow" onClick={() => moveMonth(-1)} aria-label="Mes anterior">‹</button>
+        <button type="button" className="date-picker-month-arrow" onClick={() => moveMonth(-1)} aria-label="Mes anterior"><Icon icon={ChevronLeft} /></button>
         <strong>{monthLabel}</strong>
-        <button type="button" className="date-picker-month-arrow" onClick={() => moveMonth(1)} aria-label="Mes siguiente">›</button>
+        <button type="button" className="date-picker-month-arrow" onClick={() => moveMonth(1)} aria-label="Mes siguiente"><Icon icon={ChevronRight} /></button>
       </div>
       <div className="date-picker-grid">
         {weekDays.map((day, index) => <span className="date-picker-weekday" key={`${day}-${index}`}>{day}</span>)}

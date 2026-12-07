@@ -256,8 +256,8 @@
   list-style: none;
 }
 .journal-optional > summary::-webkit-details-marker { display: none; }
-.journal-optional > summary::before { content: '›'; color: var(--ink-soft); font-weight: 700; transition: transform .15s; }
-.journal-optional[open] > summary::before { transform: rotate(90deg); }
+.journal-optional-chevron { align-self: center; color: var(--ink-soft); transition: transform .15s; }
+.journal-optional[open] > summary .journal-optional-chevron { transform: rotate(180deg); }
 .journal-optional > summary span { color: var(--nav-bg); font: 700 var(--text-sm) var(--font-sans); }
 .journal-optional > summary small { margin-left: auto; color: var(--ink-soft); font-size: var(--text-xs); text-align: right; }
 .journal-optional > summary:focus-visible { outline: 2px solid var(--ink-t50); outline-offset: 2px; border-radius: var(--r-sm); }

@@ -6,6 +6,8 @@ import { hrColors, hrPercent, hrZone } from '../../domain/heartRate.js';
 import { createWorkoutDetailSections, hasWorkoutDetailOption } from './workoutDetailSections.js';
 import './JournalModal.css';
 import InfoTip from '../ui/InfoTip.jsx';
+import { ChevronDown, Upload, X } from 'lucide-react';
+import Icon from '../ui/Icon.jsx';
 
 const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
 
@@ -152,7 +154,7 @@ export function JournalModal({ session, initialValues, onClose, onSave, hidePers
     // Hacer clic fuera NO cierra el registro: así no se pierde lo escrito por accidente.
     <div className="modal-backdrop">
       <form ref={formRef} className="modal journal-modal" role="dialog" aria-modal="true" aria-labelledby="journal-title" noValidate onSubmit={submit} onKeyDown={trapFocus}>
-        <button className="modal-close" type="button" onClick={requestClose} aria-label="Cerrar">×</button>
+        <button className="modal-close" type="button" onClick={requestClose} aria-label="Cerrar"><Icon icon={X} size={18} /></button>
         <div className="eyebrow">DIARIO DE ENTRENAMIENTO · {session.day.toUpperCase()} {(session.dateLabel || `${session.date} ${session.month || ''}`).trim().toUpperCase()}</div>
         <h2 id="journal-title">{session.type}</h2>
         <p className="muted">Registra cómo estás hoy y cómo ha ido el entrenamiento. Los campos con * son obligatorios.</p>
@@ -162,8 +164,8 @@ export function JournalModal({ session, initialValues, onClose, onSave, hidePers
           <div className="workout-completion-options">
             {[
               ['completed', 'Completado', '✓'],
-              ['partial', 'A medias', '◐'],
-              ['missed', 'No realizado', '×'],
+              ['partial', 'A medias', '½'],
+              ['missed', 'No realizado', '✕'],
             ].map(([status, label, icon]) => <label className={`workout-completion-option ${status} ${completionStatus === status ? 'selected' : ''}`} key={status}>
               <input type="radio" name="workout-completion" value={status} checked={completionStatus === status} onChange={() => setCompletionStatus(status)} data-autofocus={completionStatus === status ? true : undefined} />
               <span className="workout-completion-icon" aria-hidden="true">{icon}</span><b>{label}</b>
@@ -219,7 +221,7 @@ export function JournalModal({ session, initialValues, onClose, onSave, hidePers
           <div className="eyebrow">MÁS DETALLES · OPCIONAL</div>
 
           {showSeriesSection && <details className="journal-optional" open={trainingDetailsEnabled || Boolean(values.description)}>
-            <summary><span>Series y bloques</span><small>{trainingDetailsEnabled ? 'Detalle activado' : 'Tiempos de cada serie o bloque'}</small></summary>
+            <summary><Icon icon={ChevronDown} className="journal-optional-chevron" /><span>Series y bloques</span><small>{trainingDetailsEnabled ? 'Detalle activado' : 'Tiempos de cada serie o bloque'}</small></summary>
             <div className="journal-optional-body">
               {hasOptionalWorkoutDetails && <>
                 {isRaceOrTest && <p className="workout-detail-note">La sección de entrenamiento detallado está destinada a la carrera exclusivamente, mientras que los valores de distancia y sensaciones normales están destinados al día en conjunto, calentamiento, carrera (o test) y enfriamiento.</p>}
@@ -249,7 +251,7 @@ export function JournalModal({ session, initialValues, onClose, onSave, hidePers
               </>}
               {supportsIntervals && <div className="journal-interval-capture">
                 <p className="wellbeing-help">Sube una captura de los tiempos para generar un borrador editable para la descripción.</p>
-                <label className="button secondary journal-image-button">{intervalImage ? 'Cambiar captura' : '↑ Subir captura'}
+                <label className="button secondary journal-image-button with-icon"><Icon icon={Upload} />{intervalImage ? 'Cambiar captura' : 'Subir captura'}
                   <input type="file" accept="image/*" onChange={(event) => { const file = event.target.files?.[0]; if (file) { setIntervalImage(file); setAiDraftReady(false); } }} />
                 </label>
                 {intervalImage && <div className="journal-ai-row">
@@ -263,7 +265,7 @@ export function JournalModal({ session, initialValues, onClose, onSave, hidePers
           </details>}
 
           {!hidePersonalFields && <details className="journal-optional" open={Boolean(values.restingHr || values.hrv)}>
-            <summary><span>Salud</span><small>{values.restingHr || values.hrv ? [values.restingHr && `FC reposo ${values.restingHr} ppm`, values.hrv && `HRV ${values.hrv} ms`].filter(Boolean).join(' · ') : 'FC en reposo y HRV'}</small></summary>
+            <summary><Icon icon={ChevronDown} className="journal-optional-chevron" /><span>Salud</span><small>{values.restingHr || values.hrv ? [values.restingHr && `FC reposo ${values.restingHr} ppm`, values.hrv && `HRV ${values.hrv} ms`].filter(Boolean).join(' · ') : 'FC en reposo y HRV'}</small></summary>
             <div className="journal-optional-body">
               <div className="journal-input-grid">
                 <NumberField label="FC en reposo" unit="ppm" value={values.restingHr} onChange={(value) => update('restingHr', value)} />
@@ -273,7 +275,7 @@ export function JournalModal({ session, initialValues, onClose, onSave, hidePers
           </details>}
 
           {!hidePersonalFields && <details className="journal-optional injury-fieldset" open={injuries.length > 0}>
-            <summary><span>Molestias</span><small>{injuries.length ? `${injuries.length} ${injuries.length === 1 ? 'molestia registrada' : 'molestias registradas'}` : 'Sin molestias registradas'}</small></summary>
+            <summary><Icon icon={ChevronDown} className="journal-optional-chevron" /><span>Molestias</span><small>{injuries.length ? `${injuries.length} ${injuries.length === 1 ? 'molestia registrada' : 'molestias registradas'}` : 'Sin molestias registradas'}</small></summary>
             <div className="journal-optional-body">
               <p className="wellbeing-help">Añade cada molestia de hoy, indica cuánto duele y describe qué ha pasado si lo necesitas.</p>
               <label className="field-label">Parte del cuerpo<select value={selectedRegion} onChange={(event) => {

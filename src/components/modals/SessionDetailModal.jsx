@@ -1,6 +1,8 @@
 import Metric from '../ui/Metric.jsx';
 import { format } from '../../utils/format.js';
 import HrPercent from '../ui/HrPercent.jsx';
+import { Footprints } from 'lucide-react';
+import Icon from '../ui/Icon.jsx';
 
 /** Detalle de una sesión planificada (contenido del modal). */
 export default function SessionDetailModal({ session, averageHr = null, fcMax = 200, canRegister = true, hasLog = false, onRegister, onClose }) {
@@ -20,7 +22,7 @@ export default function SessionDetailModal({ session, averageHr = null, fcMax = 
       <h3>Comentario del entrenador</h3>
       <p>{session.blocks}</p>
     </div>
-    {session.shoes && <div className="section-block session-shoes-note"><h3>Zapatillas recomendadas</h3><p>👟 {session.shoes}</p></div>}
+    {session.shoes && <div className="section-block session-shoes-note"><h3>Zapatillas recomendadas</h3><p className="with-icon"><Icon icon={Footprints} />{session.shoes}</p></div>}
     {session.details?.conditioningBlocks?.length > 0 && <div className="section-block session-conditioning-details">
       <h3>Bloques de acondicionamiento</h3>
       {session.details.conditioningBlocks.map((block, index) => <div className="session-conditioning-block" key={`${block.type}-${index}`}>

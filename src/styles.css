@@ -85,17 +85,27 @@ button {
   align-items: center;
   gap: 12px;
   padding: 11px 12px;
+  min-height: 44px; /* altura de las filas antes de lucide (4.5); el icono de 18 px por sí solo la bajaría */
   border-radius: var(--r-sm);
   font-size: var(--text-base);
 }
+/* Iconos de lucide-react (4.5): no encogen y heredan el color del texto. Criterio en ui/Icon.jsx. */
+.icon {
+  flex: none;
+  vertical-align: -0.2em; /* en texto corrido (fuera de un flex) queda centrado con la línea */
+}
+/* Texto con icono al lado (botón, enlace, insignia): alineados al centro sin cambiar la altura. */
+.with-icon {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
 .nav-icon {
   width: 18px;
-  text-align: center;
-  font-size: var(--text-xl);
 }
 .nav-arrow {
   margin-left: auto;
-  font-size: 17px;
+  margin-right: -5px; /* el chevron trae aire a los lados: así ocupa lo que ocupaba el › */
 }
 .nav-item.active {
   font-weight: 700;
@@ -289,6 +299,9 @@ button {
   font-weight: 600;
 }
 .bare-arrow {
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
   width: 25px;
   height: 25px;
   border: 1px solid var(--ink-t10);
@@ -1201,7 +1214,11 @@ button {
   background: none;
   border: 0;
   color: var(--ink-soft);
-  font-size: 24px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 34px;
+  padding: 0;
 }
 .modal-status {
   color: var(--ink-soft);
@@ -1330,7 +1347,6 @@ button {
   display: grid;
   place-items: center;
   color: var(--session-easy-s80);
-  font-size: 21px;
   margin: 0 auto 18px;
 }
 .strava-box {
@@ -2515,15 +2531,14 @@ button {
 .phase-week > summary::-webkit-details-marker {
   display: none;
 }
-.phase-workout-group > summary:after,
-.phase-week > summary:after {
-  content: "⌄";
+.summary-chevron {
   margin-left: auto;
   color: var(--nav-bg-t70);
+  transition: transform 0.15s;
 }
-.phase-workout-group[open] > summary:after,
-.phase-week[open] > summary:after {
-  content: "⌃";
+.phase-workout-group[open] > summary > .summary-chevron,
+.phase-week[open] > summary > .summary-chevron {
+  transform: rotate(180deg);
 }
 .phase-workout-group > summary {
   padding: 12px 14px;
@@ -3522,8 +3537,12 @@ button {
   border: 0;
   background: transparent;
   color: var(--session-easy-t30);
-  font-size: 18px;
-  line-height: 1;
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  padding: 0;
 }
 @keyframes toast-in {
   from {
@@ -3535,12 +3554,6 @@ button {
     transform: translate(-50%, 0);
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .toast {
-    animation: none;
-  }
-}
-
 /* ── Diseño adaptable: la cuadrícula semanal del Diario se desplaza dentro de su caja ── */
 .week-board {
   overflow-x: auto;
@@ -4655,6 +4668,9 @@ body {
     border-color 0.15s ease,
     box-shadow 0.15s ease;
 }
+.date-picker-trigger.is-open .date-picker-chevron {
+  transform: rotate(180deg);
+}
 .date-picker-trigger:hover,
 .date-picker-trigger.is-open {
   border-color: var(--session-gym-t70);
@@ -4662,16 +4678,14 @@ body {
 }
 .date-picker-icon {
   color: var(--ink-soft);
-  font-size: var(--text-xl);
-  line-height: 1;
 }
 .date-picker-placeholder {
   color: var(--ink-soft);
 }
 .date-picker-chevron {
   margin-left: auto;
+  transition: transform 0.15s;
   color: var(--ink-soft);
-  font-size: var(--text-lg);
 }
 .date-picker-popover {
   position: fixed;
@@ -4706,8 +4720,6 @@ body {
   border-radius: var(--r-sm);
   background: var(--bg-t60);
   color: var(--ink-t80);
-  font-size: 20px;
-  line-height: 1;
 }
 .date-picker-month-arrow:hover {
   border-color: var(--ink-t30);
@@ -5047,4 +5059,16 @@ body {
 .coach-title input.coach-title-year-input {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
+}
+
+/* Movimiento reducido: al final del archivo para que gane a las reglas de arriba con la misma especificidad. */
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    animation: none;
+  }
+  .summary-chevron,
+  .journal-optional-chevron,
+  .date-picker-chevron {
+    transition: none;
+  }
 }

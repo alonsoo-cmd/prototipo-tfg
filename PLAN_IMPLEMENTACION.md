@@ -264,7 +264,8 @@
 
 ### 4.5 Iconos (M)
 - **Visto:** glifos Unicode (⌂ ▦ ◌ ○ ♧ ▣ ⌕), emojis (👟 ×4, 📓, 📊, 💡, ⚡, ℹ️) y SVG mezclados. El ♧ se usa para Atletas y para Notificaciones.
-- [ ] Instalar `lucide-react` y sustituirlos todos. Empezar por `src/routes/navigation.js`.
+- [ ] Instalar `lucide-react` y sustituirlos todos. Empezar por `src/routes/navigation.js`. *(7 dic: 4.5a hecha: lucide-react 1.88.0 en navigation.js, menú, barra superior, componentes de ui/, modales, diario y editor; criterio en `src/components/ui/Icon.jsx` (16 px junto a texto y en botones pequeños, 18 px en menú, ☰ y cerrar modal; trazo 1.75; currentColor; aria-hidden con texto al lado; desplegables con ChevronDown que gira 180°). Las opciones de estado del diario pasan de ◐/× a ½/✕. El bloque prefers-reduced-motion va al final de styles.css. Falta la 4.5b (páginas).)*
+- [ ] Pendiente (ya existía): transiciones de movimiento que prefers-reduced-motion no cubre en JournalModal.css (158, 169, 173), WeekTimeline.css (48-82), DataPage.css (59-74, 407) y Dashboard.css (82-117); añadir esos selectores al bloque reduce (5.3).
 
 ### 4.6 Rótulos en mayúsculas (S)
 - [ ] Quitar los que repiten la miga de pan o el título ("INICIO · ATLETA", "ENTRENADOR · PREPARACIONES", "ENTRENADOR · BIBLIOTECA").

@@ -1,4 +1,6 @@
 import DatePicker from '../ui/DatePicker.jsx';
+import { Check } from 'lucide-react';
+import Icon from '../ui/Icon.jsx';
 import Metric from '../ui/Metric.jsx';
 import { pendingRequest } from '../../data/preparationRequest.js';
 import { formatLongDate } from '../../utils/format.js';
@@ -23,7 +25,7 @@ export function PreparationRequestForm({ coachName, requestDate, setRequestDate,
 /** Atleta: confirmación de solicitud enviada. */
 export function RequestSentNotice({ coachName, onBack }) {
   return <div className="center-state">
-    <div className="success-icon">✓</div>
+    <div className="success-icon"><Icon icon={Check} size={22} /></div>
     <div className="eyebrow">SOLICITUD ENVIADA</div>
     <h2 id="app-modal-title">Solicitud registrada</h2>
     <p>{coachName || 'El entrenador'} recibirá los datos de tu objetivo y fechas. Te avisaremos cuando responda.</p>

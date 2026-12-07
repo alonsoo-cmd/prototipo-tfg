@@ -1,5 +1,7 @@
 import { PAGES, ROLE_SUBTITLES, athleteNavigation, coachNavigation } from '../../routes/navigation.js';
 import { currentUser } from '../../data/initialState.js';
+import { ChevronRight } from 'lucide-react';
+import Icon from '../ui/Icon.jsx';
 
 export default function Sidebar({ role, page, onRoleChange, onNavigate, activePlan = true, onTogglePlan, mobileOpen = false }) {
   const navigate = (nextRole, nextPage) => onRoleChange(nextRole, nextPage);
@@ -10,9 +12,7 @@ export default function Sidebar({ role, page, onRoleChange, onNavigate, activePl
       onClick={() => navigate(itemRole, name)}
       aria-current={page === name ? 'page' : undefined}
     >
-      <span className="nav-icon" aria-hidden="true">{PAGES[name].icon}</span>
-      {PAGES[name].label}
-      <span className="nav-arrow" aria-hidden="true">›</span>
+      <NavContent name={name} />
     </button>
   ));
 
@@ -44,7 +44,7 @@ export default function Sidebar({ role, page, onRoleChange, onNavigate, activePl
         <section className="sidebar-group profile-navigation">
           <h2 className="nav-label">CUENTA</h2>
           <button className={`nav-item ${page === 'Profile' ? 'active' : ''}`} onClick={() => onNavigate('Profile')} aria-current={page === 'Profile' ? 'page' : undefined}>
-            <span className="nav-icon" aria-hidden="true">{PAGES.Profile.icon}</span>{PAGES.Profile.label}<span className="nav-arrow" aria-hidden="true">›</span>
+            <NavContent name="Profile" />
           </button>
         </section>
       </> : <section className="sidebar-group athlete-only-navigation">
@@ -52,10 +52,20 @@ export default function Sidebar({ role, page, onRoleChange, onNavigate, activePl
         {/* «Buscar entrenador» solo existe para quien aún no tiene preparación (y, por tanto, entrenador). */}
         {renderItems(role === 'atleta' && !activePlan ? [...athleteNavigation, 'Find coach'] : athleteNavigation, role)}
         <button className={`nav-item ${page === 'Profile' ? 'active' : ''}`} onClick={() => onNavigate('Profile')} aria-current={page === 'Profile' ? 'page' : undefined}>
-          <span className="nav-icon" aria-hidden="true">{PAGES.Profile.icon}</span>{PAGES.Profile.label}<span className="nav-arrow" aria-hidden="true">›</span>
+          <NavContent name="Profile" />
         </button>
       </section>}
     </nav>
     <div className="side-bottom"><div className="mini-avatar">{currentUser.initials}</div><div><b>{currentUser.name}</b><small>{ROLE_SUBTITLES[role]}</small></div></div>
   </aside>;
+}
+
+
+/** Icono, etiqueta y flecha de una entrada del menú (icono a 18 px y flecha a 14 px; criterio en ui/Icon.jsx). */
+function NavContent({ name }) {
+  return <>
+    <Icon icon={PAGES[name].icon} size={18} className="nav-icon" />
+    {PAGES[name].label}
+    <Icon icon={ChevronRight} size={14} className="nav-arrow" />
+  </>;
 }
