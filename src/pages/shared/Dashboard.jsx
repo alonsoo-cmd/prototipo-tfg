@@ -11,6 +11,8 @@ import './Dashboard.css';
 import { format } from '../../utils/format.js';
 import { DAYS_OF_WEEK, currentWeek as calendarWeek, daysUntil, sessionDayFields, shortDate, today as demoToday, todayKey } from '../../domain/calendar.js';
 import { currentUser } from '../../data/initialState.js';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
+import Icon from '../../components/ui/Icon.jsx';
 
 const dashboardSubtitles = {
   atleta: 'Este es el resumen de tu preparación para esta semana.',
@@ -65,7 +67,7 @@ export default function Dashboard({ role, weeks, preparation = null, fcMax = 200
             <strong>{todaySession.type}</strong>
             <span className="today-training-description">{todaySession.desc.replaceAll('\n', ' · ')}</span>
             <span className="today-training-duration">{todaySession.mins ? <><span className="num">{todaySession.mins}</span> min</> : 'Descanso'}{todaySession.km ? <> · <span className="num">{format(todaySession.km)}</span> km</> : ''}</span>
-            <span className="today-training-cta">Detalles del entreno <b aria-hidden="true">↗</b></span>
+            <span className="today-training-cta">Detalles del entreno <Icon icon={ArrowUpRight} /></span>
           </button>
           <button
             type="button"
@@ -158,7 +160,7 @@ export default function Dashboard({ role, weeks, preparation = null, fcMax = 200
                   }}>Añadir molestia</button>
                 </>}
               </div>
-              {(wellbeingDraft.injuries || todayLog?.injuries || []).length > 0 && <ul className="today-injury-list">{(wellbeingDraft.injuries || todayLog?.injuries || []).map((injury) => <li key={injury.region}><span><b>{injury.regionLabel || injury.otherRegion || injury.region}</b><small>{injury.level}/10{injury.description ? ` · ${injury.description}` : ''}</small></span><button className="today-injury-remove" type="button" aria-label={`Quitar molestia en ${injury.regionLabel || injury.otherRegion || injury.region}`} onClick={() => setWellbeingDraft((current) => ({ ...current, injuries: (current.injuries || todayLog?.injuries || []).filter((item) => item.region !== injury.region) }))}><span aria-hidden="true">×</span> Quitar</button></li>)}</ul>}
+              {(wellbeingDraft.injuries || todayLog?.injuries || []).length > 0 && <ul className="today-injury-list">{(wellbeingDraft.injuries || todayLog?.injuries || []).map((injury) => <li key={injury.region}><span><b>{injury.regionLabel || injury.otherRegion || injury.region}</b><small>{injury.level}/10{injury.description ? ` · ${injury.description}` : ''}</small></span><button className="today-injury-remove" type="button" aria-label={`Quitar molestia en ${injury.regionLabel || injury.otherRegion || injury.region}`} onClick={() => setWellbeingDraft((current) => ({ ...current, injuries: (current.injuries || todayLog?.injuries || []).filter((item) => item.region !== injury.region) }))}>Quitar</button></li>)}</ul>}
             </section>
           </div>
           <button className="button primary today-save-button" type="button" onClick={() => {
@@ -176,7 +178,7 @@ export default function Dashboard({ role, weeks, preparation = null, fcMax = 200
             setToast('Bienestar de hoy guardado');
           }}>Guardar</button>
           {saveStatus && <p className={`today-save-status ${saveStatus.type}`} role="alert">{saveStatus.text}</p>}
-          <button className="today-open-link" onClick={() => setJournalOpen(true)}>Registrar entrenamiento <span>→</span></button>
+          <button className="today-open-link with-icon" onClick={() => setJournalOpen(true)}>Registrar entrenamiento <Icon icon={ArrowRight} /></button>
         </div>
       </section>}
 
@@ -219,7 +221,7 @@ export default function Dashboard({ role, weeks, preparation = null, fcMax = 200
                 </li>
               ))}
             </ul>
-            <button type="button" className="text-button dashboard-week-link" onClick={() => onNavigate('Diary')}>Ver la semana completa en Diario <span aria-hidden="true">→</span></button>
+            <button type="button" className="text-button dashboard-week-link with-icon" onClick={() => onNavigate('Diary')}>Ver la semana completa en Diario <Icon icon={ArrowRight} /></button>
           </div>
           <WeeklySummary weekNumber={planWeekNumber} history={history} />
         </div>

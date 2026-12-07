@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { weekIntensitySummary } from '../../data/trainingHistory.js';
 import { historyForRole } from '../../data/groupHistory.js';
 import { sessions } from '../../data/sessions.js';
-import WorkoutStatus from '../../components/ui/WorkoutStatus.jsx';
+import WorkoutStatus, { statusGlyphs } from '../../components/ui/WorkoutStatus.jsx';
 import WeekTimeline, { getWeekDateRange } from '../../components/ui/WeekTimeline.jsx';
 import DiaryAveragesModal from '../../components/modals/DiaryAveragesModal.jsx';
 import { wellbeingFields } from '../../domain/wellbeing.js';
@@ -15,6 +15,8 @@ import InfoTip, { TermLabel } from '../../components/ui/InfoTip.jsx';
 import { format } from '../../utils/format.js';
 import { CURRENT_WEEK, sessionDate, today } from '../../domain/calendar.js';
 import HrPercent from '../../components/ui/HrPercent.jsx';
+import { ArrowUpRight, CalendarDays, ChartBar, Footprints, NotebookPen, Square } from 'lucide-react';
+import Icon from '../../components/ui/Icon.jsx';
 
 
 
@@ -84,7 +86,7 @@ export default function Diary({
             <div className="eyebrow">ÚLTIMOS 7 DÍAS</div>
             <small>{stats.daysLogged} {stats.daysLogged === 1 ? 'día registrado' : 'días registrados'}</small>
           </div>
-          <button className="text-button averages-trigger" onClick={() => setShowAverages(true)} aria-label="Ver medias semanales y mensuales">📊 Ver medias</button>
+          <button className="text-button averages-trigger" onClick={() => setShowAverages(true)} aria-label="Ver medias semanales y mensuales"><Icon icon={ChartBar} size={14} />Ver medias</button>
         </div>
         <Stat label="Kilómetros" value={formatNumber(stats.kilometers)} unit="km" />
         <Stat label="Minutos" value={formatNumber(stats.minutes)} unit="min" />
@@ -96,7 +98,7 @@ export default function Diary({
         <div>
           <strong>Semana {week} · {getWeekDateRange(week)}</strong>
         </div>
-        <button className="text-button" onClick={onPhases}>Resumen de fases ↗</button>
+        <button className="text-button with-icon" onClick={onPhases}>Resumen de fases <Icon icon={ArrowUpRight} /></button>
       </div>
 
       <section className="week-layout">
@@ -118,16 +120,16 @@ export default function Diary({
               else if (isPartial) nextStatus = 'missed';
               else if (isMissed) nextStatus = 'completed';
 
-              const icon = isCompleted ? '✅' : isPartial ? '⚠️' : isMissed ? '❌' : '⬜';
+              const icon = statusGlyphs[status] || <Icon icon={Square} />;
               const label = isCompleted ? 'Hecho' : isPartial ? 'A medias' : isMissed ? 'No hecho' : 'Marcar';
 
               return (
                 <article className="day-column" key={session.day}>
                   <div className="day-heading"><span>{session.day}</span><b>{sessionDate(week, session.day).getUTCDate()}</b></div>
                   <button className={`session-card ${session.tone}`} onClick={() => onSession(session, week)}>
-                    <div className="card-title">{session.type}<span>⌄</span></div>
+                    <div className="card-title">{session.type}<Icon icon={ArrowUpRight} size={14} /></div>
                     <div className="card-desc">{session.desc}</div>
-                    {session.shoes && <div className="session-shoes-note">👟 {session.shoes}</div>}
+                    {session.shoes && <div className="session-shoes-note with-icon"><Icon icon={Footprints} size={14} label="Zapatillas" />{session.shoes}</div>}
                     <div className="card-meta">
                       <span>{session.mins ? `${session.mins} min` : '—'}</span>
                       <span>{session.km ? `${format(session.km)} km` : '—'}</span>
@@ -144,7 +146,7 @@ export default function Diary({
                       disabled={isFuture}
                       style={{ opacity: isFuture ? 0.5 : 1, cursor: isFuture ? 'not-allowed' : 'pointer' }}
                     >
-                      <span aria-hidden="true">📓</span>
+                      <span aria-hidden="true"><Icon icon={NotebookPen} /></span>
                       <span>{logEntry ? 'Editado' : 'Registrar'}</span>
                     </button>
                   ) : (
@@ -227,7 +229,7 @@ function WeeklyLoad({ role, week, coachWeeks, trainingLogs }) {
 
   return (
     <aside className="weekly-summary">
-      <div className="summary-top"><div><div className="eyebrow">RESUMEN</div><h2>Semana {week}</h2></div><span className="summary-calendar">▦</span></div>
+      <div className="summary-top"><div><div className="eyebrow">RESUMEN</div><h2>Semana {week}</h2></div><span className="summary-calendar"><Icon icon={CalendarDays} /></span></div>
       <div className="summary-labels"><span /><span>BAJA</span><span>MEDIA</span><span>ALTA</span><span>TOTAL</span></div>
       {rows.map(([label, ...values]) => (
         <div className="summary-row" key={label}>

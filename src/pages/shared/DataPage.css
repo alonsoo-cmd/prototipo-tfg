@@ -504,7 +504,9 @@
 }
 
 .weekly-summary-title {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 6px;
   color: var(--ink);
   font: 700 var(--text-sm) var(--font-sans);
 }

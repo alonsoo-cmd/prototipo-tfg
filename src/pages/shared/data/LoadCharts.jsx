@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { PanelHeading } from './DataPanels.jsx';
 import { round, sessionFromRecord } from './dataStats.js';
 import { format } from '../../../utils/format.js';
+import { ArrowUpRight } from 'lucide-react';
+import Icon from '../../../components/ui/Icon.jsx';
 
 function getColorForType(type) {
   if (!type) return '#cbd5e1';
@@ -119,7 +121,7 @@ export function InternalLoadChart({ data, onSession }) {
             {hoveredDay.wellbeingTotal > 0 && <div style={{ marginTop: 8, paddingTop: 8, borderTop: '1px solid #3b4c5a', fontSize: 'var(--text-xs)', color: '#cbd5e1' }}>
               WT: <b>{Math.round(hoveredDay.wellbeingTotal)}</b> · HRV: <b>{Math.round(hoveredDay.hrv)}</b> · FCR: <b>{Math.round(hoveredDay.restingHr || 0)}</b>
             </div>}
-            <div style={{ marginTop: 8, color: '#8fb4d3', fontSize: 'var(--text-xs)', fontWeight: 500 }}>Clic para ver detalles ↗</div>
+            <div className="with-icon" style={{ marginTop: 8, color: '#8fb4d3', fontSize: 'var(--text-xs)', fontWeight: 500 }}>Clic para ver detalles <Icon icon={ArrowUpRight} size={12} /></div>
           </div>
         )}
       </div>

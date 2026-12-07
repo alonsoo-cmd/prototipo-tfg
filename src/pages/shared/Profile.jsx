@@ -6,6 +6,8 @@ import { glossary } from '../../domain/glossary.js';
 import { formatLongDate } from '../../utils/format.js';
 import CoachExperienceSection from './profile/CoachExperienceSection.jsx';
 import { sexLabel } from '../../domain/training.js';
+import { ExternalLink } from 'lucide-react';
+import Icon from '../../components/ui/Icon.jsx';
 
 const raceMarks = [
   ['400 m', '400 m'], ['800 m', '800 m'], ['1.500 m', '1.500 m'],
@@ -154,7 +156,7 @@ export default function Profile({ role = 'atleta', preparation = null, email = '
             return <div className="profile-race-mark field-label" key={key}>
               <div className="profile-race-mark-head">
                 <label htmlFor={inputId}>{label}</label>
-                <button className="remove-pill" type="button" aria-label={`Quitar ${label}`} onClick={() => setSelectedRaces((current) => current.filter((race) => race !== key))}><span aria-hidden="true">×</span>Quitar</button>
+                <button className="remove-pill" type="button" aria-label={`Quitar ${label}`} onClick={() => setSelectedRaces((current) => current.filter((race) => race !== key))}>Quitar</button>
               </div>
               <input id={inputId} type="text" inputMode="decimal" pattern={pattern} title={longRaces.has(key) ? 'Usa mm:ss o h:mm:ss, por ejemplo 45:30 o 1:35:30.' : preciseRaces.has(key) ? 'Usa mm:ss y, si quieres, hasta dos decimales. Ejemplo: 1:02.35.' : 'Usa minutos y segundos, por ejemplo 18:42.'} value={marks[key] || ''} onChange={(event) => setMarks((current) => ({ ...current, [key]: event.target.value }))} placeholder={placeholder} />
             </div>;
@@ -164,8 +166,8 @@ export default function Profile({ role = 'atleta', preparation = null, email = '
 
       <section className="panel profile-links-panel">
         <div className="panel-title"><div><h2>Perfiles deportivos</h2></div></div>
-        <label className="field-label">Perfil de Strava<input type="url" value={stravaUrl} onChange={(event) => setStravaUrl(event.target.value)} placeholder="https://www.strava.com/athletes/…" />{stravaUrl && <a className="button provider-profile-button strava-brand-button" href={stravaUrl} target="_blank" rel="noreferrer">Abrir perfil de Strava ↗</a>}</label>
-        <label className="field-label">Perfil de Garmin<input type="url" value={garminUrl} onChange={(event) => setGarminUrl(event.target.value)} placeholder="https://connect.garmin.com/…" />{garminUrl && <a className="button provider-profile-button garmin-brand-button" href={garminUrl} target="_blank" rel="noreferrer">Abrir perfil de Garmin ↗</a>}</label>
+        <label className="field-label">Perfil de Strava<input type="url" value={stravaUrl} onChange={(event) => setStravaUrl(event.target.value)} placeholder="https://www.strava.com/athletes/…" />{stravaUrl && <a className="button provider-profile-button strava-brand-button with-icon" href={stravaUrl} target="_blank" rel="noreferrer">Abrir perfil de Strava <Icon icon={ExternalLink} /></a>}</label>
+        <label className="field-label">Perfil de Garmin<input type="url" value={garminUrl} onChange={(event) => setGarminUrl(event.target.value)} placeholder="https://connect.garmin.com/…" />{garminUrl && <a className="button provider-profile-button garmin-brand-button with-icon" href={garminUrl} target="_blank" rel="noreferrer">Abrir perfil de Garmin <Icon icon={ExternalLink} /></a>}</label>
       </section>
 
       <section className="panel profile-glossary-panel" id="glosario" aria-labelledby="glossary-title">

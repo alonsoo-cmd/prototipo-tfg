@@ -3,6 +3,8 @@ import { workoutColor, workoutTypes } from '../../data/coachAthletes.js';
 import { WorkoutEditor } from '../../components/workouts/WorkoutEditor.jsx';
 import Toast from '../../components/ui/Toast.jsx';
 import { format } from '../../utils/format.js';
+import { ArrowLeft, ArrowRight, Plus } from 'lucide-react';
+import Icon from '../../components/ui/Icon.jsx';
 
 export default function WorkoutsPage({ templates = [], setTemplates }) {
   const [editing, setEditing] = useState(null);
@@ -53,7 +55,7 @@ export default function WorkoutsPage({ templates = [], setTemplates }) {
   return <div className="content coach-workouts-page">
     <div className="page-heading">
       <div><div className="eyebrow">ENTRENADOR · BIBLIOTECA</div><h1>Entrenamientos</h1><p>Crea y consulta entrenamientos prefabricados para tus planificaciones.</p></div>
-      <button className="button primary" onClick={() => { setNotice(''); setEditing({ day: blankTemplate(), mode: 'new' }); }}>＋ Crear entrenamiento</button>
+      <button className="button primary with-icon" onClick={() => { setNotice(''); setEditing({ day: blankTemplate(), mode: 'new' }); }}><Icon icon={Plus} />Crear entrenamiento</button>
     </div>
     {notice && <p className="workout-template-notice" role="status">{notice}</p>}
     <div className="workout-library-toolbar"><label className="field-label">Filtrar por tipo<select value={typeFilter} onChange={(event) => { setTypeFilter(event.target.value); setCurrentPage(0); }}><option value="all">Todos los tipos</option>{workoutTypes.map((type) => <option key={type}>{type}</option>)}</select></label><span>{filteredTemplates.length} entrenamiento{filteredTemplates.length === 1 ? '' : 's'}</span></div>
@@ -66,8 +68,8 @@ export default function WorkoutsPage({ templates = [], setTemplates }) {
         <span className="workout-template-metrics">{template.mins || 0} min · {format(template.km)} km</span>
       </button>
       <button className="workout-template-delete" type="button" aria-label={`Eliminar ${template.type}`} onClick={() => deleteTemplate(template)}>Eliminar</button>
-    </article>)}</div> : <section className="panel workout-template-empty"><div className="empty-graphic small">＋</div><h2>{templates.length ? 'No hay entrenamientos de este tipo' : 'No se ha creado ningún entrenamiento todavía'}</h2><p>{templates.length ? 'Prueba a seleccionar otro tipo de entrenamiento.' : 'Cuando guardes un entrenamiento prefabricado, aparecerá aquí.'}</p></section>}
-    {templates.length > 0 && pageCount > 1 && <nav className="workout-template-pagination" aria-label="Páginas de entrenamientos"><button className="button secondary" type="button" disabled={visiblePage === 0} onClick={() => setCurrentPage((page) => Math.max(0, page - 1))}>← Anterior</button><span>Página {visiblePage + 1} de {pageCount}</span><button className="button secondary" type="button" disabled={visiblePage >= pageCount - 1} onClick={() => setCurrentPage((page) => Math.min(pageCount - 1, page + 1))}>Siguiente →</button></nav>}
+    </article>)}</div> : <section className="panel workout-template-empty"><div className="empty-graphic small"><Icon icon={Plus} size={18} /></div><h2>{templates.length ? 'No hay entrenamientos de este tipo' : 'No se ha creado ningún entrenamiento todavía'}</h2><p>{templates.length ? 'Prueba a seleccionar otro tipo de entrenamiento.' : 'Cuando guardes un entrenamiento prefabricado, aparecerá aquí.'}</p></section>}
+    {templates.length > 0 && pageCount > 1 && <nav className="workout-template-pagination" aria-label="Páginas de entrenamientos"><button className="button secondary with-icon" type="button" disabled={visiblePage === 0} onClick={() => setCurrentPage((page) => Math.max(0, page - 1))}><Icon icon={ArrowLeft} />Anterior</button><span>Página {visiblePage + 1} de {pageCount}</span><button className="button secondary with-icon" type="button" disabled={visiblePage >= pageCount - 1} onClick={() => setCurrentPage((page) => Math.min(pageCount - 1, page + 1))}>Siguiente <Icon icon={ArrowRight} /></button></nav>}
 
     <Toast message={deleted ? `«${deleted.template.type}» eliminado` : ''} onDone={() => setDeleted(null)} action={{ label: 'Deshacer', onClick: restoreDeleted }} />
     {editing && <WorkoutEditor key={`${editing.id || 'new'}-${editing.mode}`} day={editing.day || editing} mode={editing.mode === 'view' ? 'template-view' : editing.mode} onClose={() => setEditing(null)} onSave={saveTemplate} />}

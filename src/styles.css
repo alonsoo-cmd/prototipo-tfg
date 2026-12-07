@@ -100,6 +100,10 @@ button {
   align-items: center;
   gap: 6px;
 }
+/* En un botón que se estira (columna a 375 px), el contenido sigue centrado como antes. */
+.button.with-icon {
+  justify-content: center;
+}
 .nav-icon {
   width: 18px;
 }
@@ -408,7 +412,7 @@ button {
   justify-content: space-between;
   gap: 2px;
 }
-.card-title span {
+.card-title .icon {
   color: var(--ink-soft);
 }
 .card-desc {
@@ -1913,10 +1917,6 @@ button {
     border-color 0.15s ease,
     color 0.15s ease;
 }
-.remove-pill span {
-  font-size: 15px;
-  line-height: 0.8;
-}
 .remove-pill:hover {
   border-color: var(--session-race-t50);
   background: var(--alert-t10);
@@ -2732,15 +2732,8 @@ button {
   gap: 10px;
   color: var(--bad-s70);
 }
-.injury-alert-heading > span {
-  display: grid;
-  place-items: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 50%;
-  background: var(--bad-s90);
-  color: white;
-  font-weight: 800;
+.injury-alert-heading > .icon {
+  color: var(--alert-s80);
 }
 .injury-alert-heading > div {
   display: grid;
@@ -3876,11 +3869,6 @@ button {
     background 0.15s ease,
     color 0.15s ease;
 }
-.ghost-action svg {
-  flex: none;
-  width: 14px;
-  height: 14px;
-}
 .ghost-action:hover {
   background: var(--ink-t10);
   color: var(--ink);
@@ -3985,16 +3973,8 @@ button {
   font-weight: 600;
   line-height: 1.4;
 }
-.coach-titles-limit span {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: var(--warn-s90);
-  color: white;
-  font: 700 12px/1 var(--font-sans);
+.coach-titles-limit .icon {
+  color: var(--alert-s80);
 }
 @media (max-width: 900px) {
   .coach-experience-grid {

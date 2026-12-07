@@ -6,6 +6,8 @@ import { PanelHeading, SummaryTable } from './DataPanels.jsx';
 import InfoTip from '../../../components/ui/InfoTip.jsx';
 import { format } from '../../../utils/format.js';
 import HrPercent from '../../../components/ui/HrPercent.jsx';
+import { CalendarDays, Sigma, Table } from 'lucide-react';
+import Icon from '../../../components/ui/Icon.jsx';
 
 export function DataSection({ records, recentSevenDays, onSession, setTrainingLogs, fcMax = 200 }) {
   const [viewMode, setViewMode] = useState('table');
@@ -25,7 +27,7 @@ export function DataSection({ records, recentSevenDays, onSession, setTrainingLo
               className={`view-mode-button ${viewMode === 'table' ? 'active' : ''}`}
               onClick={() => setViewMode('table')}
             >
-              <span aria-hidden="true">▤</span> Tabla detallada
+              <Icon icon={Table} /> Tabla detallada
             </button>
             <button
               type="button"
@@ -34,7 +36,7 @@ export function DataSection({ records, recentSevenDays, onSession, setTrainingLo
               className={`view-mode-button ${viewMode === 'calendar' ? 'active' : ''}`}
               onClick={() => setViewMode('calendar')}
             >
-              <span aria-hidden="true">▦</span> Calendario
+              <Icon icon={CalendarDays} /> Calendario
             </button>
           </div>
         </div>
@@ -230,7 +232,7 @@ function DetailedTrainingTable({ records, onSession, setTrainingLogs, fcMax = 20
 
                 <tr className="table-week-summary-row">
                   <td colSpan="3">
-                    <span className="weekly-summary-title">∑ Total Semana {weekNum}</span>
+                    <span className="weekly-summary-title"><Icon icon={Sigma} size={14} />Total Semana {weekNum}</span>
                     <small className="weekly-summary-subtitle">Acumulado semanal</small>
                   </td>
                   <td className="num-col">

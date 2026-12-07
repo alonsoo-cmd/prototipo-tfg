@@ -13,6 +13,8 @@ import Toast from '../../components/ui/Toast.jsx';
 import DatePicker from '../../components/ui/DatePicker.jsx';
 import { CURRENT_WEEK, today, todayKey } from '../../domain/calendar.js';
 import HrPercent from '../../components/ui/HrPercent.jsx';
+import { ArrowRight, ArrowUpRight, CalendarRange, CircleDot, Footprints, Plus } from 'lucide-react';
+import Icon from '../../components/ui/Icon.jsx';
 
 // En el prototipo, Lucía (primer atleta del entrenador) es la persona de la vista «Atleta»:
 // comparten el plan semanal (`weeks`) y también la preparación con sus objetivos.
@@ -238,7 +240,7 @@ export default function PreparationPage({ initialAthleteId = null, hasOwnPlan = 
   return <div className="content coach-preparation-page">
     <div className="page-heading">
       <div><div className="eyebrow">ENTRENADOR · PREPARACIONES</div><h1>Preparaciones</h1><p>Una persona solo puede tener una preparación activa. Para iniciar otra, elige un atleta sin preparación.</p></div>
-      <button className="button secondary" onClick={() => document.getElementById('available-athletes')?.scrollIntoView({ behavior: 'smooth' })}>＋ Buscar atletas</button>
+      <button className="button secondary with-icon" onClick={() => document.getElementById('available-athletes')?.scrollIntoView({ behavior: 'smooth' })}><Icon icon={Plus} />Buscar atletas</button>
     </div>
 
     <section className="panel coach-athlete-picker">
@@ -249,21 +251,21 @@ export default function PreparationPage({ initialAthleteId = null, hasOwnPlan = 
     </section>
 
     <div className="active-prep-card">
-      <div className="active-prep-icon">↗</div><div className="active-prep-info"><div className="eyebrow">PREPARACIÓN ACTIVA · {planWeeks.length} SEMANAS · {athleteObjectives.length} {athleteObjectives.length === 1 ? 'OBJETIVO' : 'OBJETIVOS'}</div><h2>{preparationTitle}</h2><p>{athlete.name} · {athletePreparation?.duration || athlete.duration} · {athleteObjectives.map((item) => item.name).join(' · ') || 'Sin objetivos asociados'}</p></div>
-      <button className="button secondary" onClick={onProfile}>Perfil ↗</button>
+      <div className="active-prep-icon"><Icon icon={CalendarRange} size={20} /></div><div className="active-prep-info"><div className="eyebrow">PREPARACIÓN ACTIVA · {planWeeks.length} SEMANAS · {athleteObjectives.length} {athleteObjectives.length === 1 ? 'OBJETIVO' : 'OBJETIVOS'}</div><h2>{preparationTitle}</h2><p>{athlete.name} · {athletePreparation?.duration || athlete.duration} · {athleteObjectives.map((item) => item.name).join(' · ') || 'Sin objetivos asociados'}</p></div>
+      <button className="button secondary with-icon" onClick={onProfile}>Perfil <Icon icon={ArrowRight} /></button>
     </div>
 
     <section className="panel coach-objectives-panel" aria-labelledby="coach-objectives-title">
       <div className="panel-title"><div><h2 id="coach-objectives-title">Objetivos de la preparación</h2><p>{athlete.name} · {athleteObjectives.length} {athleteObjectives.length === 1 ? 'objetivo' : 'objetivos'}</p></div></div>
       {athleteObjectives.length ? <ul className="coach-objective-list">{athleteObjectives.map((objective) => <li className="coach-objective" key={objective.id}>
         <div><strong>{objective.name}</strong><small>{objective.distance}{objective.eventDate ? ` · ${formatLongDate(objective.eventDate)}` : ''}</small></div>
-        <button className="remove-pill" type="button" aria-label={`Quitar objetivo ${objective.name}`} onClick={() => removeObjective(objective)}><span aria-hidden="true">×</span>Quitar</button>
+        <button className="remove-pill" type="button" aria-label={`Quitar objetivo ${objective.name}`} onClick={() => removeObjective(objective)}>Quitar</button>
       </li>)}</ul> : <p className="coach-objective-empty">Esta preparación todavía no tiene objetivos.</p>}
       <form className="coach-objective-form" onSubmit={addObjective}>
         <label className="field-label">Nombre del objetivo<input value={newObjective.name} onChange={(event) => setNewObjective((draft) => ({ ...draft, name: event.target.value }))} placeholder="Ej. 10K de otoño" /></label>
         <label className="field-label">Distancia<select value={newObjective.distance} onChange={(event) => setNewObjective((draft) => ({ ...draft, distance: event.target.value }))}>{objectiveDistances.map((distance) => <option key={distance}>{distance}</option>)}</select></label>
         <label className="field-label">Fecha objetivo<DatePicker value={newObjective.eventDate} onChange={(eventDate) => setNewObjective((draft) => ({ ...draft, eventDate }))} allowClear placeholder="Opcional" ariaLabel="Elegir fecha objetivo" /></label>
-        <button className="button secondary" type="submit" disabled={!newObjective.name.trim()}>＋ Añadir objetivo</button>
+        <button className="button secondary with-icon" type="submit" disabled={!newObjective.name.trim()}><Icon icon={Plus} />Añadir objetivo</button>
       </form>
     </section>
 
@@ -274,7 +276,7 @@ export default function PreparationPage({ initialAthleteId = null, hasOwnPlan = 
           <h2>Resumen de los últimos 7 días de entrenamientos <span className="subtle-dates">{formatRecentDateRange([{ date: last7Range.to }, { date: last7Range.from }])}</span></h2>
           <p>Entrenamientos realizados y registros de {athlete.name} en los últimos 7 días.</p>
         </div>
-        <button className="text-button" type="button" onClick={() => setShowAllDays(true)}>Ver todos los entrenamientos →</button>
+        <button className="text-button with-icon" type="button" onClick={() => setShowAllDays(true)}>Ver todos los entrenamientos <Icon icon={ArrowRight} /></button>
       </div>
 
       <div className="coach-total-strip weekly-totals" style={{ margin: '14px 0 16px', padding: '12px 14px', background: 'rgba(255,255,255,0.7)', borderRadius: '8px', border: '1px solid #dce8dc' }}>
@@ -350,7 +352,7 @@ export default function PreparationPage({ initialAthleteId = null, hasOwnPlan = 
     </section>
 
     <section className="panel schedule-editor coach-theory-section">
-      <div className="schedule-heading"><div><div className="eyebrow">PREPARACIÓN TEÓRICA</div><h2>Plan semanal</h2><p>{[athlete.distance, athlete.eventDate, planWeeks.length < plannedWeeks ? `${planWeeks.length} de ${plannedWeeks} semanas planificadas` : athlete.duration].filter(Boolean).join(' · ')}</p></div><div className="schedule-actions"><button className="button secondary" onClick={() => setShowAllWeeks(true)}>Semana {current.number} · ver todas ↗</button><button className="button primary" onClick={createWeek} disabled={planWeeks.length >= (Number.parseInt(athlete.duration, 10) || 12)}>＋ Nueva semana</button></div></div>
+      <div className="schedule-heading"><div><div className="eyebrow">PREPARACIÓN TEÓRICA</div><h2>Plan semanal</h2><p>{[athlete.distance, athlete.eventDate, planWeeks.length < plannedWeeks ? `${planWeeks.length} de ${plannedWeeks} semanas planificadas` : athlete.duration].filter(Boolean).join(' · ')}</p></div><div className="schedule-actions"><button className="button secondary with-icon" onClick={() => setShowAllWeeks(true)}>Semana {current.number} · ver todas <Icon icon={ArrowUpRight} /></button><button className="button primary with-icon" onClick={createWeek} disabled={planWeeks.length >= (Number.parseInt(athlete.duration, 10) || 12)}><Icon icon={Plus} />Nueva semana</button></div></div>
       <WeekTimeline
         weeks={planWeeks}
         selectedWeek={selectedWeek}
@@ -372,7 +374,7 @@ export default function PreparationPage({ initialAthleteId = null, hasOwnPlan = 
         onDrop={(event) => placeTemplate(day, event)}
       >
         <button type="button" className={`coach-workout-card ${day.type ? `workout-color-${workoutColor(day.type)}` : 'empty'}`} aria-label={`${day.day}: ${day.type || 'sin entrenamiento'}. Editar`} onClick={() => { if (skipDayClick.current) return; setEditingDay({ day, mode: 'edit' }); }}>
-        <span className="coach-workout-day">{day.day}<small>{dayDate(day)}</small></span><b>{day.type || '+ Añadir entrenamiento'}</b><span className="coach-workout-description">{day.desc || day.blocks || (day.type ? 'Sin descripción' : 'Día en blanco')}</span>{day.shoes && <span className="coach-workout-description">👟 {day.shoes}</span>}<span className="coach-workout-metrics">{day.mins || 0} min · {format(day.km)} km</span><WorkoutStatus status={historyStatus[`${current.number}-${day.day}`] || null} className="coach-workout-status" />
+        <span className="coach-workout-day">{day.day}<small>{dayDate(day)}</small></span>{day.type ? <b>{day.type}</b> : <b className="with-icon"><Icon icon={Plus} size={14} />Añadir entrenamiento</b>}<span className="coach-workout-description">{day.desc || day.blocks || (day.type ? 'Sin descripción' : 'Día en blanco')}</span>{day.shoes && <span className="coach-workout-description with-icon"><Icon icon={Footprints} size={12} label="Zapatillas" />{day.shoes}</span>}<span className="coach-workout-metrics">{day.mins || 0} min · {format(day.km)} km</span><WorkoutStatus status={historyStatus[`${current.number}-${day.day}`] || null} className="coach-workout-status" />
         </button>
         <div className="coach-day-actions">
           {workoutTemplates.length > 0 && <button type="button" className="coach-day-action primary" onClick={() => setTemplatePickerDay(day)} aria-label={`Usar plantilla para el ${day.day}`}>Usar plantilla…</button>}
@@ -380,10 +382,10 @@ export default function PreparationPage({ initialAthleteId = null, hasOwnPlan = 
           {clipboard?.type === 'day' && <button type="button" className="coach-day-action" onClick={(event) => pasteDay(day, event)} aria-label={`Pegar en ${day.day}`}>Pegar</button>}
         </div>
       </div>)}</div>
-      <div className="coach-total-strip weekly-totals"><Stat label={`Km · semana ${current.number}`} value={<><Num>{format(totals.km)}</Num> km</>} /><Stat label="Minutos" value={<><Num>{totals.mins}</Num> min</>} /><button className="text-button" onClick={() => setShowAllWeeks(true)}>Ver desglose BX · BI · BII →</button></div>
+      <div className="coach-total-strip weekly-totals"><Stat label={`Km · semana ${current.number}`} value={<><Num>{format(totals.km)}</Num> km</>} /><Stat label="Minutos" value={<><Num>{totals.mins}</Num> min</>} /><button className="text-button with-icon" onClick={() => setShowAllWeeks(true)}>Ver desglose BX · BI · BII <Icon icon={ArrowRight} /></button></div>
     </section>
 
-    <section className="panel new-week-section"><div><div className="eyebrow">PLANIFICACIÓN</div><h2>Nueva semana</h2><p>La semana {planWeeks.length + 1} se abrirá con los siete días en blanco para planificar desde cero.</p></div><button className="button primary" onClick={createWeek} disabled={planWeeks.length >= (Number.parseInt(athlete.duration, 10) || 12)}>＋ Crear semana {planWeeks.length + 1}</button></section>
+    <section className="panel new-week-section"><div><div className="eyebrow">PLANIFICACIÓN</div><h2>Nueva semana</h2><p>La semana {planWeeks.length + 1} se abrirá con los siete días en blanco para planificar desde cero.</p></div><button className="button primary with-icon" onClick={createWeek} disabled={planWeeks.length >= (Number.parseInt(athlete.duration, 10) || 12)}><Icon icon={Plus} />Crear semana {planWeeks.length + 1}</button></section>
     <section className="panel available-athletes-panel" id="available-athletes">
       <div className="panel-title"><div><h2>Atletas disponibles</h2><p>Solo aparecen atletas que no están asignados a otro entrenador y no tienen una preparación activa.</p></div><span className="count-badge">{availableAthletes.length}</span></div>
       {availableAthletes.length ? <div className="available-athlete-list">{availableAthletes.map((candidate) => <article className="available-athlete-row" key={candidate.id}>
@@ -424,9 +426,9 @@ export default function PreparationPage({ initialAthleteId = null, hasOwnPlan = 
       return <button className="overview-row" key={week.number} onClick={() => { setSelectedWeek(week.number); setShowAllWeeks(false); }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <b>Semana {week.number} · {week.phase}</b>
-          <span className={`week-timeline-badge ${status}`}>
+          <span className={`week-timeline-badge with-icon ${status}`}>
             {status === 'past' && '✓ Realizada'}
-            {status === 'current' && '● Actual'}
+            {status === 'current' && <><Icon icon={CircleDot} size={12} /> Actual</>}
             {status === 'future' && 'Planificada'}
           </span>
         </div>

@@ -5,6 +5,8 @@ import { CURRENT_WEEK } from '../../domain/calendar.js';
 import { attendanceMembers, attendanceStatus, missedSessions, plannedDays } from '../../data/groupAttendance.js';
 import { pendingRequest } from '../../data/preparationRequest.js';
 import { formatLongDate } from '../../utils/format.js';
+import { ArrowRight, CalendarRange, ChevronLeft, ChevronRight, TriangleAlert } from 'lucide-react';
+import Icon from '../../components/ui/Icon.jsx';
 
 const attendanceLabels = { green: 'Completado', yellow: 'A medias', red: 'No realizado', gray: 'Pendiente' };
 const attendanceGlyphs = { green: '✓', yellow: '½', red: '✕', gray: '—' };
@@ -64,13 +66,13 @@ export default function CoachHome({hasOwnPlan=true,go,openAthlete,openRequest,re
         <button className="button secondary" onClick={openRequest}>Revisar solicitud</button>
       </div>}
       {injuryAlerts.length > 0 && <section className="injury-alert-panel" role="alert">
-        <div className="injury-alert-heading"><span aria-hidden="true">!</span><div><b>Alertas de molestias</b><small>{injuryAlerts.length} zona{injuryAlerts.length === 1 ? '' : 's'} requiere{injuryAlerts.length === 1 ? '' : 'n'} atención</small></div></div>
+        <div className="injury-alert-heading"><Icon icon={TriangleAlert} size={20} /><div><b>Alertas de molestias</b><small>{injuryAlerts.length} zona{injuryAlerts.length === 1 ? '' : 's'} requiere{injuryAlerts.length === 1 ? '' : 'n'} atención</small></div></div>
         <div className="injury-alert-list">{injuryAlerts.map((alert) => <article className="injury-alert-item" key={alert.region}>
           <div><b>{alert.regionLabel || alert.region.replaceAll('-', ' ')}</b><span>{alert.athleteName} · semana {alert.week} · {alert.day}</span></div>
           <strong>{alert.level}/10</strong>
           <small>{alert.reasons.join(' · ')}{alert.description ? ` · ${alert.description}` : ''}</small>
         </article>)}</div>
-        <button className="text-button" onClick={()=>go('Preparations')}>Revisar preparación →</button>
+        <button className="text-button with-icon" onClick={()=>go('Preparations')}>Revisar preparación <Icon icon={ArrowRight} /></button>
       </section>}
       {missed.map((member) => <div className="coach-action-row" key={member.id}>
         <div className="mini-avatar">{member.initials}</div>
@@ -86,13 +88,13 @@ export default function CoachHome({hasOwnPlan=true,go,openAthlete,openRequest,re
     </section>
 
     <section className="active-prep-card">
-    <div className="active-prep-icon">↗</div>
+    <div className="active-prep-icon"><Icon icon={CalendarRange} size={20} /></div>
     <div className="active-prep-info">
     <div className="eyebrow">PREPARACIÓN ACTIVA · SEMANA {CURRENT_WEEK} DE {weeks.length}</div>
     <h2>Media Maratón Madrid</h2>
     <p>{featured.name} · Objetivo: media maratón · {featured.eventDate}</p>
     </div>
-    <button className="button secondary" onClick={()=>openAthlete(featured.id)}>Ver semanas →</button>
+    <button className="button secondary with-icon" onClick={()=>openAthlete(featured.id)}>Ver semanas <Icon icon={ArrowRight} /></button>
     </section>
     <div className={`coach-columns${requestPending ? ' single' : ''}`}>
     <section className="panel">
@@ -106,7 +108,7 @@ export default function CoachHome({hasOwnPlan=true,go,openAthlete,openRequest,re
     <div className="coach-athlete-list">{listedAthletes.map((athlete)=><button className="request-row" key={athlete.id} onClick={()=>openAthlete(athlete.id)}>
       <div className="mini-avatar">{athlete.initials}</div>
       <div className="request-person"><b>{athlete.name}</b><small>{athlete.isCoach ? 'Tu preparación' : 'Preparación activa'} · {athlete.goal} · {athlete.eventDate}</small></div>
-      <span className="row-chevron">›</span>
+      <Icon icon={ChevronRight} className="row-chevron" />
     </button>)}</div>
     </section>
     {/* Con la solicitud pendiente arriba, aquí solo queda el historial: aparece cuando ya se ha respondido. */}
@@ -161,7 +163,7 @@ function GroupAttendancePanel({ currentWeek, trainingLogs, selectedWeek, setSele
               disabled={selectedWeek <= 1}
               aria-label="Semana anterior"
             >
-              ‹
+              <Icon icon={ChevronLeft} />
             </button>
             <span style={{ fontSize: 'var(--text-base)', fontWeight: '600' }}>Semana {selectedWeek}</span>
             <button
@@ -172,7 +174,7 @@ function GroupAttendancePanel({ currentWeek, trainingLogs, selectedWeek, setSele
               disabled={selectedWeek >= totalWeeks}
               aria-label="Semana siguiente"
             >
-              ›
+              <Icon icon={ChevronRight} />
             </button>
           </div>
         )}

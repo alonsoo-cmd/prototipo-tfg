@@ -94,6 +94,9 @@
 }
 
 .averages-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   align-self: flex-start;
   padding: 4px 8px;
   border: 1px solid var(--nav-ink-t90);

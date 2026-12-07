@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { Pencil, Plus, Trash2, TriangleAlert } from 'lucide-react';
+import Icon from '../../../components/ui/Icon.jsx';
 
 export const MAX_COACH_TITLES = 5;
 export const MAX_COACH_DESCRIPTION = 500;
@@ -93,27 +95,19 @@ export default function CoachExperienceSection({ value, onChange, unsaved = fals
             <span className="coach-title-year">{title.year}</span>
             <strong className="coach-title-name">{title.name}</strong>
             <div className="coach-title-actions">
-              <button type="button" className="ghost-action" aria-label={`Editar título ${title.name}`} onClick={() => setEditing({ id: title.id, name: title.name, year: String(title.year) })}><PencilIcon />Editar</button>
-              <button type="button" className="ghost-action is-danger" aria-label={`Eliminar título ${title.name}`} onClick={() => removeTitle(title.id)}><TrashIcon />Eliminar</button>
+              <button type="button" className="ghost-action" aria-label={`Editar título ${title.name}`} onClick={() => setEditing({ id: title.id, name: title.name, year: String(title.year) })}><Icon icon={Pencil} size={14} />Editar</button>
+              <button type="button" className="ghost-action is-danger" aria-label={`Eliminar título ${title.name}`} onClick={() => removeTitle(title.id)}><Icon icon={Trash2} size={14} />Eliminar</button>
             </div>
           </li>))}</ul> : <p className="coach-titles-empty">Todavía no has añadido ningún título.</p>}
 
         <div className={`coach-title-add ${limitReached ? 'is-disabled' : ''}`}>
           <label className="field-label">Nombre del título<input maxLength={MAX_TITLE_NAME} disabled={limitReached} value={newTitle.name} onChange={(event) => setNewTitle({ ...newTitle, name: event.target.value })} onKeyDown={onKeys(addTitle)} placeholder="Ej. Entrenador Nacional de Atletismo" /></label>
           <label className="field-label">Año<input inputMode="numeric" disabled={limitReached} value={newTitle.year} onChange={(event) => setNewTitle({ ...newTitle, year: onlyYearDigits(event.target.value) })} onKeyDown={onKeys(addTitle)} placeholder={String(currentYear)} /></label>
-          <button type="button" className="button" disabled={limitReached || !isValid(newTitle)} onClick={addTitle}>＋ Añadir título</button>
+          <button type="button" className="button with-icon" disabled={limitReached || !isValid(newTitle)} onClick={addTitle}><Icon icon={Plus} />Añadir título</button>
         </div>
         {addError && !limitReached && <p className="coach-title-error" role="alert">{addError}</p>}
-        {limitReached && <p className="coach-titles-limit" role="status"><span aria-hidden="true">!</span>Has alcanzado el máximo de {MAX_COACH_TITLES} títulos. Elimina uno para poder añadir otro.</p>}
+        {limitReached && <p className="coach-titles-limit" role="status"><Icon icon={TriangleAlert} />Has alcanzado el máximo de {MAX_COACH_TITLES} títulos. Elimina uno para poder añadir otro.</p>}
       </div>
     </div>
   </section>;
-}
-
-function PencilIcon() {
-  return <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M11.3 2.3a1.4 1.4 0 0 1 2 2L5.5 12.2 2.7 13l.8-2.8z" /><path d="M10 3.6l2.4 2.4" /></svg>;
-}
-
-function TrashIcon() {
-  return <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M2.8 4.3h10.4" /><path d="M6.2 4.3V3a.7.7 0 0 1 .7-.7h2.2a.7.7 0 0 1 .7.7v1.3" /><path d="M4.1 4.3l.6 8.1a1 1 0 0 0 1 .9h4.6a1 1 0 0 0 1-.9l.6-8.1" /><path d="M6.7 7v3.6M9.3 7v3.6" /></svg>;
 }
