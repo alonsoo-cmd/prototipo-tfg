@@ -671,16 +671,14 @@ button {
 .data-card {
   min-height: 154px;
 }
-.data-card,
-.stat-card {
+.data-card {
   background: white;
   border: 1px solid var(--ink-t10);
   padding: 17px 18px;
   position: relative;
   overflow: hidden;
 }
-.data-card small,
-.stat-card small {
+.data-card small {
   font-size: var(--text-sm);
   color: var(--ink-soft);
   display: block;
@@ -977,29 +975,73 @@ button {
   margin-left: auto;
   white-space: nowrap;
 }
-.coach-stats {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 14px;
-  margin: 21px 0 15px;
-}
-.stat-card {
-  min-height: 108px;
-}
-.stat-card b {
-  font: 700 26px var(--font-sans);
-  display: block;
-  margin: 7px 0 0;
-  color: var(--ink-t90);
-}
-.stat-card span {
-  font-size: var(--text-xs);
-  color: var(--ink-soft);
-}
 .coach-columns {
   display: grid;
   grid-template-columns: 1fr 1.1fr;
   gap: 14px;
+  align-items: start;
+}
+.coach-columns.single {
+  grid-template-columns: minmax(0, 1fr);
+}
+/* Panel del entrenador (4.4): línea de resumen y bloque «Requiere acción». */
+.page-heading .coach-summary {
+  color: var(--ink-soft);
+}
+.coach-summary .num {
+  color: var(--ink);
+}
+.coach-action-panel {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+.coach-action-panel .panel-title {
+  margin-bottom: 0;
+}
+.coach-action-panel .injury-alert-panel {
+  margin: 0;
+}
+.coach-action-empty {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--ink-soft);
+}
+.coach-action-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  padding: 10px;
+}
+.coach-action-row .request-person {
+  min-width: 0;
+}
+.coach-action-row > .button {
+  flex: none;
+  white-space: nowrap;
+}
+.coach-action-days {
+  white-space: nowrap;
+}
+.attendance-cell.inline {
+  display: inline-grid;
+  width: 18px;
+  height: 18px;
+  vertical-align: middle;
+  font-size: var(--text-xs);
+}
+@media (max-width: 520px) {
+  .coach-action-row {
+    flex-wrap: wrap;
+  }
+  .coach-action-row .request-person {
+    flex: 1 1 calc(100% - 46px);
+  }
+  .coach-action-row > .button {
+    margin-left: 46px;
+  }
 }
 .empty-inline {
   text-align: center;
@@ -1049,26 +1091,19 @@ button {
   color: var(--ink-t80);
 }
 .request-person small,
-.request-footer,
 .demo-caption {
   font-size: var(--text-xs);
   color: var(--ink-soft);
 }
-.request-new {
+.request-status {
   font-size: var(--text-xs);
-  color: var(--warn-s60);
-  background: var(--warn-t20);
+  color: var(--ink-soft-s80);
+  background: var(--ink-soft-t10);
   padding: 4px 6px;
   border-radius: var(--r-sm);
 }
 .row-chevron {
   color: var(--ink-soft);
-}
-.request-footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 8px 2px;
 }
 .demo-caption {
   display: block;
@@ -1518,7 +1553,7 @@ button {
   color: var(--ink-soft);
   margin: 0;
 }
-.coach-columns .request-row {
+.coach-columns button.request-row {
   cursor: pointer;
 }
 .schedule-editor {
@@ -4373,7 +4408,6 @@ body {
 .weekly-summary,
 .wellness,
 .data-card,
-.stat-card,
 .coach-card,
 .empty-card {
   border-color: var(--line);
@@ -5000,7 +5034,6 @@ body {
  * («WT 34/50», «Semana 8») siguen en DM Sans. Las unidades en <small> heredan la mono salvo donde se indica.
  */
 .data-card strong,
-.stat-card b,
 .workout-template-metrics,
 .workout-template-block > small,
 .physiology-hr b,

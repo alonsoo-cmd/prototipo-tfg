@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
-import { coachAthletes, isCyclingWorkout, workoutColor, workoutTypes } from '../../data/coachAthletes.js';
+import { athleteTrainingLogs, coachAthletes, isCyclingWorkout, workoutColor, workoutTypes } from '../../data/coachAthletes.js';
 import { athleteDirectory } from '../../data/athleteDirectory.js';
 import { createTrainingHistory } from '../../data/trainingHistory.js';
 import WorkoutStatus from '../../components/ui/WorkoutStatus.jsx';
@@ -100,7 +100,13 @@ export default function PreparationPage({ initialAthleteId = null, hasOwnPlan = 
     setToast(`${clipboard.day.day} pegado en ${targetDay.day}`);
   };
   const totals = useMemo(() => sumDays(current.days), [current.days]);
-  const recordedHistory = useMemo(() => createTrainingHistory(trainingLogs, weeks), [trainingLogs, weeks]);
+  // Registros del atleta elegido: los mismos que usa la asistencia del panel de Atletas.
+  const athleteLogs = useMemo(() => athleteTrainingLogs(athlete.id, trainingLogs), [athlete.id, trainingLogs]);
+  const recordedHistory = useMemo(() => createTrainingHistory(athleteLogs, weeks), [athleteLogs, weeks]);
+  // Estado de cada día ya pasado según el historial del atleta (el mismo que la tabla de asistencia).
+  const historyStatus = useMemo(() => Object.fromEntries(recordedHistory
+    .filter((item) => item.completionStatus !== 'unreported')
+    .map((item) => [item.id, item.completionStatus])), [recordedHistory]);
   const completedHistory = useMemo(() => {
     return recordedHistory.filter((item) => ['completed', 'partial', 'missed'].includes(item.completionStatus));
   }, [recordedHistory]);
@@ -366,7 +372,7 @@ export default function PreparationPage({ initialAthleteId = null, hasOwnPlan = 
         onDrop={(event) => placeTemplate(day, event)}
       >
         <button type="button" className={`coach-workout-card ${day.type ? `workout-color-${workoutColor(day.type)}` : 'empty'}`} aria-label={`${day.day}: ${day.type || 'sin entrenamiento'}. Editar`} onClick={() => { if (skipDayClick.current) return; setEditingDay({ day, mode: 'edit' }); }}>
-        <span className="coach-workout-day">{day.day}<small>{dayDate(day)}</small></span><b>{day.type || '+ Añadir entrenamiento'}</b><span className="coach-workout-description">{day.desc || day.blocks || (day.type ? 'Sin descripción' : 'Día en blanco')}</span>{day.shoes && <span className="coach-workout-description">👟 {day.shoes}</span>}<span className="coach-workout-metrics">{day.mins || 0} min · {format(day.km)} km</span><WorkoutStatus status={trainingLogs[`${current.number}-${day.day}`]?.completionStatus || (trainingLogs[`${current.number}-${day.day}`] ? 'completed' : null)} className="coach-workout-status" />
+        <span className="coach-workout-day">{day.day}<small>{dayDate(day)}</small></span><b>{day.type || '+ Añadir entrenamiento'}</b><span className="coach-workout-description">{day.desc || day.blocks || (day.type ? 'Sin descripción' : 'Día en blanco')}</span>{day.shoes && <span className="coach-workout-description">👟 {day.shoes}</span>}<span className="coach-workout-metrics">{day.mins || 0} min · {format(day.km)} km</span><WorkoutStatus status={historyStatus[`${current.number}-${day.day}`] || null} className="coach-workout-status" />
         </button>
         <div className="coach-day-actions">
           {workoutTemplates.length > 0 && <button type="button" className="coach-day-action primary" onClick={() => setTemplatePickerDay(day)} aria-label={`Usar plantilla para el ${day.day}`}>Usar plantilla…</button>}

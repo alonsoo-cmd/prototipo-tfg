@@ -1,11 +1,21 @@
 export const coachAthletes = [
   { id: 'lucia', fcMax: 194, initials: 'LF', name: 'Lucía Fernández', goal: 'Media maratón · Madrid', eventDate: '6 dic 2026', distance: 'Media maratón', duration: '12 semanas' },
-  { id: 'diego', fcMax: 188, initials: 'DM', name: 'Diego Morales', goal: '10K · Valencia', eventDate: '15 nov 2026', distance: '10 km', duration: '10 semanas' },
-  { id: 'sara', fcMax: 196, initials: 'SR', name: 'Sara Ruiz', goal: '5K · Alcalá', eventDate: '22 nov 2026', distance: '5 km', duration: '8 semanas' },
-  { id: 'javier', fcMax: 182, initials: 'JM', name: 'Javier Martín', goal: 'Maratón · Sevilla', eventDate: '21 feb 2027', distance: 'Maratón', duration: '16 semanas' },
+  { id: 'diego', fcMax: 188, initials: 'DM', name: 'Diego Morales', goal: '10K · Valencia', eventDate: '15 nov 2026', distance: '10 km', duration: '10 semanas', demoLogs: { '8-Lunes': { completionStatus: 'missed' } } },
+  { id: 'sara', fcMax: 196, initials: 'SR', name: 'Sara Ruiz', goal: '5K · Alcalá', eventDate: '22 nov 2026', distance: '5 km', duration: '8 semanas', demoLogs: { '8-Martes': { completionStatus: 'missed' }, '8-Miércoles': { completionStatus: 'partial' } } },
+  { id: 'javier', fcMax: 182, initials: 'JM', name: 'Javier Martín', goal: 'Maratón · Sevilla', eventDate: '21 feb 2027', distance: 'Maratón', duration: '16 semanas', demoLogs: { '8-Lunes': { completionStatus: 'partial' } } },
   { id: 'ana', fcMax: 190, initials: 'AG', name: 'Ana Gómez', goal: 'Media maratón · Málaga', eventDate: '8 mar 2027', distance: 'Media maratón', duration: '12 semanas' },
   { id: 'coach', fcMax: 200, initials: 'AM', name: 'Alex Martín', goal: 'Mi preparación', eventDate: '6 dic 2026', distance: 'Media maratón', duration: '12 semanas', isCoach: true },
 ];
+
+/**
+ * Registros de un atleta para Preparaciones y la asistencia del panel: los del diario
+ * más los de ejemplo propios del atleta (`demoLogs`), que mandan en su día. Solo llevan
+ * el estado; los km y minutos salen del plan (0 si no se hizo, 55 % si a medias, regla de la 1.4).
+ */
+export function athleteTrainingLogs(athleteId, trainingLogs = {}) {
+  const athlete = coachAthletes.find((item) => item.id === athleteId);
+  return athlete?.demoLogs ? { ...trainingLogs, ...athlete.demoLogs } : trainingLogs;
+}
 
 export const workoutTypes = [
   'Rodaje', 'Bicicleta', 'Long run / tirada larga', 'Cambios', 'Cuestas',

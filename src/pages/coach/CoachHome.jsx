@@ -1,60 +1,90 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { coachAthletes } from '../../data/coachAthletes.js';
 import { createInjuryAlerts } from '../../data/injuryAlerts.js';
-import { CURRENT_WEEK, DAYS_OF_WEEK, sessionDate, today } from '../../domain/calendar.js';
-import { demoCompletionStatus } from '../../data/trainingHistory.js';
+import { CURRENT_WEEK } from '../../domain/calendar.js';
+import { attendanceMembers, attendanceStatus, missedSessions, plannedDays } from '../../data/groupAttendance.js';
 import { pendingRequest } from '../../data/preparationRequest.js';
 import { formatLongDate } from '../../utils/format.js';
 
 const attendanceLabels = { green: 'Completado', yellow: 'A medias', red: 'No realizado', gray: 'Pendiente' };
 const attendanceGlyphs = { green: '✓', yellow: '½', red: '✕', gray: '—' };
 
+/** «Lunes», «Lunes y Martes», «Lunes, Martes y Viernes». */
+function joinDays(days) {
+  return days.length < 2 ? days.join('') : `${days.slice(0, -1).join(', ')} y ${days[days.length - 1]}`;
+}
+
 export default function CoachHome({hasOwnPlan=true,go,openAthlete,openRequest,requestStatus,weeks,trainingLogs={}}){
   // Cifras calculadas a partir de los datos (antes estaban escritas a mano).
   const athletes = coachAthletes.filter((athlete) => !athlete.isCoach);
   const listedAthletes = coachAthletes.filter((athlete) => !athlete.isCoach || hasOwnPlan);
   const preparationsInProgress = listedAthletes.length; // incluye la preparación propia si existe
-  const pendingRequests = requestStatus === 'Pendiente' ? 1 : 0;
+  const requestPending = requestStatus === 'Pendiente';
   const featured = coachAthletes[0];
   const injuryAlerts = createInjuryAlerts(weeks, trainingLogs, 'Alex Martín');
   const [selectedWeek, setSelectedWeek] = useState(CURRENT_WEEK);
   const currentWeek = weeks.find((w) => w.number === selectedWeek) || weeks.find((w) => w.number === CURRENT_WEEK) || weeks[0];
+  // «Requiere acción» mira siempre la semana de hoy, con la misma lógica que la tabla de asistencia.
+  // Solo atletas: tu propio registro («Tú (modo grupo)») no se abre como atleta.
+  const thisWeek = weeks.find((w) => w.number === CURRENT_WEEK);
+  const missed = thisWeek ? missedSessions(thisWeek, trainingLogs).filter((member) => member.id !== 'yo') : [];
+  const nothingPending = !requestPending && injuryAlerts.length === 0 && missed.length === 0;
+  // Al aceptar o rechazar, el botón «Revisar solicitud» desaparece: el foco pasa al título del bloque.
+  const actionTitleRef = useRef(null);
+  const previousStatus = useRef(requestStatus);
+  useEffect(() => {
+    if (previousStatus.current === 'Pendiente' && requestStatus !== 'Pendiente') actionTitleRef.current?.focus();
+    previousStatus.current = requestStatus;
+  }, [requestStatus]);
 
   return <div className="content">
     <div className="page-heading">
     <div>
     <div className="eyebrow">VISTA ENTRENADOR <span className="bullet">•</span> PREPARACIÓN DE EJEMPLO</div>
     <h1>Panel de entrenador</h1>
-    <p>Gestiona atletas, preparaciones y solicitudes.</p>
+    <p className="coach-summary">
+      <span className="num">{athletes.length}</span> {athletes.length === 1 ? 'atleta' : 'atletas'}
+      {preparationsInProgress !== athletes.length && <> · <span className="num">{preparationsInProgress}</span> preparaciones en curso{hasOwnPlan ? ', incluida la tuya' : ''}</>}
+      {' · '}{requestPending ? <><span className="num">1</span> solicitud pendiente</> : 'sin solicitudes pendientes'}
+    </p>
     </div>
     <button className="button primary" onClick={()=>go('Preparations')}>Abrir preparación</button>
     </div>
-    {injuryAlerts.length > 0 && <section className="injury-alert-panel" role="alert">
-      <div className="injury-alert-heading"><span aria-hidden="true">!</span><div><b>Alertas de molestias</b><small>{injuryAlerts.length} zona{injuryAlerts.length === 1 ? '' : 's'} requiere{injuryAlerts.length === 1 ? '' : 'n'} atención</small></div></div>
-      <div className="injury-alert-list">{injuryAlerts.map((alert) => <article className="injury-alert-item" key={alert.region}>
-        <div><b>{alert.regionLabel || alert.region.replaceAll('-', ' ')}</b><span>{alert.athleteName} · semana {alert.week} · {alert.day}</span></div>
-        <strong>{alert.level}/10</strong>
-        <small>{alert.reasons.join(' · ')}{alert.description ? ` · ${alert.description}` : ''}</small>
-      </article>)}</div>
-      <button className="text-button" onClick={()=>go('Preparations')}>Revisar preparación →</button>
-    </section>}
-    <div className="coach-stats">
-    <div className="stat-card">
-    <small>Atletas activos</small>
-    <b>{athletes.length}</b>
-    <span>Con preparación activa</span>
-    </div>
-    <div className="stat-card">
-    <small>Preparaciones</small>
-    <b>{preparationsInProgress}</b>
-    <span>{hasOwnPlan ? 'En curso · incluida la tuya' : 'En curso'}</span>
-    </div>
-    <div className="stat-card">
-    <small>Solicitudes nuevas</small>
-    <b>{pendingRequests}</b>
-    <span>{pendingRequests ? 'Requiere revisión' : 'Nada pendiente'}</span>
-    </div>
-    </div>
+
+    <section className="panel coach-action-panel" aria-labelledby="coach-action-title">
+      <div className="panel-title"><div><h2 id="coach-action-title" ref={actionTitleRef} tabIndex={-1}>Requiere acción</h2></div></div>
+      {nothingPending && <p className="coach-action-empty">Nada pendiente esta semana.</p>}
+      {requestPending && <div className="coach-action-row">
+        <div className="mini-avatar pink-avatar">{pendingRequest.initials}</div>
+        <div className="request-person">
+          <b>{pendingRequest.name}</b>
+          <small>Solicitud de preparación · {pendingRequest.distance} · {formatLongDate(pendingRequest.eventDate)}</small>
+          <small className="coach-action-demo">Estado de ejemplo: {requestStatus}</small>
+        </div>
+        <button className="button secondary" onClick={openRequest}>Revisar solicitud</button>
+      </div>}
+      {injuryAlerts.length > 0 && <section className="injury-alert-panel" role="alert">
+        <div className="injury-alert-heading"><span aria-hidden="true">!</span><div><b>Alertas de molestias</b><small>{injuryAlerts.length} zona{injuryAlerts.length === 1 ? '' : 's'} requiere{injuryAlerts.length === 1 ? '' : 'n'} atención</small></div></div>
+        <div className="injury-alert-list">{injuryAlerts.map((alert) => <article className="injury-alert-item" key={alert.region}>
+          <div><b>{alert.regionLabel || alert.region.replaceAll('-', ' ')}</b><span>{alert.athleteName} · semana {alert.week} · {alert.day}</span></div>
+          <strong>{alert.level}/10</strong>
+          <small>{alert.reasons.join(' · ')}{alert.description ? ` · ${alert.description}` : ''}</small>
+        </article>)}</div>
+        <button className="text-button" onClick={()=>go('Preparations')}>Revisar preparación →</button>
+      </section>}
+      {missed.map((member) => <div className="coach-action-row" key={member.id}>
+        <div className="mini-avatar">{member.initials}</div>
+        <div className="request-person">
+          <b>{member.name}</b>
+          <small>
+            <span className="num">{member.days.length}</span> {member.days.length === 1 ? 'sesión no realizada' : 'sesiones no realizadas'} esta semana:{' '}
+            <span className="coach-action-days"><span className="attendance-cell red inline" aria-hidden="true">✕</span> {joinDays(member.days)}</span>
+          </small>
+        </div>
+        <button className="button secondary" onClick={()=>openAthlete(member.id)} aria-label={`Ver preparación de ${member.name}`}>Ver preparación</button>
+      </div>)}
+    </section>
+
     <section className="active-prep-card">
     <div className="active-prep-icon">↗</div>
     <div className="active-prep-info">
@@ -64,7 +94,7 @@ export default function CoachHome({hasOwnPlan=true,go,openAthlete,openRequest,re
     </div>
     <button className="button secondary" onClick={()=>openAthlete(featured.id)}>Ver semanas →</button>
     </section>
-    <div className="coach-columns">
+    <div className={`coach-columns${requestPending ? ' single' : ''}`}>
     <section className="panel">
     <div className="panel-title">
     <div>
@@ -79,28 +109,24 @@ export default function CoachHome({hasOwnPlan=true,go,openAthlete,openRequest,re
       <span className="row-chevron">›</span>
     </button>)}</div>
     </section>
-    <section className="panel inbox-panel">
+    {/* Con la solicitud pendiente arriba, aquí solo queda el historial: aparece cuando ya se ha respondido. */}
+    {!requestPending && <section className="panel inbox-panel">
     <div className="panel-title">
     <div>
     <h2>Solicitudes de preparación</h2>
+    <p>Historial</p>
     </div>
-    <span className="count-badge">{pendingRequests}</span>
     </div>
-    <button className="request-row" onClick={openRequest}>
+    <div className="request-row">
     <div className="mini-avatar pink-avatar">{pendingRequest.initials}</div>
     <div className="request-person">
     <b>{pendingRequest.name}</b>
-    <small>{pendingRequest.distance} · {formatLongDate(pendingRequest.eventDate)}</small>
+    <small>{pendingRequest.distance} · {formatLongDate(pendingRequest.eventDate)} · {pendingRequest.location}</small>
     </div>
-    <span className="request-new">{pendingRequests ? 'Nueva' : requestStatus}</span>
-    <span className="row-chevron">›</span>
-    </button>
-    <div className="request-footer">
-    <span>{pendingRequest.location} · {pendingRequest.received}</span>
-    <button className="text-button" onClick={openRequest}>Revisar solicitud →</button>
+    <span className="request-status">{requestStatus}</span>
     </div>
     <small className="demo-caption">Estado de ejemplo: {requestStatus}</small>
-    </section>
+    </section>}
     </div>
 
     <GroupAttendancePanel
@@ -114,24 +140,8 @@ export default function CoachHome({hasOwnPlan=true,go,openAthlete,openRequest,re
 }
 
 function GroupAttendancePanel({ currentWeek, trainingLogs, selectedWeek, setSelectedWeek, totalWeeks = 12 }) {
-  // Integrantes del grupo: los atletas de la lista (sin el entrenador) y tu propio registro.
-  const members = [
-    { id: 'yo', name: 'Tú (modo grupo)' },
-    ...coachAthletes.filter((athlete) => !athlete.isCoach).slice(0, 4).map(({ id, name }) => ({ id, name })),
-  ];
-
-  const daysWithWorkouts = currentWeek?.days ? currentWeek.days.filter((day) => day.type) : [];
-
-  const getStatus = (memberId, day) => {
-    if (sessionDate(currentWeek.number, day.day) > today()) return 'gray';
-    if (memberId === 'yo') {
-      const status = trainingLogs[`${currentWeek.number}-${day.day}`]?.completionStatus
-        || demoCompletionStatus(currentWeek.number, DAYS_OF_WEEK.indexOf(day.day));
-      return status === 'completed' ? 'green' : status === 'partial' ? 'yellow' : status === 'missed' ? 'red' : 'gray';
-    }
-    const hash = memberId.charCodeAt(0) + memberId.charCodeAt(1) + day.day.charCodeAt(0) + currentWeek.number + day.day.length;
-    return hash % 4 === 0 ? 'yellow' : hash % 3 !== 0 ? 'green' : 'red';
-  };
+  const members = attendanceMembers;
+  const daysWithWorkouts = plannedDays(currentWeek);
 
   return (
     <section className="panel" style={{ marginTop: '24px' }}>
@@ -182,7 +192,7 @@ function GroupAttendancePanel({ currentWeek, trainingLogs, selectedWeek, setSele
               <tr key={day.day}>
                 <td style={{ padding: '12px 8px', borderBottom: '1px solid var(--line)', fontSize: 'var(--text-lg)' }}><b>{day.day}</b><br/><small style={{ color: 'var(--ink-soft)' }}>{day.type}</small></td>
                 {members.map(m => {
-                  const status = getStatus(m.id, day);
+                  const status = attendanceStatus(m.id, currentWeek, day, trainingLogs);
                   return (
                     <td key={m.id} style={{ padding: '12px 8px', borderBottom: '1px solid var(--line)' }}>
                       <div className={`attendance-cell ${status}`} role="img" aria-label={`${m.name}, ${day.day}: ${attendanceLabels[status]}`} title={attendanceLabels[status]}>
