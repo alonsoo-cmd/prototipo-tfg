@@ -5,15 +5,15 @@ import { sessions } from '../../data/sessions.js';
 import WorkoutStatus, { statusGlyphs } from '../../components/ui/WorkoutStatus.jsx';
 import WeekTimeline, { getWeekDateRange } from '../../components/ui/WeekTimeline.jsx';
 import DiaryAveragesModal from '../../components/modals/DiaryAveragesModal.jsx';
-import { wellbeingFields } from '../../domain/wellbeing.js';
 import { JournalModal } from '../../components/journal/JournalModal.jsx';
-import { logKey, numberFrom } from '../../domain/training.js';
+import { logKey } from '../../domain/training.js';
 import { weekPhase } from '../../data/phases.js';
 import Toast from '../../components/ui/Toast.jsx';
 import './Diary.css';
 import InfoTip, { TermLabel } from '../../components/ui/InfoTip.jsx';
 import { format } from '../../utils/format.js';
-import { CURRENT_WEEK, sessionDate, today } from '../../domain/calendar.js';
+import { CURRENT_WEEK, sessionDate, today, todayKey } from '../../domain/calendar.js';
+import { groupBy, summarize, toDateKey } from '../shared/data/dataStats.js';
 import HrPercent from '../../components/ui/HrPercent.jsx';
 import { ArrowUpRight, CalendarDays, ChartBar, Footprints, NotebookPen, Square } from 'lucide-react';
 import Icon from '../../components/ui/Icon.jsx';
@@ -39,23 +39,14 @@ export default function Diary({
   const weekSessions = visibleWeek?.days || sessions;
   const objectives = preparation?.objectives || [];
   const primaryObjective = objectives[0];
-  const savedLogs = weekSessions
-    .map((session) => trainingLogs[logKey(week, session.day)])
-    .filter(Boolean);
-
-  const totals = savedLogs.reduce((result, log) => ({
-    kilometers: result.kilometers + numberFrom(log.distance),
-    minutes: result.minutes + numberFrom(log.minutes),
-  }), { kilometers: 0, minutes: 0 });
-  const hrLogs = savedLogs.map((log) => numberFrom(log.averageHr)).filter((value) => value > 0);
-  const averageHr = hrLogs.length ? hrLogs.reduce((sum, value) => sum + value, 0) / hrLogs.length : null;
   const fcMax = athleteProfile?.fcMax || 200;
 
-  const wellbeingLogs = savedLogs.filter((log) => wellbeingFields.some(([key]) => log[key] !== '' && log[key] !== undefined));
-  const averageWt = wellbeingLogs.length
-    ? wellbeingLogs.reduce((total, log) => total + wellbeingFields.reduce((sum, [key]) => sum + numberFrom(log[key]), 0), 0) / wellbeingLogs.length
-    : null;
-  const stats = { ...totals, averageWt, daysLogged: savedLogs.length };
+  // «Últimos 7 días»: el mismo historial por rol que el resumen semanal, Inicio y Datos (el del grupo en Grupo),
+  // del 29 oct al 4 nov (hoy y los seis días anteriores, 1.11), sin días futuros ni sin registrar.
+  // Mismo cálculo que Datos > Últimos 7 días: un resumen por día; km y minutos sumados; FC y WT, media de los días con dato.
+  const history = useMemo(() => historyForRole(role, trainingLogs, coachWeeks), [role, trainingLogs, coachWeeks]);
+  const stats = useMemo(() => lastSevenDaysStats(history), [history]);
+  const averageHr = stats.averageHr;
 
   const saveJournal = (day, values) => {
     setTrainingLogs((current) => ({ ...current, [logKey(week, day)]: values }));
@@ -87,7 +78,7 @@ export default function Diary({
           </div>
           <button className="text-button averages-trigger" onClick={() => setShowAverages(true)} aria-label="Ver medias semanales y mensuales"><Icon icon={ChartBar} size={14} />Ver medias</button>
         </div>
-        <Stat label="Kilómetros" value={formatNumber(stats.kilometers)} unit="km" />
+        <Stat label="Kilómetros" value={formatNumber(stats.kilometers, 1)} unit="km" hero />
         <Stat label="Minutos" value={formatNumber(stats.minutes)} unit="min" />
         <Stat label="% FC máx medio" value={<HrPercent averageHr={averageHr} fcMax={fcMax} />} />
         <Stat label="Media WT diaria" value={stats.averageWt === null ? '—' : formatNumber(stats.averageWt, 1)} unit="/ 50" />
@@ -207,11 +198,32 @@ export default function Diary({
   );
 }
 
-function Stat({ label, value, unit }) {
+/** Hoy y los seis días anteriores del historial, resumidos como en Datos > Últimos 7 días. */
+function lastSevenDaysStats(history) {
+  const start = today();
+  start.setUTCDate(start.getUTCDate() - 6);
+  const from = toDateKey(start);
+  const to = todayKey();
+  const records = history.filter((record) => record.date >= from && record.date <= to && record.completionStatus !== 'unreported');
+  const days = [...groupBy(records, (record) => record.date).entries()].map(([date, dayRecords]) => summarize(dayRecords, date, date));
+  const mean = (values) => (values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : null);
+  return {
+    kilometers: days.reduce((sum, day) => sum + day.kilometers, 0),
+    minutes: days.reduce((sum, day) => sum + day.minutes, 0),
+    averageHr: mean(days.map((day) => day.averageHr).filter((value) => value !== null)),
+    averageWt: mean(days.map((day) => day.wellbeingTotal).filter((value) => value !== null)),
+    daysLogged: days.length,
+  };
+}
+
+/** Cifra del bloque «Últimos 7 días». `hero`: la protagonista del bloque (4.7b), con la cifra en mono y la unidad aparte. */
+function Stat({ label, value, unit, hero = false }) {
   return (
-    <div className="diary-stat">
+    <div className={`diary-stat${hero ? ' is-hero' : ''}`}>
       <span><TermLabel>{label}</TermLabel></span>
-      <strong>{value}<small>{unit ? ` ${unit}` : ''}</small></strong>
+      {hero
+        ? <strong><span className="num">{value}</span>{unit && <> <span className="unit">{unit}</span></>}</strong>
+        : <strong>{value}<small>{unit ? ` ${unit}` : ''}</small></strong>}
     </div>
   );
 }

@@ -108,7 +108,11 @@ export default function Profile({ role = 'atleta', preparation = null, email = '
       {isCoach && <CoachExperienceSection value={experience} onChange={setExperience} unsaved={experienceUnsaved} />}
 
       <section className="panel profile-physiology-panel">
-        <div className="panel-title"><div><h2>Parámetros fisiológicos</h2></div></div>
+        <div className="panel-title">
+          <div><h2>Parámetros fisiológicos</h2></div>
+          {/* Cifra protagonista del bloque (4.7b): la FC máxima, de la que salen los % de los umbrales. */}
+          <div className="physiology-hero"><span>FC máxima</span><strong><span className="num">{fcMax}</span> <span className="unit">ppm</span></strong></div>
+        </div>
         <div className="physiology-grid">
           {thresholds.map((item) => <article className="physiology-card" key={item.code}>
             <div className="physiology-card-head"><span className="physiology-code">{item.code}</span><span className="physiology-name">{item.name}</span></div>

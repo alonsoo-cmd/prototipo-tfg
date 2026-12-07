@@ -108,6 +108,15 @@
   grid-template-columns: repeat(2, 1fr);
 }
 
+/* Entrenamiento: la cifra protagonista (distancia) ocupa la primera fila y las otras tres van debajo (4.7b). */
+.averages-metrics-grid.has-hero-row {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.averages-metrics-grid.has-hero-row .avg-metric.is-hero {
+  grid-column: 1 / -1;
+}
+
 .avg-metric {
   display: flex;
   flex-direction: column;
@@ -126,7 +135,7 @@
 
 .avg-metric-value {
   color: var(--ink-t90);
-  font: 700 18px var(--font-mono);
+  font: 700 var(--text-xl) var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
 
@@ -209,7 +218,8 @@
 }
 
 @media (max-width: 540px) {
-  .averages-metrics-grid {
+  .averages-metrics-grid,
+  .averages-metrics-grid.has-hero-row {
     grid-template-columns: repeat(2, 1fr);
   }
 

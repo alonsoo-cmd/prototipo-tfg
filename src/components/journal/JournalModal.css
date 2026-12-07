@@ -204,7 +204,10 @@
 .journal-hr-card-heading small { display: block; margin-top: 3px; color: var(--ink-soft); font-size: var(--text-xs); }
 .journal-hr-empty { margin: 10px 0 0; color: var(--ink-soft); font-size: var(--text-md); }
 .journal-hr-card-body { display: grid; grid-template-columns: auto 1fr; align-items: baseline; gap: 4px 12px; margin-top: 10px; }
-.journal-hr-value { color: var(--hr-color); font-family: var(--font-mono); font-size: var(--text-3xl); font-variant-numeric: tabular-nums; line-height: 1; }
+/* Cifra protagonista del bloque (4.7b): tamaño en el bloque común de styles.css; la cifra, en el color de su zona
+ * como HrPercent en el resto de la app (1.12), y el «%» en tinta suave. */
+.journal-hr-value { line-height: 1; }
+.journal-hr-card .journal-hr-value .num { color: var(--hr-color); }
 .journal-hr-zone { color: var(--hr-color); font-size: var(--text-sm); font-weight: 700; }
 .journal-hr-scale { position: relative; grid-column: 1 / -1; height: 8px; margin-top: 8px; border-radius: var(--r-pill); background: linear-gradient(90deg, hsl(135 72% 45%) 0%, hsl(100 72% 45%) 20%, hsl(52 72% 45%) 40%, hsl(32 72% 45%) 60%, hsl(8 72% 45%) 80%, hsl(0 72% 45%) 100%); }
 .journal-hr-scale i { position: absolute; top: 50%; width: 14px; height: 14px; border: 2px solid white; border-radius: 50%; background: var(--hr-color); outline: 1px solid var(--hr-color); outline-offset: 0; transform: translate(-50%, -50%); }

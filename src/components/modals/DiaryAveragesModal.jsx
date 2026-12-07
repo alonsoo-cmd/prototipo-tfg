@@ -107,14 +107,14 @@ export default function DiaryAveragesModal({ onClose, trainingLogs, coachWeeks, 
             {/* ── Training ── */}
             <div className="averages-block">
               <div className="averages-block-title">Entrenamiento</div>
-              <div className="averages-metrics-grid">
-                <AvgMetric label="Distancia" value={fmt(averages.distanceAvg, 1)} unit="km/día" />
+              <div className="averages-metrics-grid has-hero-row">
+                <AvgMetric label="Distancia" value={fmt(averages.distanceAvg, 1)} unit="km/día" hero />
                 <AvgMetric label="Duración" value={fmt(averages.minutesAvg, 0)} unit="min/día" />
                 <AvgMetric label="FC media" value={fmt(averages.averageHr, 0)} unit="ppm" />
                 <AvgMetric label="% FC máx medio" value={<HrPercent averageHr={averages.averageHr} fcMax={fcMax} />} />
               </div>
               <div className="averages-totals">
-                Totales: {fmt(averages.distanceTotal, 1)} km · {fmt(averages.minutesTotal, 0)} min
+                Totales: <span className="num">{fmt(averages.distanceTotal, 1)}</span> km · <span className="num">{fmt(averages.minutesTotal, 0)}</span> min
               </div>
             </div>
 
@@ -122,7 +122,7 @@ export default function DiaryAveragesModal({ onClose, trainingLogs, coachWeeks, 
             <div className="averages-block">
               <div className="averages-block-title">Salud</div>
               <div className="averages-metrics-grid two-cols">
-                <AvgMetric label="FC en reposo" value={fmt(averages.restingHr, 0)} unit="ppm" />
+                <AvgMetric label="FC en reposo" value={fmt(averages.restingHr, 0)} unit="ppm" hero />
                 <AvgMetric label="HRV" value={fmt(averages.hrv, 0)} unit="ms" />
               </div>
             </div>
@@ -135,8 +135,8 @@ export default function DiaryAveragesModal({ onClose, trainingLogs, coachWeeks, 
                   <WellbeingBar key={key} label={label} value={averages[key]} />
                 ))}
               </div>
-              <div className="averages-wt-total">
-                Media WT total <InfoTip term="wt" />: <strong>{fmt(averages.wellbeingTotalAvg, 1)}</strong> <small>/ 50</small>
+              <div className="averages-wt-total is-hero">
+                Media WT total <InfoTip term="wt" />: <strong><span className="num">{fmt(averages.wellbeingTotalAvg, 1)}</span> <span className="unit">/ 50</span></strong>
               </div>
             </div>
           </div>
@@ -155,11 +155,14 @@ export default function DiaryAveragesModal({ onClose, trainingLogs, coachWeeks, 
 
 /* ── Sub-components ── */
 
-function AvgMetric({ label, value, unit }) {
+/** Media de una variable. `hero`: la protagonista de su bloque (4.7b), con la cifra en mono y la unidad aparte. */
+function AvgMetric({ label, value, unit, hero = false }) {
   return (
-    <div className="avg-metric">
+    <div className={`avg-metric${hero ? ' is-hero' : ''}`}>
       <span className="avg-metric-label"><TermLabel>{label}</TermLabel></span>
-      <strong className="avg-metric-value">{value}<small>{unit ? ` ${unit}` : ''}</small></strong>
+      {hero
+        ? <strong className="avg-metric-value"><span className="num">{value}</span>{unit && <> <span className="unit">{unit}</span></>}</strong>
+        : <strong className="avg-metric-value">{value}<small>{unit ? ` ${unit}` : ''}</small></strong>}
     </div>
   );
 }

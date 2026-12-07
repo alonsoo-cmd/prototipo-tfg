@@ -709,7 +709,7 @@ button {
   display: block;
 }
 .data-card strong {
-  font: 700 26px var(--font-sans);
+  font: 700 var(--text-xl) var(--font-sans);
   display: block;
   margin-top: 9px;
   color: var(--ink-t90);
@@ -2051,7 +2051,8 @@ button {
 }
 .coach-total-strip {
   display: flex;
-  align-items: center;
+  /* Rótulos en la misma línea aunque la cifra protagonista sea más alta (4.7b). */
+  align-items: baseline;
   gap: 10px;
   flex-wrap: wrap;
   border-top: 1px solid var(--ink-soft-t10);
@@ -4065,7 +4066,7 @@ button {
   gap: 4px;
   margin-top: 9px;
   color: var(--nav-bg);
-  font: 700 24px/1.1 var(--font-mono);
+  font: 700 var(--text-xl)/1.2 var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
 .physiology-value small {
@@ -4075,6 +4076,26 @@ button {
 .physiology-value .info-tip {
   align-self: center;
   margin-left: 6px;
+}
+/* FC máxima: cifra protagonista del bloque, a la derecha del título (4.7b); debajo en pantallas estrechas. */
+.profile-physiology-panel .panel-title {
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+.physiology-hero {
+  display: grid;
+  justify-items: end;
+  gap: 2px;
+}
+@media (max-width: 760px) {
+  .physiology-hero {
+    justify-items: start;
+  }
+}
+.physiology-hero > span {
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+  font-weight: 600;
 }
 .physiology-hr {
   display: flex;
@@ -5041,6 +5062,41 @@ body {
 /* La caja del modal recibe el foco al abrirse (2.2): sin contorno, el foco visible es para los controles. */
 .modal[tabindex="-1"]:focus {
   outline: none;
+}
+
+/*
+ * ── Cifra protagonista (4.7b) ──
+ * Una por panel: la que responde a su pregunta principal. En tinta y a --text-display (36 px)
+ * (la del % FC máx. del modal del diario, en el color de su zona: JournalModal.css);
+ * la cifra va en .num (mono) y su unidad en .unit (sans, --text-lg, tinta suave). Las demás cifras
+ * del panel se quedan en --text-lg/--text-xl o menos. Las tablas no llevan cifra protagonista.
+ * Cuáles son, en PLAN_IMPLEMENTACION.md (4.7).
+ */
+.dashboard-fact-value.is-hero,
+.diary-stat.is-hero strong,
+.coach-total.is-hero b,
+.physiology-hero strong,
+.avg-metric.is-hero .avg-metric-value,
+.averages-wt-total.is-hero strong,
+.journal-hr-card .journal-hr-value,
+.session-detail-metrics .metric.is-hero b {
+  color: var(--ink);
+  font: 700 var(--text-display)/1.05 var(--font-sans);
+  letter-spacing: 0;
+  white-space: nowrap; /* la cifra y su unidad no se separan */
+}
+:is(
+  .dashboard-fact-value.is-hero,
+  .diary-stat.is-hero strong,
+  .coach-total.is-hero b,
+  .physiology-hero strong,
+  .avg-metric.is-hero .avg-metric-value,
+  .averages-wt-total.is-hero strong,
+  .journal-hr-card .journal-hr-value,
+  .session-detail-metrics .metric.is-hero b
+) .unit {
+  color: var(--ink-soft);
+  font: 600 var(--text-lg) var(--font-sans);
 }
 
 /*

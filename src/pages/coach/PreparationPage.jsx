@@ -279,7 +279,7 @@ export default function PreparationPage({ initialAthleteId = null, hasOwnPlan = 
       </div>
 
       <div className="coach-total-strip weekly-totals" style={{ margin: '14px 0 16px', padding: '12px 14px', background: 'rgba(255,255,255,0.7)', borderRadius: '8px', border: '1px solid #dce8dc' }}>
-        <Stat label="Kilómetros (7d)" value={<><Num>{format(last7Totals.km)}</Num> km</>} />
+        <Stat label="Kilómetros (7d)" value={<><Num>{format(last7Totals.km)}</Num> <span className="unit">km</span></>} hero />
         <Stat label="Tiempo total" value={<><Num>{last7Totals.mins}</Num> min</>} />
         <Stat label="Completados" value={<><Num>{last7Totals.completed}</Num> de <Num>{last7Workouts.length}</Num></>} />
         <Stat label="Ritmo medio" value={last7Totals.avgPace ? <><Num>{last7Totals.avgPace}</Num> min/km</> : '—'} />
@@ -381,7 +381,7 @@ export default function PreparationPage({ initialAthleteId = null, hasOwnPlan = 
           {clipboard?.type === 'day' && <button type="button" className="coach-day-action" onClick={(event) => pasteDay(day, event)} aria-label={`Pegar en ${day.day}`}>Pegar</button>}
         </div>
       </div>)}</div>
-      <div className="coach-total-strip weekly-totals"><Stat label={`Km · semana ${current.number}`} value={<><Num>{format(totals.km)}</Num> km</>} /><Stat label="Minutos" value={<><Num>{totals.mins}</Num> min</>} /><button className="text-button with-icon" onClick={() => setShowAllWeeks(true)}>Ver desglose BX · BI · BII <Icon icon={ArrowRight} /></button></div>
+      <div className="coach-total-strip weekly-totals"><Stat label={`Km · semana ${current.number}`} value={<><Num>{format(totals.km)}</Num> <span className="unit">km</span></>} hero /><Stat label="Minutos" value={<><Num>{totals.mins}</Num> min</>} /><button className="text-button with-icon" onClick={() => setShowAllWeeks(true)}>Ver desglose BX · BI · BII <Icon icon={ArrowRight} /></button></div>
     </section>
 
     <section className="panel new-week-section"><div><h2>Nueva semana</h2><p>La semana {planWeeks.length + 1} se abrirá con los siete días en blanco para planificar desde cero.</p></div><button className="button primary with-icon" onClick={createWeek} disabled={planWeeks.length >= (Number.parseInt(athlete.duration, 10) || 12)}><Icon icon={Plus} />Crear semana {planWeeks.length + 1}</button></section>
@@ -438,7 +438,8 @@ export default function PreparationPage({ initialAthleteId = null, hasOwnPlan = 
   </div>;
 }
 
-function Stat({ label, value }) { return <div className="coach-total"><small><TermLabel>{label}</TermLabel></small><b>{value}</b></div>; }
+/** Cifra de una tira de totales. `hero`: la protagonista de la tira (4.7b): los km. */
+function Stat({ label, value, hero = false }) { return <div className={`coach-total${hero ? ' is-hero' : ''}`}><small><TermLabel>{label}</TermLabel></small><b>{value}</b></div>; }
 
 function LogValue({ label, value, unit = '', prefix = '' }) {
   return <div className="practical-log-value"><small><TermLabel>{label}</TermLabel></small><b>{value ? <>{prefix}<Num>{value}</Num>{unit ? ` ${unit}` : ''}</> : '—'}</b></div>;

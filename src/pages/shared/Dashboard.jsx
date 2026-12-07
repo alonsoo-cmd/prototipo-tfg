@@ -273,19 +273,23 @@ function DashboardFacts({ role, history, weekNumber, weekSessions, preparation, 
   // El grupo no tiene un objetivo propio en los datos: la cuenta atrás solo sale con preparación individual.
   const objective = role !== 'grupo' ? preparation?.objectives?.[0] : null;
   const remaining = objective?.eventDate ? daysUntil(objective.eventDate) : null;
+  // Cifra protagonista de la franja (4.7b): los días hasta el objetivo; sin cuenta atrás (Grupo, o ya es el día), los km de la semana.
+  const daysHero = remaining > 0;
 
   return (
     <section className="dashboard-facts" aria-label="Resumen de la preparación">
       {objective?.eventDate && <div className="dashboard-fact">
         <span className="dashboard-fact-label">Días hasta el objetivo</span>
-        <strong className="dashboard-fact-value">{remaining > 0
-          ? <><span className="num">{remaining}</span> {remaining === 1 ? 'día' : 'días'}</>
+        <strong className={`dashboard-fact-value${daysHero ? ' is-hero' : ''}`}>{remaining > 0
+          ? <><span className="num">{remaining}</span> <span className="unit">{remaining === 1 ? 'día' : 'días'}</span></>
           : remaining === 0 ? 'Es hoy' : 'Ya se celebró'}</strong>
         <span className="dashboard-fact-detail">{objective.name} · {shortDate(objective.eventDate)}</span>
       </div>}
       <div className="dashboard-fact">
         <span className="dashboard-fact-label">Km de esta semana</span>
-        <strong className="dashboard-fact-value"><span className="num">{format(doneKm)}</span> de <span className="num">{format(plannedKm)}</span> km</strong>
+        {daysHero
+          ? <strong className="dashboard-fact-value"><span className="num">{format(doneKm)}</span> de <span className="num">{format(plannedKm)}</span> km</strong>
+          : <strong className="dashboard-fact-value is-hero"><span className="num">{format(doneKm)}</span> <span className="unit">de <span className="num">{format(plannedKm)}</span> km</span></strong>}
         <span className="dashboard-fact-bar" role="progressbar" aria-label="Km hechos frente a planificados" aria-valuemin="0" aria-valuemax="100" aria-valuenow={progress}><i style={{ width: `${progress}%` }} /></span>
         <span className="dashboard-fact-detail">Semana {weekNumber} · hasta hoy</span>
       </div>

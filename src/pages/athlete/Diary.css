@@ -1,7 +1,8 @@
 .diary-stats {
   display: grid;
   grid-template-columns: minmax(150px, 1.3fr) repeat(4, minmax(110px, 1fr));
-  align-items: center;
+  /* Rótulos en la misma línea aunque «Kilómetros» lleve la cifra protagonista (4.7b), como en Preparaciones. */
+  align-items: baseline;
   gap: 12px;
   margin: 0 0 20px;
   padding: 14px 17px;
@@ -31,7 +32,7 @@
 
 .diary-stat strong {
   color: var(--ink-t90);
-  font: 700 19px var(--font-mono);
+  font: 700 var(--text-xl) var(--font-mono);
   font-variant-numeric: tabular-nums;
 }
 

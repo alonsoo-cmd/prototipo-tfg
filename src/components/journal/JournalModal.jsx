@@ -341,7 +341,7 @@ function HrPercentCard({ averageHr, fcMax = 200 }) {
         <p className="journal-hr-empty">Introduce la FC media para ver el porcentaje.</p>
       ) : (
         <div className="journal-hr-card-body">
-          <strong className="journal-hr-value">{percent} %</strong>
+          <strong className="journal-hr-value"><span className="num">{percent}</span> <span className="unit">%</span></strong>
           <span className="journal-hr-zone">{zone.id} · {zone.label}</span>
           <div className="journal-hr-scale" aria-hidden="true">
             <i style={{ left: `${Math.min(100, Math.max(0, (percent - 50) * 2))}%` }} />

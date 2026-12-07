@@ -173,8 +173,8 @@
 }
 
 .chart-gridline { stroke: var(--line-t70); stroke-width: 1; }
-.chart-axis-label { fill: var(--ink-soft-t70); font: 12px var(--font-mono); font-weight: 400; font-variant-numeric: tabular-nums; }
-.chart-y-label { fill: var(--nav-bg-t60); font: 12px var(--font-mono); font-weight: 400; font-variant-numeric: tabular-nums; }
+.chart-axis-label { fill: var(--ink-soft-t70); font: var(--text-xs) var(--font-mono); font-weight: 400; font-variant-numeric: tabular-nums; }
+.chart-y-label { fill: var(--nav-bg-t60); font: var(--text-xs) var(--font-mono); font-weight: 400; font-variant-numeric: tabular-nums; }
 
 .chart-legend {
   display: flex;
