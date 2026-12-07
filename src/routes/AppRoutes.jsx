@@ -8,7 +8,7 @@ import DataPage from '../pages/shared/DataPage.jsx';
 import Profile from '../pages/shared/Profile.jsx';
 import Dashboard from '../pages/shared/Dashboard.jsx';
 
-/** Muestra la página activa (navegación por estado, sin URL). */
+/** Muestra la página activa (rol y página del estado, sincronizados con location.hash). */
 export default function AppRoutes({ state }) {
   const {
     role, page, week, setWeek, go, openSession, setModal, focusAthleteId, setFocusAthleteId, setRequestCoach,

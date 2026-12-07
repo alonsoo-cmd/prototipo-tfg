@@ -201,7 +201,7 @@
 
 ### 2.5 Navegación sin URL (M, según D6)
 - **Visto:** la página activa vive solo en memoria (`useAppState.js`).
-- [ ] Sincronizar `page` y `role` con `location.hash`. Con hash no hace falta tocar CloudFront.
+- [x] Sincronizar `page` y `role` con `location.hash`. Con hash no hace falta tocar CloudFront. *(7 dic: formato `#/<rol>/<página>` con slugs en español sin tildes (`#/atleta/diario`, `#/entrenador/preparaciones`), en una sola tabla junto a `PAGES` en `navigation.js`; se admiten mayúsculas y barra final, que se reescriben en la forma canónica. Cada navegación (menú, enlaces internos, selector de rol) añade una entrada al historial solo si el hash cambia, así que atrás y adelante recorren las páginas y al recargar se vuelve a la misma. Hash vacío o inválido, o página que no existe para el rol o el modo (Atletas en el rol de atleta, Buscar entrenador con preparación activa) → la página por defecto del rol, o `#/atleta/inicio`, con replace. Atrás cierra el modal y el menú móvil, devuelve el scroll arriba y lleva el foco al h1 de la página. No van en el hash los modales, el atleta seleccionado en Preparaciones, la semana ni «Sin preparación» (por eso al recargar Buscar entrenador se vuelve a Inicio). `document.title` «<Página> · Edurance» («Edurance — Gestión deportiva» en Inicio). Sin dependencias nuevas.)*
 
 ### 2.6 `index.html` (S)
 - [ ] Añadir favicon y `<meta name="description">`.

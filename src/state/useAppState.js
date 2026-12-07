@@ -1,16 +1,28 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { sessions } from '../data/sessions.js';
 import { createSampleWorkoutTemplates } from '../data/workoutTemplates.js';
 import { createInitialCoachWeeks, initialAthleteProfile, initialCoachExperience, initialPreparations } from '../data/initialState.js';
 import { CURRENT_WEEK } from '../domain/calendar.js';
+import { DEFAULT_PAGE, resolveRoute, routeHash } from '../routes/navigation.js';
 
 const CURRENT_ATHLETE_ID = 'alex';
 
 /**
- * Estado global de la aplicación (solo en memoria).
+ * Estado global de la aplicación (en memoria, salvo rol y página, que van en la dirección).
  * Agrupa los datos de dominio compartidos entre atleta y entrenador,
  * la navegación y los flujos simulados (solicitud de preparación, actividad).
  */
+
+/**
+ * Escribe #/<rol>/<página> en la dirección: con una entrada nueva del historial o, con `replace`,
+ * sustituyendo la actual. Si ya es la misma no hace nada (sin entradas duplicadas ni bucles).
+ * pushState y replaceState no disparan popstate ni hashchange.
+ */
+function writeHash(role, page, replace = false) {
+  const hash = routeHash(role, page);
+  if (window.location.hash === hash) return;
+  window.history[replace ? 'replaceState' : 'pushState'](null, '', hash);
+}
 export function useAppState() {
   // ── Dominio ──────────────────────────────────────────────
   const [trainingLogs, setTrainingLogs] = useState({});
@@ -21,8 +33,11 @@ export function useAppState() {
   const [coachExperience, setCoachExperience] = useState(initialCoachExperience);
 
   // ── Navegación ───────────────────────────────────────────
-  const [role, setRole] = useState('atleta');
-  const [page, setPage] = useState('Dashboard');
+  // Rol y página salen del hash al cargar (2.5); al cargar siempre hay preparación activa.
+  const [route, setRoute] = useState(() => resolveRoute(window.location.hash));
+  const { role, page } = route;
+  // Cuenta las navegaciones con atrás/adelante (o al editar la dirección) para mover el foco.
+  const [historyNavigation, setHistoryNavigation] = useState(0);
   const [week, setWeek] = useState(CURRENT_WEEK);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   // Atleta que se abre al entrar en Preparaciones (p. ej. al pulsarlo en el panel de Atletas).
@@ -47,17 +62,44 @@ export function useAppState() {
   const [selfPrepared, setSelfPrepared] = useState(false);
   const [requestStatus, setRequestStatus] = useState('Pendiente');
 
-  const go = (nextPage) => {
-    setPage(nextPage);
+  // Toda navegación pasa por aquí: estado, dirección (entrada nueva salvo `replace`),
+  // y fuera modal, atleta enfocado y menú móvil.
+  const navigate = (nextRole, nextPage, { replace = false } = {}) => {
+    setRoute((current) => (current.role === nextRole && current.page === nextPage ? current : { role: nextRole, page: nextPage }));
+    writeHash(nextRole, nextPage, replace);
     setModal(null);
     setFocusAthleteId(null);
-  };
-  const changeRole = (nextRole, nextPage) => {
-    setRole(nextRole);
-    setPage(nextPage);
     setMobileNavOpen(false);
-    setFocusAthleteId(null);
   };
+  const go = (nextPage) => navigate(role, nextPage);
+  const changeRole = (nextRole, nextPage) => navigate(nextRole, nextPage);
+
+  // Al cargar, deja la dirección en su forma canónica (hash vacío o no válido → página por defecto)
+  // sin entrada nueva. El scroll lo controla la app (arriba en cada cambio), no el navegador.
+  useEffect(() => {
+    window.history.scrollRestoration = 'manual';
+    writeHash(route.role, route.page, true);
+  }, []); // Solo al montar.
+
+  // Atrás, adelante o hash escrito a mano: el estado se lee del hash. Si no es válido para el rol
+  // o el modo actual se corrige con replace. Un modal abierto se cierra con la página que deja.
+  useEffect(() => {
+    const onHistory = () => {
+      const next = resolveRoute(window.location.hash, activePlan);
+      writeHash(next.role, next.page, true);
+      setRoute((current) => (current.role === next.role && current.page === next.page ? current : next));
+      setModal(null);
+      setFocusAthleteId(null);
+      setMobileNavOpen(false);
+      setHistoryNavigation((count) => count + 1);
+    };
+    window.addEventListener('popstate', onHistory);
+    window.addEventListener('hashchange', onHistory);
+    return () => {
+      window.removeEventListener('popstate', onHistory);
+      window.removeEventListener('hashchange', onHistory);
+    };
+  }, [activePlan]);
   // Modo demostración: atleta con o sin preparación activa.
   const togglePlan = (hasPlan) => {
     setActivePlan(hasPlan);
@@ -67,7 +109,7 @@ export function useAppState() {
       // Con preparación ya tiene entrenador: la búsqueda y la solicitud dejan de tener sentido.
       setRequestSent(false);
       setRequestCoach(null);
-      if (page === 'Find coach') setPage('Dashboard');
+      if (page === 'Find coach') navigate(role, DEFAULT_PAGE, { replace: true });
     }
   };
   // La sesión lleva su semana para que «Registrar» guarde el diario en la clave correcta.
@@ -77,8 +119,7 @@ export function useAppState() {
     setSelfPrepared(true);
     setRequestSent(false);
     setRequestCoach(null);
-    setModal(null);
-    setPage('Preparations');
+    navigate(role, 'Preparations');
     setFocusAthleteId('coach');
     setToast('Tu preparación está creada: planifica tus semanas');
   };
@@ -102,7 +143,7 @@ export function useAppState() {
     athleteProfile, setAthleteProfile,
     coachExperience, setCoachExperience,
     athletePreparation,
-    role, page, week, setWeek, mobileNavOpen, setMobileNavOpen,
+    role, page, historyNavigation, week, setWeek, mobileNavOpen, setMobileNavOpen,
     go, changeRole,
     modal, setModal, closeModal, activeSession, openSession,
     activePlan, setActivePlan, togglePlan, startSelfPreparation, requestCoach, setRequestCoach,
