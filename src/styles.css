@@ -4367,61 +4367,6 @@ body {
   position: relative;
   padding: 4px 0 5px;
 }
-.dashboard-shortcuts {
-  gap: 14px;
-}
-.dashboard-card {
-  min-height: 190px;
-  border: 1px solid var(--ink-soft-t20);
-  border-radius: var(--r-lg);
-}
-.dashboard-card.blue {
-  background: var(--surface);
-  border-color: var(--line);
-  color: var(--ink);
-}
-.dashboard-card.blue .dashboard-card-icon {
-  color: var(--ink);
-  background: var(--ink-t10);
-}
-.dashboard-card.blue .dashboard-card-copy > span {
-  color: var(--ink-soft);
-}
-.dashboard-card.blue .dashboard-card-action {
-  color: var(--ink);
-}
-.dashboard-card.green {
-  background: white;
-}
-.dashboard-card.green .dashboard-card-icon {
-  color: var(--ink);
-  background: var(--ink-t10);
-}
-.dashboard-card.green .dashboard-card-copy > span {
-  color: var(--ink-soft);
-}
-.dashboard-card.green .dashboard-card-action {
-  color: var(--ink);
-}
-.dashboard-card.amber {
-  background: var(--surface);
-}
-.dashboard-card.amber .dashboard-card-icon {
-  color: var(--ink);
-  background: var(--ink-t10);
-}
-.dashboard-card.amber .dashboard-card-copy > span {
-  color: var(--ink-soft);
-}
-.dashboard-card.amber .dashboard-card-action {
-  color: var(--ink);
-}
-.dashboard-card:hover {
-  transform: translateY(-2px);
-}
-.dashboard-card.blue:hover {
-  background: var(--bg-t60);
-}
 .dashboard-week,
 .panel,
 .week-board,
@@ -4442,43 +4387,6 @@ body {
 .dashboard-week-heading p,
 .dashboard-week-heading h2 span {
   color: var(--ink-soft-s90);
-}
-.dashboard-week-days {
-  border-color: var(--line);
-  border-radius: var(--r-sm);
-}
-.dashboard-day {
-  border-color: var(--line);
-}
-.dashboard-day-date {
-  background: var(--line-t30);
-  border-color: var(--line);
-}
-.dashboard-day-date b {
-  color: var(--nav-bg);
-}
-.dashboard-day-date small {
-  color: var(--ink-t70);
-}
-.dashboard-day-type {
-  color: var(--nav-bg-s80);
-}
-.dashboard-day-session {
-  color: var(--nav-bg-t90);
-}
-.dashboard-day-metrics {
-  background: var(--line-t30);
-  border-color: var(--line);
-}
-.dashboard-day-metrics span {
-  color: var(--ink);
-  font-weight: 700;
-}
-.dashboard-day-metrics span + span {
-  border-color: var(--line);
-}
-.dashboard-day-state {
-  color: var(--ink-t80);
 }
 .dashboard-summary {
   border-color: var(--line);
@@ -4515,8 +4423,7 @@ body {
   background: var(--ink-s80);
   border-color: var(--ink-s80);
 }
-.text-button,
-.dashboard-card-action {
+.text-button {
   color: var(--ink);
 }
 .phase-badge,
@@ -5100,7 +5007,6 @@ body {
 .rm-percent-list,
 .hr-percent,
 .summary-row span,
-.dashboard-day-metrics,
 .dashboard-summary td,
 .session-range-values span + strong,
 .session-detail-metrics .metric b,

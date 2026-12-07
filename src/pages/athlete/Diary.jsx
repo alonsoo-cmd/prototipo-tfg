@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { createTrainingHistory, weekIntensitySummary } from '../../data/trainingHistory.js';
+import { weekIntensitySummary } from '../../data/trainingHistory.js';
+import { historyForRole } from '../../data/groupHistory.js';
 import { sessions } from '../../data/sessions.js';
 import WorkoutStatus from '../../components/ui/WorkoutStatus.jsx';
 import WeekTimeline, { getWeekDateRange } from '../../components/ui/WeekTimeline.jsx';
@@ -178,7 +179,7 @@ export default function Diary({
             })}
           </div>
         </div>
-        <WeeklyLoad week={week} coachWeeks={coachWeeks} trainingLogs={trainingLogs} />
+        <WeeklyLoad role={role} week={week} coachWeeks={coachWeeks} trainingLogs={trainingLogs} />
       </section>
 
       {journalDay && (
@@ -214,8 +215,9 @@ function Stat({ label, value, unit }) {
   );
 }
 
-function WeeklyLoad({ week, coachWeeks, trainingLogs }) {
-  const history = useMemo(() => createTrainingHistory(trainingLogs, coachWeeks), [trainingLogs, coachWeeks]);
+function WeeklyLoad({ role, week, coachWeeks, trainingLogs }) {
+  // En Grupo, el historial del grupo, como en Inicio y Datos.
+  const history = useMemo(() => historyForRole(role, trainingLogs, coachWeeks), [role, trainingLogs, coachWeeks]);
   const summary = weekIntensitySummary(history, week);
   const empty = summary.days === 0;
   const rows = [

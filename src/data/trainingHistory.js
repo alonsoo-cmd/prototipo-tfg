@@ -50,6 +50,16 @@ const sampleNotes = {
 const partialNotes = ['Corté antes por molestias en el gemelo', 'Muy cansado: hice la mitad de la sesión', 'Me quedé sin tiempo y recorté el final'];
 const missedNotes = ['No pude entrenar por trabajo', 'Resfriado, descanso total', 'Viaje: sin entrenamiento'];
 
+/**
+ * Minutos por zona (Z1-Z4) de una sesión según su tipo: las de calidad (umbral, series,
+ * competición) reparten más tiempo en zonas altas que las suaves.
+ */
+export function sessionZones(type, minutes) {
+  const intensity = type === 'Umbral' || type === 'Series' || type === 'Competición';
+  const shares = intensity ? effortShare.hard : effortShare.easy;
+  return shares.map((share) => Math.round(minutes * share));
+}
+
 /** Tipo de sesión de un día concreto (la competición solo aparece en sus semanas). */
 export function historyWorkoutType(week, dayIndex) {
   const competition = competitions[week];
@@ -98,14 +108,12 @@ export function createTrainingHistory(trainingLogs = {}, weeks = []) {
 
       const distance = valueOrDemo(demoLog?.distance, round(plannedDistance * done));
       const minutes = valueOrDemo(demoLog?.minutes, Math.round(plannedMinutes * done));
-      const intensity = type === 'Umbral' || type === 'Series' || type === 'Competición';
       const mood = demoLog?.mood === '' || demoLog?.mood === undefined ? 2 + ((preparationWeek + dayIndex) % 4) : Number(demoLog.mood);
       const fatigue = demoLog?.fatigue === '' || demoLog?.fatigue === undefined ? 3 + ((preparationWeek + dayIndex * 2) % 5) : Number(demoLog.fatigue);
       const soreness = demoLog?.soreness === '' || demoLog?.soreness === undefined ? 2 + ((preparationWeek + dayIndex) % 5) : Number(demoLog.soreness);
       const sleep = demoLog?.sleep === '' || demoLog?.sleep === undefined ? 2 + ((preparationWeek + dayIndex * 3) % 4) : Number(demoLog.sleep);
       const stress = demoLog?.stress === '' || demoLog?.stress === undefined ? 2 + ((preparationWeek * 2 + dayIndex) % 5) : Number(demoLog.stress);
       const wellbeingTotal = mood + fatigue + soreness + sleep + stress;
-      const zoneShares = intensity ? effortShare.hard : effortShare.easy;
 
       const status = completionStatus === 'completed'
         ? 'Completado'
@@ -151,7 +159,7 @@ export function createTrainingHistory(trainingLogs = {}, weeks = []) {
         sleep,
         stress,
         wellbeingTotal,
-        zones: zoneShares.map((share) => Math.round(minutes * share)),
+        zones: sessionZones(type, minutes),
         status,
         completionStatus,
         isRest,

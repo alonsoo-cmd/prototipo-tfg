@@ -68,6 +68,17 @@ export function weekRange(weekNumber) {
   return `${monday.getUTCDate()} ${startMonth} — ${sunday.getUTCDate()} ${endMonth}`;
 }
 
+/** Días que faltan desde hoy (demo) hasta la fecha ISO «AAAA-MM-DD» (negativo si ya pasó). */
+export function daysUntil(isoKey) {
+  return Math.round((Date.parse(`${isoKey}T00:00:00Z`) - DEMO_TODAY.getTime()) / DAY_MS);
+}
+
+/** Fecha ISO «AAAA-MM-DD» → «6 dic 2026». */
+export function shortDate(isoKey) {
+  const date = new Date(Date.parse(`${isoKey}T00:00:00Z`));
+  return `${date.getUTCDate()} ${monthShort(date)} ${date.getUTCFullYear()}`;
+}
+
 function monthShort(date) {
   return shortMonth.format(date).replace('.', '');
 }

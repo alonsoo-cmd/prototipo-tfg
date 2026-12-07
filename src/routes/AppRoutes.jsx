@@ -29,7 +29,7 @@ export default function AppRoutes({ state }) {
 
   switch (page) {
     case 'Dashboard':
-      return <Dashboard role={role} weekNumber={week} weeks={coachWeeks} onNavigate={go} onSession={openSession} trainingLogs={trainingLogs} setTrainingLogs={setTrainingLogs} />;
+      return <Dashboard role={role} weeks={coachWeeks} preparation={athletePreparation} fcMax={athleteProfile?.fcMax} onNavigate={go} onSession={openSession} trainingLogs={trainingLogs} setTrainingLogs={setTrainingLogs} />;
     case 'Diary':
       return <Diary role={role} week={week} setWeek={setWeek} preparation={athletePreparation} onSession={openSession} onPhases={() => setModal('phases')} coachWeeks={coachWeeks} trainingLogs={trainingLogs} setTrainingLogs={setTrainingLogs} athleteProfile={athleteProfile} />;
     case 'Data':

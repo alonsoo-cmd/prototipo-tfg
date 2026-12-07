@@ -251,10 +251,12 @@
 
 ### 4.3 Inicio del atleta (M)
 - **Archivo:** `src/pages/shared/Dashboard.jsx`.
-- [ ] Quitar las tarjetas Diario / Datos / Atletas (repiten el menú lateral).
-- [ ] Usar ese espacio para información real: días hasta el objetivo, km hechos frente a planificados esta semana y última sesión registrada.
-- [ ] El círculo de "Entreno de hoy": convertirlo en anillo de progreso semanal o en un bloque normal.
-- [ ] No repetir aquí la tabla semanal completa que ya está en Diario: dejar hoy y mañana.
+- [x] Quitar las tarjetas Diario / Datos / Atletas (repiten el menú lateral). *(7 dic: fuera de `Dashboard.jsx` y su CSS de `Dashboard.css` y `styles.css`.)*
+- [x] Usar ese espacio para información real: días hasta el objetivo, km hechos frente a planificados esta semana y última sesión registrada. *(Franja con tres datos, cada uno con rótulo y cifra en mono. En Atleta: 32 días hasta la Media Maratón Madrid (6 dic 2026), 19,5 de 56,4 km con barra en tinta y la última sesión con tipo, km, min y % FC máx. La última sesión es de un día anterior a hoy, o de hoy si hay registro real. Un solo historial por rol en Inicio y en el resumen semanal del Diario (el del grupo en Grupo, con zonas vía `sessionZones`), así que Inicio, Diario y Datos dan la misma cifra (Grupo: 22,6 km en la semana 8). Grupo no muestra «Días hasta el objetivo»: el grupo no tiene objetivo propio en los datos.)*
+- [x] El círculo de "Entreno de hoy": convertirlo en anillo de progreso semanal o en un bloque normal. *(Bloque normal: tarjeta con tipo, descripción, minutos y km y «Detalles del entreno». El progreso semanal ya está en la cifra de km.)*
+- [x] No repetir aquí la tabla semanal completa que ya está en Diario: dejar hoy y mañana. *(Filas de hoy y mañana con su fecha real (`calendar.js`) y enlace «Ver la semana completa en Diario →». Si hoy es domingo, mañana es el lunes de la semana siguiente si existe. Inicio usa siempre la semana de hoy. Se mantiene el resumen semanal con el Total en lima, cuya columna pasa de 230 a 260 px porque el Total salía cortado.)*
+- [ ] Pendiente (datos de la 1.4): el historial individual no sigue el plan del entrenador (hoy, 4 nov, el plan dice Test y el historial Rodaje 6 km; la semana 8 del historial suma 52,5 km y el plan 56,4).
+- [ ] Pendiente (datos de la 1.4): en groupHistory.js las sesiones no realizadas guardan los km y minutos del plan (1-Miércoles, 7-Viernes), en contra de la regla de la 1.4.
 
 ### 4.4 Panel del entrenador (S)
 - [ ] Sustituir las tres tarjetas de cifras por una línea de resumen ("6 atletas · 1 solicitud pendiente").

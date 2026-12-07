@@ -1,5 +1,5 @@
 import { logKey } from '../domain/training.js';
-import { demoCompletionStatus } from './trainingHistory.js';
+import { createTrainingHistory, demoCompletionStatus, sessionZones } from './trainingHistory.js';
 import { sessionDateKey, todayKey } from '../domain/calendar.js';
 
 /**
@@ -34,10 +34,15 @@ export function createGroupHistory(coachWeeks = [], trainingLogs = {}) {
       averageHr: 140, restingHr: 50, hrv: 50, wellbeingTotal: 0,
       rpe: 6,
       notes: day.desc || 'Entrenamiento de grupo',
-      zones: [0, 0, 0, 0],
+      zones: sessionZones(day.type, Number(day.mins) || 0),
       status,
       completionStatus: completionStatus || 'unreported',
       isRest: !day.type
     };
   }));
+}
+
+/** Historial que corresponde al rol: el del grupo en Grupo y el individual en Atleta y Entrenador. */
+export function historyForRole(role, trainingLogs = {}, weeks = []) {
+  return role === 'grupo' && weeks.length > 0 ? createGroupHistory(weeks, trainingLogs) : createTrainingHistory(trainingLogs, weeks);
 }
