@@ -33,7 +33,7 @@
 
 .week-timeline-title strong {
   color: var(--ink-soft-s70);
-  font: 700 var(--text-lg) Manrope, sans-serif;
+  font: 700 var(--text-lg) var(--font-sans);
 }
 
 .return-current-week-btn {
@@ -101,7 +101,7 @@
 
 .week-timeline-num {
   white-space: nowrap;
-  font: 700 var(--text-md) Manrope, sans-serif;
+  font: 700 var(--text-md) var(--font-sans);
   color: var(--ink-soft-s60);
 }
 

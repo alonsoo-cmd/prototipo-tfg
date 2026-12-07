@@ -71,8 +71,10 @@
   --ring: 0 0 0 3px color-mix(in oklab, var(--ink) 25%, transparent);
 
   /* ── Tipografía. Escala con mínimo de 12 px (legibilidad en móvil y al aire libre). ── */
-  --font-sans: "DM Sans", Inter, system-ui, sans-serif;
-  --font-display: Manrope, sans-serif; /* se elimina en 4.2 (D5) */
+  /* Dos familias (4.2, D5): DM Sans para todo el texto y JetBrains Mono para las cifras
+   * (km, minutos, ritmos, % FC máx., ppm), siempre con tabular-nums. Se cargan con @fontsource en main.jsx. */
+  --font-sans: "DM Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
   --text-xs: 12px;
   --text-sm: 13px;
   --text-md: 14px;

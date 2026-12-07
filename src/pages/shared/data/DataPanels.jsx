@@ -20,18 +20,18 @@ export function SummaryTable({ rows, firstColumn, fcMax = 200 }) {
           {rows.map((row) => (
             <tr key={row.key}>
               <td>{row.label}</td>
-              <td>{formatNumber(row.kilometers, 1)} km</td>
-              <td>{row.minutes} min</td>
+              <td><span className="num">{formatNumber(row.kilometers, 1)}</span> km</td>
+              <td><span className="num">{row.minutes}</span> min</td>
               <td><HrPercent averageHr={row.averageHr} fcMax={fcMax} /></td>
-              <td>{row.wellbeingTotal === null ? '—' : `${formatNumber(row.wellbeingTotal, 1)} / 50`}</td>
+              <td>{row.wellbeingTotal === null ? '—' : <><span className="num">{formatNumber(row.wellbeingTotal, 1)}</span> / 50</>}</td>
             </tr>
           ))}
           {!rows.length && <EmptyRow columns={5} />}
           {rows.length > 0 && (
             <tr className="summary-consolidated-row">
               <td><b>Consolidado (Últimos 7 días)</b></td>
-              <td><b>{formatNumber(totalKm, 1)} km</b></td>
-              <td><b>{totalMin} min</b></td>
+              <td><b><span className="num">{formatNumber(totalKm, 1)}</span> km</b></td>
+              <td><b><span className="num">{totalMin}</span> min</b></td>
               <td><HrPercent averageHr={overallHr} fcMax={fcMax} /></td>
               <td><small className="muted">Total acumulado</small></td>
             </tr>

@@ -31,12 +31,13 @@
 
 .diary-stat strong {
   color: var(--ink-t90);
-  font: 700 19px Manrope, sans-serif;
+  font: 700 19px var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
 .diary-stat strong small {
   color: var(--ink-soft);
-  font: 500 var(--text-xs) 'DM Sans', sans-serif;
+  font: 500 var(--text-xs) var(--font-sans);
 }
 
 .journal-button {

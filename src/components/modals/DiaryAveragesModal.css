@@ -21,7 +21,7 @@
   border-radius: var(--r-sm);
   background: transparent;
   color: var(--ink-soft);
-  font: 600 var(--text-sm) 'DM Sans', sans-serif;
+  font: 600 var(--text-sm) var(--font-sans);
   cursor: pointer;
   transition: all 0.15s;
 }
@@ -54,7 +54,7 @@
 
 .averages-period-nav strong {
   color: var(--ink-t90);
-  font: 700 var(--text-lg) Manrope, sans-serif;
+  font: 700 var(--text-lg) var(--font-sans);
 }
 
 .averages-period-nav small {
@@ -85,7 +85,7 @@
 .averages-block-title {
   margin: 0 0 12px;
   color: var(--ink-t70);
-  font: 700 var(--text-sm) Manrope, sans-serif;
+  font: 700 var(--text-sm) var(--font-sans);
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
@@ -126,12 +126,13 @@
 
 .avg-metric-value {
   color: var(--ink-t90);
-  font: 700 18px Manrope, sans-serif;
+  font: 700 18px var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
 .avg-metric-value small {
   color: var(--ink-soft);
-  font: 500 var(--text-xs) 'DM Sans', sans-serif;
+  font: 500 var(--text-xs) var(--font-sans);
 }
 
 .averages-totals {
@@ -176,7 +177,8 @@
 }
 
 .avg-wellbeing-value {
-  font: 700 var(--text-md) Manrope, sans-serif;
+  font: 700 var(--text-md) var(--font-mono);
+  font-variant-numeric: tabular-nums;
   text-align: right;
 }
 
@@ -190,7 +192,8 @@
 
 .averages-wt-total strong {
   color: var(--ink-t90);
-  font: 700 var(--text-xl) Manrope, sans-serif;
+  font: 700 var(--text-xl) var(--font-mono);
+  font-variant-numeric: tabular-nums;
 }
 
 .averages-wt-total small {

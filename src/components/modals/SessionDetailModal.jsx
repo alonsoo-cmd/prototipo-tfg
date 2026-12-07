@@ -11,7 +11,7 @@ export default function SessionDetailModal({ session, averageHr = null, fcMax = 
       <span className={'dot-status ' + session.tone} />
       {session.state}<span className="separator">·</span>{session.time}
     </div>
-    <div className="detail-metrics">
+    <div className="detail-metrics session-detail-metrics">
       <Metric label="Duración" value={`${session.mins} min`} />
       <Metric label="Distancia" value={`${format(session.km)} km`} />
       <Metric label="% FC máx" value={<HrPercent averageHr={averageHr} fcMax={fcMax} />} />

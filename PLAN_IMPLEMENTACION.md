@@ -244,9 +244,10 @@
 - Pendiente fuera del CSS: `LoadCharts.jsx`, `main.jsx`, `JournalFields.jsx` y `DiaryAveragesModal.jsx` tienen colores hex en línea (la Fase 3 solo cubrió el CSS).
 
 ### 4.2 Tipografía (M, según D5)
-- [ ] Instalar las fuentes con `@fontsource` y quitar el `@import` de Google Fonts de `styles.css` (bloquea el render).
-- [ ] Cifras (km, minutos, ritmos, TRIMPS, ppm) en JetBrains Mono con `font-variant-numeric: tabular-nums`.
-- [ ] Quitar `Inter` de la lista de fuentes de reserva.
+- [x] Instalar las fuentes con `@fontsource` y quitar el `@import` de Google Fonts de `styles.css` (bloquea el render). *(7 dic: `@fontsource/dm-sans` y `@fontsource/jetbrains-mono` 5.3.1, importados en `main.jsx` solo con el subconjunto latin y los pesos en uso: DM Sans 400-800 y Mono 400, 600 y 700. Manrope desaparece de todo el CSS y del estilo en línea de `main.jsx`. CSS de 148,53 a ~151 kB; se añaden ~140 kB de woff2.)*
+- [x] Cifras (km, minutos, ritmos, % FC máx., ppm) en JetBrains Mono con `font-variant-numeric: tabular-nums`. *(Dos tokens en `tokens.css`: `--font-sans` y `--font-mono`. En mono solo la cifra: tablas de Datos y Últimos 7 días, ejes de las gráficas, días y resumen de Inicio, estadísticas y resumen del Diario, totales y registro de Preparaciones, plantillas, fisiología del Perfil, % FC máx., modal del diario, medias y detalle de sesión. Títulos, texto corrido, unidades y textos mixtos («RPE», «de», «Media: …») siguen en sans.)*
+- [x] Quitar `Inter` de la lista de fuentes de reserva. *(Reservas: `system-ui, sans-serif` y `ui-monospace, monospace`.)*
+- [ ] Pendiente (ya existía): a 375 px la tabla detallada de Datos queda cortada porque `.detailed-training-table-wrap` tiene `overflow: hidden`; se arregla en 2.4.
 
 ### 4.3 Inicio del atleta (M)
 - **Archivo:** `src/pages/shared/Dashboard.jsx`.

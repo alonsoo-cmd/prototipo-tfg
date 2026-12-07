@@ -272,13 +272,13 @@ export default function PreparationPage({ initialAthleteId = null, hasOwnPlan = 
       </div>
 
       <div className="coach-total-strip weekly-totals" style={{ margin: '14px 0 16px', padding: '12px 14px', background: 'rgba(255,255,255,0.7)', borderRadius: '8px', border: '1px solid #dce8dc' }}>
-        <Stat label="Kilómetros (7d)" value={`${format(last7Totals.km)} km`} />
-        <Stat label="Tiempo total" value={`${last7Totals.mins} min`} />
-        <Stat label="Completados" value={`${last7Totals.completed} de ${last7Workouts.length}`} />
-        <Stat label="Ritmo medio" value={last7Totals.avgPace ? `${last7Totals.avgPace} min/km` : '—'} />
-        <Stat label="FC media" value={last7Totals.avgHr ? `${last7Totals.avgHr} ppm` : '—'} />
+        <Stat label="Kilómetros (7d)" value={<><Num>{format(last7Totals.km)}</Num> km</>} />
+        <Stat label="Tiempo total" value={<><Num>{last7Totals.mins}</Num> min</>} />
+        <Stat label="Completados" value={<><Num>{last7Totals.completed}</Num> de <Num>{last7Workouts.length}</Num></>} />
+        <Stat label="Ritmo medio" value={last7Totals.avgPace ? <><Num>{last7Totals.avgPace}</Num> min/km</> : '—'} />
+        <Stat label="FC media" value={last7Totals.avgHr ? <><Num>{last7Totals.avgHr}</Num> ppm</> : '—'} />
         <Stat label="% FC máx medio" value={<HrPercent averageHr={last7Totals.avgHr} fcMax={athleteFcMax} />} />
-        <Stat label="Bienestar (WT)" value={last7Totals.avgWt ? `${format(last7Totals.avgWt)} / 50` : '—'} />
+        <Stat label="Bienestar (WT)" value={last7Totals.avgWt ? <><Num>{format(last7Totals.avgWt)}</Num> / 50</> : '—'} />
       </div>
 
       {last7Workouts.length ? <div className="practical-log-list">{last7Workouts.map((item) => {
@@ -318,7 +318,7 @@ export default function PreparationPage({ initialAthleteId = null, hasOwnPlan = 
                 <LogValue label="Ritmo medio" value={item.pace} unit="min/km" />
               )}
               <LogValue label="FC media" value={item.averageHr} unit="ppm" />
-              <LogValue label="Esfuerzo" value={`RPE ${item.rpe}/10`} />
+              <LogValue label="Esfuerzo" prefix="RPE " value={`${item.rpe}/10`} />
             </div>
             <div className="practical-log-wellbeing">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
@@ -374,7 +374,7 @@ export default function PreparationPage({ initialAthleteId = null, hasOwnPlan = 
           {clipboard?.type === 'day' && <button type="button" className="coach-day-action" onClick={(event) => pasteDay(day, event)} aria-label={`Pegar en ${day.day}`}>Pegar</button>}
         </div>
       </div>)}</div>
-      <div className="coach-total-strip weekly-totals"><Stat label={`Km · semana ${current.number}`} value={`${format(totals.km)} km`} /><Stat label="Minutos" value={`${totals.mins} min`} /><button className="text-button" onClick={() => setShowAllWeeks(true)}>Ver desglose BX · BI · BII →</button></div>
+      <div className="coach-total-strip weekly-totals"><Stat label={`Km · semana ${current.number}`} value={<><Num>{format(totals.km)}</Num> km</>} /><Stat label="Minutos" value={<><Num>{totals.mins}</Num> min</>} /><button className="text-button" onClick={() => setShowAllWeeks(true)}>Ver desglose BX · BI · BII →</button></div>
     </section>
 
     <section className="panel new-week-section"><div><div className="eyebrow">PLANIFICACIÓN</div><h2>Nueva semana</h2><p>La semana {planWeeks.length + 1} se abrirá con los siete días en blanco para planificar desde cero.</p></div><button className="button primary" onClick={createWeek} disabled={planWeeks.length >= (Number.parseInt(athlete.duration, 10) || 12)}>＋ Crear semana {planWeeks.length + 1}</button></section>
@@ -433,6 +433,9 @@ export default function PreparationPage({ initialAthleteId = null, hasOwnPlan = 
 
 function Stat({ label, value }) { return <div className="coach-total"><small><TermLabel>{label}</TermLabel></small><b>{value}</b></div>; }
 
-function LogValue({ label, value, unit = '' }) {
-  return <div className="practical-log-value"><small><TermLabel>{label}</TermLabel></small><b>{value ? `${value}${unit ? ` ${unit}` : ''}` : '—'}</b></div>;
+function LogValue({ label, value, unit = '', prefix = '' }) {
+  return <div className="practical-log-value"><small><TermLabel>{label}</TermLabel></small><b>{value ? <>{prefix}<Num>{value}</Num>{unit ? ` ${unit}` : ''}</> : '—'}</b></div>;
 }
+
+/** Cifra en JetBrains Mono (4.2): el texto y las unidades que la rodean siguen en sans. */
+function Num({ children }) { return <span className="num">{children}</span>; }

@@ -234,10 +234,10 @@ function DetailedTrainingTable({ records, onSession, setTrainingLogs, fcMax = 20
                     <small className="weekly-summary-subtitle">Acumulado semanal</small>
                   </td>
                   <td className="num-col">
-                    <strong className="summary-val">{formatNumber(weekKm, 1)} km</strong>
+                    <strong className="summary-val"><span className="num">{formatNumber(weekKm, 1)}</span> km</strong>
                   </td>
                   <td className="num-col">
-                    <strong className="summary-val">{weekMin} min</strong>
+                    <strong className="summary-val"><span className="num">{weekMin}</span> min</strong>
                   </td>
                   <td className="num-col">
                     {avgRpe ? <small>Media: {format(avgRpe, 1)}</small> : '—'}

@@ -3,6 +3,15 @@ import { createRoot } from 'react-dom/client';
 import { polyfill } from 'mobile-drag-drop';
 import 'mobile-drag-drop/default.css';
 import App from './routes/App.jsx';
+// Fuentes locales (4.2, D5): solo el subconjunto latin y los pesos que usa el CSS.
+import '@fontsource/dm-sans/latin-400.css';
+import '@fontsource/dm-sans/latin-500.css';
+import '@fontsource/dm-sans/latin-600.css';
+import '@fontsource/dm-sans/latin-700.css';
+import '@fontsource/dm-sans/latin-800.css';
+import '@fontsource/jetbrains-mono/latin-400.css';
+import '@fontsource/jetbrains-mono/latin-600.css';
+import '@fontsource/jetbrains-mono/latin-700.css';
 import './styles/tokens.css';
 import './styles.css';
 
@@ -28,7 +37,7 @@ class ErrorBoundary extends Component {
   render() {
     if (this.state.hasError) {
       return (
-        <div style={{ padding: '40px 20px', maxWidth: '500px', margin: '40px auto', textAlign: 'center', fontFamily: 'Manrope, sans-serif' }}>
+        <div style={{ padding: '40px 20px', maxWidth: '500px', margin: '40px auto', textAlign: 'center', fontFamily: 'var(--font-sans)' }}>
           <h2 style={{ color: '#2d5134' }}>Ha ocurrido un error inesperado</h2>
           <p style={{ color: '#55695a', fontSize: 'var(--text-lg)', marginBottom: '20px' }}>{this.state.error?.message || 'Error al renderizar la aplicación.'}</p>
           <button
