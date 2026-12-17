@@ -280,7 +280,7 @@ export default function PreparationPage({ initialAthleteId = null, hasOwnPlan = 
           <h2>Resumen de los últimos 7 días de entrenamientos <span className="subtle-dates">{formatRecentDateRange([{ date: last7Range.to }, { date: last7Range.from }])}</span></h2>
           <p>Entrenamientos realizados y registros de {athlete.name} en los últimos 7 días.</p>
         </div>
-        <button className="text-button with-icon" type="button" onClick={() => setShowAllDays(true)}>Ver todos los entrenamientos <Icon icon={ArrowRight} /></button>
+        <button className="text-button with-icon" type="button" onClick={() => setShowAllDays(true)}>Ver todos los entrenamientos <Icon icon={ArrowUpRight} /></button>
       </div>
 
       <div className="coach-total-strip weekly-totals" style={{ margin: '14px 0 16px', padding: '12px 14px', background: 'var(--surface)', borderRadius: '8px', border: '1px solid var(--line)' }}>
@@ -386,7 +386,7 @@ export default function PreparationPage({ initialAthleteId = null, hasOwnPlan = 
           {clipboard?.type === 'day' && <button type="button" className="coach-day-action" onClick={(event) => pasteDay(day, event)} aria-label={`Pegar en ${day.day}`}>Pegar</button>}
         </div>
       </div>)}</div>
-      <div className="coach-total-strip weekly-totals"><Stat label={`Km · semana ${current.number}`} value={<><Num>{format(totals.km)}</Num> <span className="unit">km</span></>} hero /><Stat label="Minutos" value={<><Num>{totals.mins}</Num> min</>} /><button className="text-button with-icon" onClick={() => setShowAllWeeks(true)}>Ver desglose BX · BI · BII <Icon icon={ArrowRight} /></button></div>
+      <div className="coach-total-strip weekly-totals"><Stat label={`Km · semana ${current.number}`} value={<><Num>{format(totals.km)}</Num> <span className="unit">km</span></>} hero /><Stat label="Minutos" value={<><Num>{totals.mins}</Num> min</>} /><button className="text-button with-icon" onClick={() => setShowAllWeeks(true)}>Ver semanas y fases <Icon icon={ArrowUpRight} /></button></div>
     </section>
 
     <section className="panel new-week-section"><div><h2>Nueva semana</h2><p>La semana {planWeeks.length + 1} se abrirá con los siete días en blanco para planificar desde cero.</p></div><button className="button primary with-icon" onClick={createWeek} disabled={planWeeks.length >= (Number.parseInt(athlete.duration, 10) || 12)}><Icon icon={Plus} />Crear semana {planWeeks.length + 1}</button></section>

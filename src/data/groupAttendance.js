@@ -7,10 +7,10 @@ import { createGroupHistory } from './groupHistory.js';
 import { logKey } from '../domain/training.js';
 import { DAYS_OF_WEEK, sessionDate, today } from '../domain/calendar.js';
 
-/** Integrantes del grupo: tu propio registro (modo grupo) y los cuatro primeros atletas (sin el entrenador). */
+/** Integrantes del grupo: tu propio registro (modo grupo) y todos los atletas (sin el entrenador), como en la lista de Atletas. */
 export const attendanceMembers = [
   { id: 'yo', name: 'Tú (modo grupo)' },
-  ...coachAthletes.filter((athlete) => !athlete.isCoach).slice(0, 4).map(({ id, name, initials }) => ({ id, name, initials })),
+  ...coachAthletes.filter((athlete) => !athlete.isCoach).map(({ id, name, initials }) => ({ id, name, initials })),
 ];
 
 /** Sesión de un integrante en un día según su plan (`plans`, por id); «Tú» sigue el de Lucía, el del grupo. */

@@ -84,11 +84,14 @@
 }
 
 .week-timeline-card.selected {
-  border-color: var(--ok-s80);
+  border-color: var(--ink);
   background: var(--bg-t90);
-  outline: 1.5px solid var(--ok-s80);
+  outline: 1.5px solid var(--ink);
   outline-offset: 0;
 }
+
+/* El contorno de la seleccionada tapaba el foco de teclado: aquí, el mismo que en el resto de la app. */
+.week-timeline-card.selected:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 
 .week-timeline-card-top {
   display: flex;
@@ -120,10 +123,11 @@
   border: 1px solid var(--ok-t30);
 }
 
+/* Semana actual: en tinta, porque el verde es el color de estado «completado» (D24). */
 .week-timeline-badge.current {
-  background: var(--ok-s80);
+  background: var(--ink);
   color: white;
-  border: 1px solid var(--ok-s80);
+  border: 1px solid var(--ink);
 }
 
 .week-timeline-badge.future {

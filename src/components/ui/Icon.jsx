@@ -18,7 +18,8 @@
  * - Se quedan como texto: ✓ ½ ✕ de estado de una sesión y la ⓘ del glosario (InfoTip).
  * - Desplegables (<details>/<summary>, selector de fecha): un solo icono, ChevronDown, que gira
  *   180° al abrir (transform en CSS, sin transición con prefers-reduced-motion).
- * - Flecha al final de un enlace o botón («Revisar solicitud →»): ArrowRight a 16 px.
+ * - Flecha al final de un enlace o botón, a 16 px: ArrowUpRight para abrir un detalle o modal, ArrowRight
+ *   para ir a otra página y ExternalLink para enlaces externos.
  */
 export default function Icon({ icon: Glyph, size = 16, strokeWidth, label, className = '', ...rest }) {
   const stroke = strokeWidth ?? (size <= 14 ? 2 : 1.75);

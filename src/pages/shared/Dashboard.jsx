@@ -183,7 +183,7 @@ export default function Dashboard({ role, weeks, preparation = null, fcMax = 200
             setToast('Bienestar de hoy guardado');
           }}>Guardar</button>
           {saveStatus && <p className={`today-save-status ${saveStatus.type}`} role="alert">{saveStatus.text}</p>}
-          <button className="today-open-link with-icon" onClick={() => setJournalOpen(true)}>Registrar entrenamiento <Icon icon={ArrowRight} /></button>
+          <button className="today-open-link with-icon" onClick={() => setJournalOpen(true)}>Registrar entrenamiento <Icon icon={ArrowUpRight} /></button>
         </div>
       </section>}
 

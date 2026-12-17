@@ -20,8 +20,8 @@ export default function CoachHome({hasOwnPlan=true,go,openAthlete,openRequest,re
   const weeks = plans.lucia; // preparación destacada y plan del grupo
   // Cifras calculadas a partir de los datos (antes estaban escritas a mano).
   const athletes = coachAthletes.filter((athlete) => !athlete.isCoach);
-  const listedAthletes = coachAthletes.filter((athlete) => !athlete.isCoach || hasOwnPlan);
-  const preparationsInProgress = listedAthletes.length; // incluye la preparación propia si existe
+  const ownPreparation = hasOwnPlan ? coachAthletes.find((athlete) => athlete.isCoach) : null; // va aparte: no es un atleta
+  const preparationsInProgress = athletes.length + (ownPreparation ? 1 : 0);
   const requestPending = requestStatus === 'Pendiente';
   const featured = coachAthletes[0];
   const injuryAlerts = createInjuryAlerts(weeks, trainingLogs, 'Alex Martín');
@@ -103,11 +103,19 @@ export default function CoachHome({hasOwnPlan=true,go,openAthlete,openRequest,re
     </div>
     <span className="count-badge">{athletes.length}</span>
     </div>
-    <div className="coach-athlete-list">{listedAthletes.map((athlete)=><button className="request-row" key={athlete.id} onClick={()=>openAthlete(athlete.id)}>
+    <div className="coach-athlete-list">{athletes.map((athlete)=><button className="request-row" key={athlete.id} onClick={()=>openAthlete(athlete.id)}>
       <div className="mini-avatar">{athlete.initials}</div>
-      <div className="request-person"><b>{athlete.name}</b><small>{athlete.isCoach ? 'Tu preparación' : 'Preparación activa'} · {athlete.goal} · {athlete.eventDate}</small></div>
+      <div className="request-person"><b>{athlete.name}</b><small>Preparación activa · {athlete.goal} · {athlete.eventDate}</small></div>
       <Icon icon={ChevronRight} className="row-chevron" />
     </button>)}</div>
+    {ownPreparation && <div className="coach-own-preparation">
+      <h3>Tu preparación</h3>
+      <div className="coach-athlete-list"><button className="request-row" onClick={()=>openAthlete(ownPreparation.id)}>
+        <div className="mini-avatar">{ownPreparation.initials}</div>
+        <div className="request-person"><b>{ownPreparation.name}</b><small>Preparación activa · {ownPreparation.distance} · {ownPreparation.eventDate}</small></div>
+        <Icon icon={ChevronRight} className="row-chevron" />
+      </button></div>
+    </div>}
     </section>
     {/* Con la solicitud pendiente arriba, aquí solo queda el historial: aparece cuando ya se ha respondido. */}
     {!requestPending && <section className="panel inbox-panel">
@@ -141,6 +149,7 @@ export default function CoachHome({hasOwnPlan=true,go,openAthlete,openRequest,re
 
 function GroupAttendancePanel({ plans, trainingLogs, selectedWeek, setSelectedWeek, totalWeeks = 12 }) {
   const members = attendanceMembers;
+  const athleteCount = members.filter((member) => member.id !== 'yo').length;
   const daysWithWorkouts = plannedDays(plans, selectedWeek);
 
   return (
@@ -148,7 +157,8 @@ function GroupAttendancePanel({ plans, trainingLogs, selectedWeek, setSelectedWe
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '12px' }}>
         <div>
           <h2 style={{ margin: 0 }}>Asistencia de la Semana {selectedWeek}</h2>
-          <p style={{ margin: '4px 0 0', color: 'var(--ink-soft)' }}>✓ Completado · ½ A medias · ✕ No realizado · — Pendiente. Bajo cada estado, la sesión del plan de cada persona.</p>
+          <p style={{ margin: '4px 0 0', color: 'var(--ink-soft)' }}>Tus <span className="num">{athleteCount}</span> atletas y tu propio registro en modo Grupo. Bajo cada estado, la sesión del plan de cada persona.</p>
+          <p style={{ margin: '4px 0 0', color: 'var(--ink-soft)' }}>✓ Completado · ½ A medias · ✕ No realizado · — Pendiente</p>
         </div>
         {setSelectedWeek && (
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -178,7 +188,7 @@ function GroupAttendancePanel({ plans, trainingLogs, selectedWeek, setSelectedWe
       </div>
 
       <div style={{ overflowX: 'auto', marginTop: '16px' }}>
-        <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', minWidth: '600px' }}>
+        <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', minWidth: '760px' }}>
           <thead>
             <tr>
               <th style={{ padding: '12px 8px', borderBottom: '1px solid var(--line)', width: '120px' }}>Día</th>

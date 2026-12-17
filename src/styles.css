@@ -637,14 +637,9 @@ button {
   color: var(--ink-soft);
   font-size: var(--text-xs);
 }
-.empty-page {
-  min-height: calc(100vh - 66px);
-  display: grid;
-  place-items: center;
-}
+/* Sin preparación: el h1 va en .page-heading, a la altura de las demás páginas, y la tarjeta debajo (D28). */
 .empty-card {
   text-align: center;
-  width: 430px;
   background: white;
   border: 1px solid var(--ink-t10);
   padding: 42px 42px 35px;
@@ -666,22 +661,20 @@ button {
   font-size: 18px;
   margin-bottom: 12px;
 }
-.empty-card h1 {
-  font: 700 var(--text-h1)/1.15 var(--font-sans);
-  margin: 9px 0;
-}
 .empty-card p {
   font-size: var(--text-md);
   line-height: 1.7;
   color: var(--ink-soft);
-  margin: 0 auto 22px;
-  max-width: 310px;
+  margin: 9px auto 22px;
+  max-width: 346px;
 }
 .empty-card .large {
   display: flex;
   justify-content: space-between;
   align-items: center;
   width: 100%;
+  max-width: 346px;
+  margin: 0 auto;
 }
 .empty-card .text-button {
   display: block;
@@ -982,8 +975,8 @@ button {
 }
 .verified {
   font-size: var(--text-xs);
-  color: var(--ok-s70);
-  background: var(--session-easy-t10);
+  color: var(--ink-soft-s80);
+  background: var(--line-t50);
   border-radius: var(--r-lg);
   padding: 5px 8px;
   height: max-content;
@@ -1948,6 +1941,18 @@ button {
 }
 .coach-athlete-list .request-row {
   padding: 9px;
+}
+/* La preparación propia, aparte de la lista: el recuento de Atletas no la incluye (D30). */
+.coach-own-preparation {
+  display: grid;
+  gap: 9px;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.coach-own-preparation h3 {
+  margin: 0;
+  font-size: var(--text-xl);
 }
 .coach-preparation-page {
   display: grid;
@@ -5252,10 +5257,7 @@ body {
   }
 
   /* Desbordamientos a 375 px (2.4) */
-  /* Sin preparación: la tarjeta medía 430 px fijos. */
   .empty-card {
-    width: 100%;
-    max-width: 430px;
     padding: 32px 20px 28px;
   }
   /* Resumen de fases: cada sesión en una columna. La flecha pasa junto al título y «Ir a semana» va
