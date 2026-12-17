@@ -2,8 +2,9 @@
 // Una sola fuente para la tabla «Asistencia de la semana» y para la lista de sesiones
 // no realizadas de «Requiere acción», para que las dos digan siempre lo mismo.
 import { athleteTrainingLogs, coachAthletes } from './coachAthletes.js';
-import { createTrainingHistory, demoCompletionStatus } from './trainingHistory.js';
-import { DAYS_OF_WEEK, sessionDate, today } from '../domain/calendar.js';
+import { createTrainingHistory } from './trainingHistory.js';
+import { createGroupHistory } from './groupHistory.js';
+import { sessionDate, today } from '../domain/calendar.js';
 
 /** Integrantes del grupo: tu propio registro (modo grupo) y los cuatro primeros atletas (sin el entrenador). */
 export const attendanceMembers = [
@@ -24,14 +25,11 @@ const statusColor = { completed: 'green', partial: 'yellow', missed: 'red' };
  */
 export function attendanceStatus(memberId, week, day, trainingLogs = {}) {
   if (sessionDate(week.number, day.day) > today()) return 'gray';
-  if (memberId === 'yo') {
-    const status = trainingLogs[`${week.number}-${day.day}`]?.completionStatus
-      || demoCompletionStatus(week.number, DAYS_OF_WEEK.indexOf(day.day));
-    return status === 'completed' ? 'green' : status === 'partial' ? 'yellow' : status === 'missed' ? 'red' : 'gray';
-  }
-  // Atletas: el mismo historial que muestra Preparaciones para ese atleta.
-  const entry = createTrainingHistory(athleteTrainingLogs(memberId, trainingLogs))
-    .find((item) => item.id === `${week.number}-${day.day}`);
+  // Tú: el historial del grupo (Inicio, Diario y Datos en Grupo). Atletas: el mismo que muestra Preparaciones.
+  const history = memberId === 'yo'
+    ? createGroupHistory([week], trainingLogs)
+    : createTrainingHistory(athleteTrainingLogs(memberId, trainingLogs));
+  const entry = history.find((item) => item.id === `${week.number}-${day.day}`);
   return statusColor[entry?.completionStatus] || 'gray';
 }
 

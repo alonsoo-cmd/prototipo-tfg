@@ -1,4 +1,5 @@
 import { hrColors, hrPercent, hrZone } from '../../domain/heartRate.js';
+import { format } from '../../utils/format.js';
 
 /**
  * % de la FC máxima de una actividad, coloreado de verde (bajo) a rojo (alto).
@@ -10,7 +11,7 @@ export default function HrPercent({ averageHr, fcMax, showZone = false }) {
   if (percent === null) return <span className="hr-percent empty" title="Sin FC media registrada">—</span>;
   const zone = hrZone(percent);
   const { color, background } = hrColors(percent);
-  return <span className="hr-percent" style={{ color, background }} title={`${averageHr} ppm de ${fcMax} ppm · ${zone.id} · ${zone.label}`}>
+  return <span className="hr-percent" style={{ color, background }} title={`${format(averageHr, 0)} ppm de ${format(fcMax, 0)} ppm · ${zone.id} · ${zone.label}`}>
     {percent} %{showZone && <small> · {zone.id} {zone.label}</small>}
   </span>;
 }

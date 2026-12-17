@@ -1,5 +1,4 @@
 import { useState, useMemo } from 'react';
-import { createTrainingHistory } from '../../data/trainingHistory.js';
 import { getWeekDateRange } from '../ui/WeekTimeline.jsx';
 import { wellbeingFields } from '../../domain/wellbeing.js';
 import { wellbeingColor } from '../../domain/intensity.js';
@@ -13,11 +12,10 @@ import Icon from '../ui/Icon.jsx';
 const monthFormatter = new Intl.DateTimeFormat('es-ES', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 
 
-export default function DiaryAveragesModal({ onClose, trainingLogs, coachWeeks, currentWeek, fcMax = 200 }) {
+/** `history`: el historial por rol de Diario (`historyForRole`), el mismo que usan Inicio y Datos. */
+export default function DiaryAveragesModal({ onClose, history, coachWeeks, currentWeek, fcMax = 200 }) {
   const [mode, setMode] = useState('weekly');
   const [selectedWeek, setSelectedWeek] = useState(currentWeek);
-
-  const history = useMemo(() => createTrainingHistory(trainingLogs, coachWeeks), [trainingLogs, coachWeeks]);
 
   const availableMonths = useMemo(() => {
     return [...new Set(history.map((r) => r.date.slice(0, 7)))].sort();
@@ -29,7 +27,7 @@ export default function DiaryAveragesModal({ onClose, trainingLogs, coachWeeks, 
       const index = availableMonths.indexOf(record.date.slice(0, 7));
       return index >= 0 ? index : 0;
     }
-    return 0;
+    return Math.max(0, availableMonths.length - 1); // semana futura sin registros (Grupo): el último mes con datos
   });
 
   const selectedMonth = availableMonths[selectedMonthIndex] || '';
@@ -137,7 +135,7 @@ export default function DiaryAveragesModal({ onClose, trainingLogs, coachWeeks, 
                 ))}
               </div>
               <div className="averages-wt-total is-hero">
-                Media WT total <InfoTip term="wt" />: <strong><span className="num">{fmt(averages.wellbeingTotalAvg, 1)}</span> <span className="unit">/ 50</span></strong>
+                Media WT total <InfoTip term="wt" />: <strong><span className="num">{fmt(averages.wellbeingTotalAvg, 1)}</span>{averages.wellbeingTotalAvg !== null && <> <span className="unit">/ 50</span></>}</strong>
               </div>
             </div>
           </div>
@@ -157,7 +155,8 @@ export default function DiaryAveragesModal({ onClose, trainingLogs, coachWeeks, 
 /* ── Sub-components ── */
 
 /** Media de una variable. `hero`: la protagonista de su bloque (4.7b), con la cifra en mono y la unidad aparte. */
-function AvgMetric({ label, value, unit, hero = false }) {
+function AvgMetric({ label, value, unit: valueUnit, hero = false }) {
+  const unit = value === '—' ? '' : valueUnit; // sin dato, sin unidad
   return (
     <div className={`avg-metric${hero ? ' is-hero' : ''}`}>
       <span className="avg-metric-label"><TermLabel>{label}</TermLabel></span>

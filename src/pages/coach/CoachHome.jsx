@@ -193,9 +193,10 @@ function GroupAttendancePanel({ currentWeek, trainingLogs, selectedWeek, setSele
                 <td style={{ padding: '12px 8px', borderBottom: '1px solid var(--line)', fontSize: 'var(--text-lg)' }}><b>{day.day}</b><br/><small style={{ color: 'var(--ink-soft)' }}>{day.type}</small></td>
                 {members.map(m => {
                   const status = attendanceStatus(m.id, currentWeek, day, trainingLogs);
+                  const label = status === 'gray' && day.type === 'Descanso' ? 'Descanso' : attendanceLabels[status];
                   return (
                     <td key={m.id} style={{ padding: '12px 8px', borderBottom: '1px solid var(--line)' }}>
-                      <div className={`attendance-cell ${status}`} role="img" aria-label={`${m.name}, ${day.day}: ${attendanceLabels[status]}`} title={attendanceLabels[status]}>
+                      <div className={`attendance-cell ${status}`} role="img" aria-label={`${m.name}, ${day.day}: ${label}`} title={label}>
                         <span aria-hidden="true">{attendanceGlyphs[status]}</span>
                       </div>
                     </td>

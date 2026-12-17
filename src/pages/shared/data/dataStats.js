@@ -9,6 +9,7 @@ export function summarize(records, label, key) {
   const hrvValues = records.map((record) => record.hrv).filter(Number.isFinite);
   const restingHrValues = records.map((record) => record.restingHr).filter(Number.isFinite);
   const averageHrValues = records.map((record) => record.averageHr).filter((value) => Number.isFinite(value) && value > 0);
+  const rpeValues = records.map((record) => record.rpe).filter((value) => Number.isFinite(value) && value > 0);
   return {
     key,
     label,
@@ -21,6 +22,7 @@ export function summarize(records, label, key) {
     wellbeingTotal: wellnessValues.length ? wellnessValues.reduce((sum, value) => sum + value, 0) / wellnessValues.length : null,
     hrv: hrvValues.length ? hrvValues.reduce((sum, value) => sum + value, 0) / hrvValues.length : null,
     averageHr: averageHrValues.length ? averageHrValues.reduce((sum, value) => sum + value, 0) / averageHrValues.length : null,
+    rpe: rpeValues.length ? rpeValues.reduce((sum, value) => sum + value, 0) / rpeValues.length : null,
     restingHr: restingHrValues.length ? restingHrValues.reduce((sum, value) => sum + value, 0) / restingHrValues.length : null,
   };
 }
@@ -29,12 +31,14 @@ export function toDateKey(date) {
   return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, '0')}-${String(date.getUTCDate()).padStart(2, '0')}`;
 }
 
+/** Sesiones por tipo. El descanso no es un entrenamiento: ni se cuenta ni entra en el porcentaje. */
 export function summarizeTypes(records) {
-  const groups = groupBy(records, (record) => record.type);
+  const trained = records.filter((record) => !record.isRest);
+  const groups = groupBy(trained, (record) => record.type);
   return [...groups.entries()].map(([name, sessions]) => ({
     name,
     count: sessions.length,
-    percent: records.length ? Math.round(sessions.length / records.length * 100) : 0,
+    percent: Math.round(sessions.length / trained.length * 100),
   })).sort((a, b) => b.count - a.count);
 }
 

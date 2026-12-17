@@ -79,6 +79,26 @@ export function demoCompletionStatus(week, dayIndex) {
   return 'completed';
 }
 
+/** Parte de la sesión que se hizo según su estado (regla de la 1.4): nada si no se realizó, el 55 % si quedó a medias. */
+export function completedShare(completionStatus) {
+  return completionStatus === 'missed' ? 0 : completionStatus === 'partial' ? 0.55 : 1;
+}
+
+/** Variación determinista (misma demo en cada carga) que cambia con la semana y el día: de 0 a `amplitude`. */
+function jitter(week, dayIndex, amplitude, salt = 0) {
+  return (week * 31 + dayIndex * 17 + salt * 7) % (amplitude + 1);
+}
+
+/** RPE y FC media (ppm) de ejemplo de una sesión hecha, según su tipo (las claves de `heartRate` y `rpeRange`). */
+export function sampleEffort(type, week, dayIndex) {
+  const [rpeBase, rpeSpread] = rpeRange[type];
+  const [hrBase, hrSpread] = heartRate[type];
+  return {
+    rpe: Math.min(10, rpeBase + jitter(week, dayIndex, rpeSpread - 1, 3) + (week === 12 && type === 'Competición' ? 1 : 0)),
+    averageHr: hrBase + jitter(week, dayIndex, hrSpread, 5),
+  };
+}
+
 /**
  * Genera el historial de 12 semanas. Los registros reales de `trainingLogs`
  * sustituyen a los valores de ejemplo y la fase sale del plan (`weeks`) si se pasa.
@@ -92,8 +112,6 @@ export function createTrainingHistory(trainingLogs = {}, weeks = []) {
       const date = sessionDateKey(preparationWeek, dayIndex);
       const type = historyWorkoutType(preparationWeek, dayIndex);
       const competition = type === 'Competición' ? competitions[preparationWeek] : null;
-      // Variación determinista (misma demo en cada carga) que cambia con la semana y el día.
-      const jitter = (amplitude, salt = 0) => ((preparationWeek * 31 + dayIndex * 17 + salt * 7) % (amplitude + 1));
       const plannedDistance = competition ? competition.distance : round(weeklyTotal * dayWeights[dayIndex]);
       const plannedMinutes = Math.round(plannedDistance * sessionPace[type]);
       const demoLog = trainingLogs[`${preparationWeek}-${day}`];
@@ -104,7 +122,7 @@ export function createTrainingHistory(trainingLogs = {}, weeks = []) {
       if (demoLog?.completionStatus) completionStatus = demoLog.completionStatus;
       else if (isPast) completionStatus = demoCompletionStatus(preparationWeek, dayIndex);
       else completionStatus = 'unreported';
-      const done = completionStatus === 'missed' ? 0 : completionStatus === 'partial' ? 0.55 : 1;
+      const done = completedShare(completionStatus);
 
       const distance = valueOrDemo(demoLog?.distance, round(plannedDistance * done));
       const minutes = valueOrDemo(demoLog?.minutes, Math.round(plannedMinutes * done));
@@ -123,11 +141,8 @@ export function createTrainingHistory(trainingLogs = {}, weeks = []) {
             ? 'No realizado'
             : 'Planificado';
 
-      const [rpeBase, rpeSpread] = rpeRange[type];
-      const sampleRpe = completionStatus === 'missed' ? 0 : Math.min(10, rpeBase + jitter(rpeSpread - 1, 3) + (preparationWeek === 12 && competition ? 1 : 0));
-      const rpe = demoLog?.rpe ? Number(demoLog.rpe) : sampleRpe;
-      const [hrBase, hrSpread] = heartRate[type];
-      const sampleHr = completionStatus === 'missed' ? 0 : hrBase + jitter(hrSpread, 5);
+      const sample = completionStatus === 'missed' ? { rpe: 0, averageHr: 0 } : sampleEffort(type, preparationWeek, dayIndex);
+      const rpe = demoLog?.rpe ? Number(demoLog.rpe) : sample.rpe;
       const notesPool = completionStatus === 'missed' ? missedNotes : completionStatus === 'partial' ? partialNotes : sampleNotes[type];
       const sampleNote = competition && completionStatus === 'completed'
         ? `${competition.description}: ${sampleNotes['Competición'][preparationWeek % 2].toLocaleLowerCase('es-ES')}`
@@ -148,7 +163,7 @@ export function createTrainingHistory(trainingLogs = {}, weeks = []) {
         minutes: numberValue(minutes),
         speed: demoLog?.speed || (isCycling ? (demoLog?.pace || formatSpeed(minutes, distance)) : ''),
         pace: isCycling ? '' : (demoLog?.pace || formatPace(minutes, distance)),
-        averageHr: numberValue(demoLog?.averageHr || sampleHr),
+        averageHr: numberValue(demoLog?.averageHr || sample.averageHr),
         restingHr: numberValue(demoLog?.restingHr || 48 + ((preparationWeek + dayIndex) % 8)),
         hrv: numberValue(demoLog?.hrv || 52 + ((preparationWeek * 4 + dayIndex * 3) % 24)),
         rpe,
@@ -182,7 +197,7 @@ function round(value) {
   return Math.round(value * 10) / 10;
 }
 
-function formatPace(minutes, distance) {
+export function formatPace(minutes, distance) {
   if (!distance) return '—';
   const totalSeconds = Math.round((minutes / distance) * 60);
   return `${Math.floor(totalSeconds / 60)}:${String(totalSeconds % 60).padStart(2, '0')}`;

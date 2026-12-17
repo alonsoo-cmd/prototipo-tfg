@@ -1,12 +1,12 @@
 import { PanelHeading } from './DataPanels.jsx';
-import { ExternalLoadChart, InternalLoadChart, sessionChartColor } from './LoadCharts.jsx';
+import { EmptyChart, ExternalLoadChart, InternalLoadChart, sessionChartColor } from './LoadCharts.jsx';
 import { intensityColor } from '../../../domain/intensity.js';
 
 export function ChartsSection({ role, weeklyRows, typeBreakdown, zoneTotals, denseTrend, rollingLoad, onSession }) {
   return (
     <div className="data-section charts-section">
       <div className="chart-grid">
-        <InternalLoadChart data={denseTrend} onSession={onSession} />
+        <InternalLoadChart data={denseTrend} role={role} onSession={onSession} />
       </div>
       <div className="chart-grid two-charts">
         <TypeBreakdown data={typeBreakdown} />
@@ -41,16 +41,19 @@ function ZoneBreakdown({ totals }) {
   const colors = [0.1, 0.35, 0.65, 0.9].map((position) => intensityColor(position, 'solid'));
   const labels = ['Zona 1 · Suave', 'Zona 2 · Aeróbica', 'Zona 3 · Umbral', 'Zona 4 · Alta intensidad'];
   const grandTotal = totals.reduce((sum, value) => sum + value, 0);
+  const title = 'Tiempo en zonas de entrenamiento';
+  const description = 'Distribución estimada a partir del tipo de sesión';
+  if (!grandTotal) return <EmptyChart title={title} description={description} />;
   return (
     <section className="panel chart-card">
-      <PanelHeading title="Tiempo en zonas de entrenamiento" description="Distribución estimada a partir del tipo de sesión" />
+      <PanelHeading title={title} description={description} />
       <div className="zone-stack" aria-label="Distribución de tiempo por zonas">
-        {totals.map((value, index) => <span key={index} style={{ width: `${grandTotal ? value / grandTotal * 100 : 0}%`, background: colors[index] }} title={`${labels[index]}: ${value} min`} />)}
+        {totals.map((value, index) => <span key={index} style={{ width: `${value / grandTotal * 100}%`, background: colors[index] }} title={`${labels[index]}: ${value} min`} />)}
       </div>
       <div className="zone-legend-head"><span /><span>Tiempo</span><span>Tiempo %</span></div>
       <div className="zone-legend">
         {totals.map((value, index) => {
-          const percentage = grandTotal ? Math.round((value / grandTotal) * 100) : 0;
+          const percentage = Math.round((value / grandTotal) * 100);
           return (
             <div key={labels[index]}>
               <span><i style={{ background: colors[index] }} />{labels[index]}</span>

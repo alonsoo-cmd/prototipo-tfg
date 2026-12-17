@@ -81,7 +81,7 @@ export default function Diary({
         <Stat label="Kilómetros" value={formatNumber(stats.kilometers, 1)} unit="km" hero />
         <Stat label="Minutos" value={formatNumber(stats.minutes)} unit="min" />
         <Stat label="% FC máx medio" value={<HrPercent averageHr={averageHr} fcMax={fcMax} />} />
-        <Stat label="Media WT diaria" value={stats.averageWt === null ? '—' : formatNumber(stats.averageWt, 1)} unit="/ 50" />
+        <Stat label="Media WT diaria" value={stats.averageWt === null ? '—' : formatNumber(stats.averageWt, 1)} unit={stats.averageWt === null ? '' : '/ 50'} />
       </section>
 
       <div className="week-control">
@@ -96,6 +96,7 @@ export default function Diary({
           <div className="week-grid">
             {weekSessions.map((session) => {
               const isFuture = sessionDate(week, session.day) > today();
+              const isRest = !session.type || session.type === 'Descanso';
 
               const logEntry = trainingLogs[logKey(week, session.day)];
               const status = logEntry?.completionStatus;
@@ -152,9 +153,9 @@ export default function Diary({
                           }
                         }));
                       }}
-                      title={isFuture ? "No puedes registrar asistencia de días futuros" : "Marcar asistencia"}
-                      disabled={isFuture}
-                      style={{ opacity: isFuture ? 0.5 : 1, cursor: isFuture ? 'not-allowed' : 'pointer' }}
+                      title={isRest ? 'Día de descanso: no hay asistencia que marcar' : isFuture ? "No puedes registrar asistencia de días futuros" : "Marcar asistencia"}
+                      disabled={isFuture || isRest}
+                      style={{ opacity: isFuture || isRest ? 0.5 : 1, cursor: isFuture || isRest ? 'not-allowed' : 'pointer' }}
                     >
                       <span aria-hidden="true">{icon}</span>
                       <span>{label}</span>
@@ -187,7 +188,7 @@ export default function Diary({
       {showAverages && (
         <DiaryAveragesModal
           onClose={() => setShowAverages(false)}
-          trainingLogs={trainingLogs}
+          history={history}
           coachWeeks={coachWeeks}
           currentWeek={week}
           fcMax={fcMax}

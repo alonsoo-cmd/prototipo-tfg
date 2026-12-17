@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react';
-import { createTrainingHistory } from '../../data/trainingHistory.js';
-import { createGroupHistory } from '../../data/groupHistory.js';
+import { historyForRole } from '../../data/groupHistory.js';
 import { capitalize, createRollingLoad, groupBy, matchesPeriod, monthFormatter, summarize, summarizeTypes, summarizeZones } from './data/dataStats.js';
 import { DataSection } from './data/DataSection.jsx';
 import { ChartsSection } from './data/ChartsSection.jsx';
@@ -13,11 +12,7 @@ export default function DataPage({ trainingLogs = {}, setTrainingLogs, onSession
   const [period, setPeriod] = useState('last30');
   const [phase, setPhase] = useState('all');
   
-  const history = useMemo(() => (
-    role === 'grupo' && coachWeeks.length > 0
-      ? createGroupHistory(coachWeeks, trainingLogs)
-      : createTrainingHistory(trainingLogs, coachWeeks)
-  ), [trainingLogs, role, coachWeeks]);
+  const history = useMemo(() => historyForRole(role, trainingLogs, coachWeeks), [trainingLogs, role, coachWeeks]);
   const phaseFilterOptions = [...new Set(history.map((record) => record.phase).filter(Boolean))];
 
   const availableMonths = [...new Set(history.map((record) => record.date.slice(0, 7)))].sort();
@@ -43,6 +38,8 @@ export default function DataPage({ trainingLogs = {}, setTrainingLogs, onSession
       const [year, month] = period.split('-').map(Number);
       startDate = new Date(Date.UTC(year, month - 1, 1));
       endDate = new Date(Date.UTC(year, month, 0));
+      // El historial del grupo llega hasta hoy: las gráficas del mes, también.
+      if (role === 'grupo' && endDate > today()) endDate = today();
     }
     const days = [];
     let current = new Date(startDate);
@@ -53,7 +50,7 @@ export default function DataPage({ trainingLogs = {}, setTrainingLogs, onSession
       current.setUTCDate(current.getUTCDate() + 1);
     }
     return days;
-  }, [period, dailyRows]);
+  }, [period, dailyRows, role]);
 
   const recentSevenDays = dailyRows.slice(0, 7).reverse();
   const chartWeeks = weeklyRows;

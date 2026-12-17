@@ -94,7 +94,29 @@ function labelWidth(text) {
 
 const isEventType = (type) => type === 'Competición' || type?.includes('Test');
 
-export function InternalLoadChart({ data, onSession }) {
+/** Panel de una gráfica sin nada que dibujar en el periodo y la fase elegidos. */
+export function EmptyChart({ title, description }) {
+  return (
+    <section className="panel chart-card">
+      <PanelHeading title={title} description={description} />
+      <p className="empty-chart">No hay sesiones registradas en este periodo y fase.</p>
+    </section>
+  );
+}
+
+// Qué pintan las barras de «Carga interna»: el bienestar (WT) o, en Grupo, que no lo registra, el RPE de la sesión.
+const INTERNAL_METRICS = {
+  wellbeing: { key: 'wellbeingTotal', max: 50, ticks: [0, 0.25, 0.5, 0.75, 1], description: 'Respuesta fisiológica y subjetiva al entrenamiento' },
+  rpe: { key: 'rpe', max: 10, ticks: [0, 0.2, 0.4, 0.6, 0.8, 1], description: 'Esfuerzo percibido (RPE, de 0 a 10) de cada sesión. El grupo no registra bienestar, HRV ni FCR.' },
+};
+
+export function InternalLoadChart({ data, role, onSession }) {
+  const metric = role === 'grupo' ? INTERNAL_METRICS.rpe : INTERNAL_METRICS.wellbeing;
+  if (!data.some((day) => day[metric.key] || day.hrv || day.restingHr)) return <EmptyChart title="Carga interna" description={metric.description} />;
+  return <InternalLoadPlot data={data} metric={metric} onSession={onSession} />;
+}
+
+function InternalLoadPlot({ data, metric, onSession }) {
   const [hoveredIndex, setHoveredIndex] = useState(null);
   const padding = { top: 26, right: 12, bottom: 28, left: 30 };
   const { scrollRef, frameWidth, width, overflows } = useChartFrame(padding.left + padding.right + data.length * MIN_DAY_STEP);
@@ -107,13 +129,13 @@ export function InternalLoadChart({ data, onSession }) {
   const barWidth = Math.min(28, Math.max(6, dx * 0.6));
   const dotRadius = Math.min(4, Math.max(2.5, dx * 0.3));
 
-  const maxWT = 50;
   const maxLine = 120;
   const minLine = 30;
 
   const points = data.map((d, i) => {
     const x = padding.left + i * dx + dx / 2;
-    const yWT = plotBottom - ((d.wellbeingTotal || 0) / maxWT) * plotHeight;
+    const barValue = d[metric.key] || 0;
+    const yBar = plotBottom - (barValue / metric.max) * plotHeight;
     const yHrv = d.hrv ? plotBottom - ((d.hrv - minLine) / (maxLine - minLine)) * plotHeight : null;
     const yFcr = d.restingHr ? plotBottom - ((d.restingHr - minLine) / (maxLine - minLine)) * plotHeight : null;
 
@@ -123,11 +145,11 @@ export function InternalLoadChart({ data, onSession }) {
       const type = d.records.find(r => r.type && r.type !== 'Descanso')?.type || d.records[0]?.type;
       barType = type || null;
       barColor = sessionChartColor(type);
-    } else if (d.wellbeingTotal) {
+    } else if (barValue) {
       barColor = 'var(--ink-t20)';
     }
 
-    return { ...d, x, yWT, yHrv, yFcr, barColor, barType };
+    return { ...d, x, barValue, yBar, yHrv, yFcr, barColor, barType };
   });
 
   const hrvPath = points.filter(p => p.yHrv !== null).map((p, i) => `${i===0?'M':'L'} ${p.x} ${p.yHrv}`).join(' ');
@@ -136,7 +158,7 @@ export function InternalLoadChart({ data, onSession }) {
   // Borde superior de lo dibujado (líneas HRV/FCR y barras) entre dos x, para rotular por encima sin cruces.
   const topBetween = (left, right) => Math.min(plotBottom, ...points.flatMap((p, i) => {
     const tops = [];
-    if (p.wellbeingTotal && p.x + barWidth / 2 >= left && p.x - barWidth / 2 <= right) tops.push(p.yWT);
+    if (p.barValue && p.x + barWidth / 2 >= left && p.x - barWidth / 2 <= right) tops.push(p.yBar);
     // Los tramos de línea llegan hasta el día anterior y el siguiente.
     const from = points[i - 1]?.x ?? p.x;
     const to = points[i + 1]?.x ?? p.x;
@@ -166,7 +188,7 @@ export function InternalLoadChart({ data, onSession }) {
     if (!entry) legend.push({ color, names: [name] });
     else if (!entry.names.includes(name)) entry.names.push(name);
   };
-  points.forEach((p) => { if (p.wellbeingTotal) addToLegend(p.barColor, p.barType || 'Sin sesión registrada'); });
+  points.forEach((p) => { if (p.barValue) addToLegend(p.barColor, p.barType || 'Sin sesión registrada'); });
   events.forEach((event) => addToLegend(event.color, event.type));
 
   const hoveredDay = hoveredIndex === null ? null : points[hoveredIndex];
@@ -174,21 +196,21 @@ export function InternalLoadChart({ data, onSession }) {
 
   return (
     <section className="panel chart-card internal-load-chart">
-      <PanelHeading title="Carga interna" description="Respuesta fisiológica y subjetiva al entrenamiento" />
+      <PanelHeading title="Carga interna" description={metric.description} />
       <div className="chart-frame">
         <div className="chart-scroll" ref={scrollRef} onScroll={() => setHoveredIndex(null)} {...scrollRegion(overflows, 'Gráfica de carga interna')}>
           {frameWidth > 0 && (
           <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} className="line-chart">
-            {[0, 0.25, 0.5, 0.75, 1].map(pct => {
+            {metric.ticks.map(pct => {
                const y = padding.top + plotHeight * pct;
                return <g key={pct}>
                  <line x1={padding.left} x2={width - padding.right} y1={y} y2={y} className="chart-gridline" />
-                 <text x={padding.left - 6} y={y} dominantBaseline="middle" textAnchor="end" className="chart-y-label">{Math.round(maxWT - pct * maxWT)}</text>
+                 <text x={padding.left - 6} y={y} dominantBaseline="middle" textAnchor="end" className="chart-y-label">{Math.round(metric.max - pct * metric.max)}</text>
                </g>
             })}
 
-            {points.map((p, i) => p.wellbeingTotal ? (
-              <rect key={`bar-${i}`} x={p.x - barWidth/2} y={p.yWT} width={barWidth} height={Math.max(0, plotBottom - p.yWT)} fill={p.barColor} rx={Math.min(3, barWidth / 2)} opacity={0.85} />
+            {points.map((p, i) => p.barValue ? (
+              <rect key={`bar-${i}`} x={p.x - barWidth/2} y={p.yBar} width={barWidth} height={Math.max(0, plotBottom - p.yBar)} fill={p.barColor} rx={Math.min(3, barWidth / 2)} opacity={0.85} />
             ) : null)}
 
             {hrvPath && <path d={hrvPath} fill="none" stroke="var(--ink)" strokeWidth="2.5" strokeLinejoin="round" />}
@@ -229,8 +251,8 @@ export function InternalLoadChart({ data, onSession }) {
                 <span style={{ fontSize: 'var(--text-xs)', color: 'var(--nav-ink-t60)' }}>{r.distance ? `${format(r.distance)} km · ` : ''}{r.minutes ? `${format(r.minutes)} min` : ''}</span>
               </div>
             ))}
-            {hoveredDay.wellbeingTotal > 0 && <div style={{ marginTop: 8, paddingTop: 8, borderTop: '1px solid var(--nav-bg-t90)', fontSize: 'var(--text-xs)', color: 'var(--nav-ink)' }}>
-              WT: <b>{format(Math.round(hoveredDay.wellbeingTotal))}</b> · HRV: <b>{hoveredDay.hrv ? format(Math.round(hoveredDay.hrv)) : '—'}</b> · FCR: <b>{hoveredDay.restingHr ? format(Math.round(hoveredDay.restingHr)) : '—'}</b>
+            {hoveredDay.barValue > 0 && <div style={{ marginTop: 8, paddingTop: 8, borderTop: '1px solid var(--nav-bg-t90)', fontSize: 'var(--text-xs)', color: 'var(--nav-ink)' }}>
+              {metric.key === 'rpe' ? <>RPE: <b>{format(hoveredDay.rpe)}</b> · FC media: <b>{hoveredDay.averageHr ? `${format(Math.round(hoveredDay.averageHr))} ppm` : '—'}</b></> : <>WT: <b>{format(Math.round(hoveredDay.wellbeingTotal))}</b> · HRV: <b>{hoveredDay.hrv ? format(Math.round(hoveredDay.hrv)) : '—'}</b> · FCR: <b>{hoveredDay.restingHr ? format(Math.round(hoveredDay.restingHr)) : '—'}</b></>}
             </div>}
             <div className="with-icon" style={{ marginTop: 8, color: 'var(--nav-ink)', fontSize: 'var(--text-xs)', fontWeight: 500 }}>Clic para ver detalles <Icon icon={ArrowUpRight} size={12} /></div>
           </div>
@@ -238,14 +260,23 @@ export function InternalLoadChart({ data, onSession }) {
       </div>
       <div className="chart-legend">
         {legend.map(({ color, names }) => <span key={color}><Swatch color={color} />{names.join(' · ')}</span>)}
-        <span><i style={{ background: 'var(--ink)', borderRadius: '50%' }} />HRV</span>
-        <span><i style={{ background: 'var(--ink-soft)', borderRadius: '50%' }} />FCR</span>
+        {hrvPath && <span><i style={{ background: 'var(--ink)', borderRadius: '50%' }} />HRV</span>}
+        {fcrPath && <span><i style={{ background: 'var(--ink-soft)', borderRadius: '50%' }} />FCR</span>}
       </div>
     </section>
   );
 }
 
+const EXTERNAL_DESCRIPTION = 'Evolución superpuesta para ver eficiencia (divergencia entre volumen y tiempo)';
+
 export function ExternalLoadChart({ data }) {
+  // Sin sesiones en el periodo no se dibuja: los primeros días solo arrastrarían las de antes.
+  const hasSessions = data.some((day) => day.records?.some((record) => !record.isRest));
+  if (!hasSessions || !data.some((day) => day.rollingDistance || day.rollingMinutes)) return <EmptyChart title="Carga externa acumulada" description={EXTERNAL_DESCRIPTION} />;
+  return <ExternalLoadPlot data={data} />;
+}
+
+function ExternalLoadPlot({ data }) {
   const [hoveredIndex, setHoveredIndex] = useState(null);
   const padding = { top: 16, right: 38, bottom: 28, left: 34 };
   const { scrollRef, frameWidth, width, overflows } = useChartFrame(padding.left + padding.right + data.length * MIN_DAY_STEP);
@@ -278,7 +309,7 @@ export function ExternalLoadChart({ data }) {
 
   return (
     <section className="panel chart-card external-load-chart">
-      <PanelHeading title="Carga externa acumulada" description="Evolución superpuesta para ver eficiencia (divergencia entre volumen y tiempo)" />
+      <PanelHeading title="Carga externa acumulada" description={EXTERNAL_DESCRIPTION} />
       <div className="chart-frame">
         <div className="chart-scroll" ref={scrollRef} onScroll={() => setHoveredIndex(null)} {...scrollRegion(overflows, 'Gráfica de carga externa')}>
           {frameWidth > 0 && (

@@ -12,6 +12,7 @@ import { todayKey } from '../../../domain/calendar.js';
 
 export function DataSection({ records, recentSevenDays, onSession, setTrainingLogs, fcMax = 200 }) {
   const [viewMode, setViewMode] = useState('table');
+  const sessionCount = records.filter((record) => !record.isRest).length; // los descansos no son sesiones
   const monthGroups = [...groupBy(records, (record) => record.date.slice(0, 7)).entries()]
     .sort(([monthA], [monthB]) => monthB.localeCompare(monthA));
 
@@ -19,7 +20,7 @@ export function DataSection({ records, recentSevenDays, onSession, setTrainingLo
     <div className="data-section">
       <section className="panel data-table-panel">
         <div className="panel-header-with-actions">
-          <PanelHeading title="Detalle de entrenamientos" description={`${records.length} sesiones dentro del periodo y fase seleccionados`} />
+          <PanelHeading title="Detalle de entrenamientos" description={`${sessionCount} sesiones dentro del periodo y fase seleccionados`} />
           <div className="view-mode-toggle" role="tablist" aria-label="Modo de visualización de entrenamientos">
             <button
               type="button"
@@ -155,8 +156,9 @@ function DetailedTrainingTable({ records, onSession, setTrainingLogs, fcMax = 20
             const validRpe = weekRecords.map((r) => Number(r.rpe)).filter((v) => Number.isFinite(v) && v > 0);
             const avgRpe = validRpe.length ? (validRpe.reduce((a, b) => a + b, 0) / validRpe.length) : null;
             const validHr = weekRecords.map((r) => Number(r.averageHr)).filter((v) => Number.isFinite(v) && v > 0);
-            const avgHr = validHr.length ? Math.round(validHr.reduce((a, b) => a + b, 0) / validHr.length) : null;
+            const avgHr = validHr.length ? validHr.reduce((a, b) => a + b, 0) / validHr.length : null;
             const completedCount = weekRecords.filter((r) => (r.completionStatus || r.status) === 'completed' || r.status === 'Completado').length;
+            const sessionCount = weekRecords.filter((r) => !r.isRest).length;
             const phaseName = weekRecords[0]?.phase || '';
             const weekRange = getWeekDateRange(Number(weekNum));
 
@@ -169,7 +171,7 @@ function DetailedTrainingTable({ records, onSession, setTrainingLogs, fcMax = 20
                       <span className="phase-chip">{phaseName}</span>
                       <span className="week-range-text">· {weekRange}</span>
                       <span className="week-completion-pill">
-                        {completedCount} de {weekRecords.length} completados
+                        {completedCount} de {sessionCount} completados
                       </span>
                     </div>
                   </td>
@@ -217,7 +219,7 @@ function DetailedTrainingTable({ records, onSession, setTrainingLogs, fcMax = 20
                         <StatusSemaphor
                           status={compStatus}
                           label={statusLabel}
-                          onClick={setTrainingLogs ? toggleStatus : undefined}
+                          onClick={setTrainingLogs && !record.isRest ? toggleStatus : undefined}
                         />
                       </td>
                       <td>
@@ -268,13 +270,13 @@ function DetailedTrainingTable({ records, onSession, setTrainingLogs, fcMax = 20
                     {avgRpe ? <small>Media: {format(avgRpe, 1)}</small> : '—'}
                   </td>
                   <td className="num-col">
-                    {avgHr ? <small>Media: {avgHr} ppm</small> : '—'}
+                    {avgHr ? <small>Media: {format(avgHr, 0)} ppm</small> : '—'}
                   </td>
                   <td className="num-col">
                     <HrPercent averageHr={avgHr} fcMax={fcMax} />
                   </td>
                   <td>
-                    <small className="muted">{completedCount}/{weekRecords.length} sesiones completadas</small>
+                    <small className="muted">{completedCount}/{sessionCount} sesiones completadas</small>
                   </td>
                 </tr>
               </Fragment>
