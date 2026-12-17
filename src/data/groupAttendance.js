@@ -4,7 +4,8 @@
 import { coachAthletes } from './coachAthletes.js';
 import { athleteHistory } from './trainingHistory.js';
 import { createGroupHistory } from './groupHistory.js';
-import { sessionDate, today } from '../domain/calendar.js';
+import { logKey } from '../domain/training.js';
+import { DAYS_OF_WEEK, sessionDate, today } from '../domain/calendar.js';
 
 /** Integrantes del grupo: tu propio registro (modo grupo) y los cuatro primeros atletas (sin el entrenador). */
 export const attendanceMembers = [
@@ -12,9 +13,16 @@ export const attendanceMembers = [
   ...coachAthletes.filter((athlete) => !athlete.isCoach).slice(0, 4).map(({ id, name, initials }) => ({ id, name, initials })),
 ];
 
-/** Días de la semana con sesión planificada (los que salen en la tabla). */
-export function plannedDays(week) {
-  return week?.days ? week.days.filter((day) => day.type) : [];
+/** Sesión de un integrante en un día según su plan (`plans`, por id); «Tú» sigue el de Lucía, el del grupo. */
+export function memberDay(memberId, plans, weekNumber, dayName) {
+  return memberPlan(memberId, plans).find((week) => week.number === weekNumber)?.days.find((day) => day.day === dayName);
+}
+
+const memberPlan = (memberId, plans) => plans[memberId === 'yo' ? 'lucia' : memberId] || [];
+
+/** Días de la semana con sesión planificada para alguien (los que salen en la tabla), en orden. */
+export function plannedDays(plans, weekNumber) {
+  return DAYS_OF_WEEK.filter((day) => attendanceMembers.some((member) => memberDay(member.id, plans, weekNumber, day)?.type));
 }
 
 const statusColor = { completed: 'green', partial: 'yellow', missed: 'red' };
@@ -23,20 +31,21 @@ const statusColor = { completed: 'green', partial: 'yellow', missed: 'red' };
  * Estado de un integrante en un día de la semana: green (completado), yellow (a medias),
  * red (no realizado) o gray (pendiente: el día aún no ha llegado o no hay dato).
  */
-export function attendanceStatus(memberId, week, day, trainingLogs = {}) {
-  if (sessionDate(week.number, day.day) > today()) return 'gray';
+export function attendanceStatus(memberId, plans, weekNumber, day, trainingLogs = {}) {
+  if (sessionDate(weekNumber, day) > today()) return 'gray';
   // Tú: el historial del grupo (Inicio, Diario y Datos en Grupo). Atletas: el mismo que muestra Preparaciones.
+  const weeks = memberPlan(memberId, plans).filter((week) => week.number === weekNumber);
   const history = memberId === 'yo'
-    ? createGroupHistory([week], trainingLogs)
-    : athleteHistory(memberId, trainingLogs);
-  const entry = history.find((item) => item.id === `${week.number}-${day.day}`);
+    ? createGroupHistory(weeks, trainingLogs)
+    : athleteHistory(memberId, trainingLogs, weeks);
+  const entry = history.find((item) => item.id === logKey(weekNumber, day));
   return statusColor[entry?.completionStatus] || 'gray';
 }
 
 /** Integrantes con alguna sesión no realizada (✕) en la semana, con los días en orden. */
-export function missedSessions(week, trainingLogs = {}) {
-  const days = plannedDays(week);
+export function missedSessions(plans, weekNumber, trainingLogs = {}) {
+  const days = plannedDays(plans, weekNumber);
   return attendanceMembers
-    .map((member) => ({ ...member, days: days.filter((day) => attendanceStatus(member.id, week, day, trainingLogs) === 'red').map((day) => day.day) }))
+    .map((member) => ({ ...member, days: days.filter((day) => attendanceStatus(member.id, plans, weekNumber, day, trainingLogs) === 'red') }))
     .filter((member) => member.days.length > 0);
 }

@@ -1,11 +1,13 @@
 // `demoLogs`: registros de ejemplo propios del atleta (clave «semana-día»). Solo llevan el estado; los km y
-// minutos salen de su historial (0 si no se hizo, 55 % si a medias, regla de la 1.4). Ver athleteHistory.
+// minutos salen de su plan (0 si no se hizo, 55 % si a medias, regla de la 1.4). `salt`: variación de ejemplo
+// propia de su historial (Alex usa 0 y el grupo 3); sin repetir el resto de dividir entre 7, que fija los ½ y ✕. Ver athleteHistory. `duration` cuenta desde el lunes 14 sep
+// hasta la semana de su carrera, como los planes de trainingPlans.js.
 export const coachAthletes = [
-  { id: 'lucia', fcMax: 194, initials: 'LF', name: 'Lucía Fernández', goal: 'Media maratón · Madrid', eventDate: '6 dic 2026', distance: 'Media maratón', duration: '12 semanas' },
-  { id: 'diego', fcMax: 188, initials: 'DM', name: 'Diego Morales', goal: '10K · Valencia', eventDate: '15 nov 2026', distance: '10 km', duration: '10 semanas', demoLogs: { '8-Lunes': { completionStatus: 'missed' } } },
-  { id: 'sara', fcMax: 196, initials: 'SR', name: 'Sara Ruiz', goal: '5K · Alcalá', eventDate: '22 nov 2026', distance: '5 km', duration: '8 semanas', demoLogs: { '8-Martes': { completionStatus: 'missed' }, '8-Miércoles': { completionStatus: 'partial' } } },
-  { id: 'javier', fcMax: 182, initials: 'JM', name: 'Javier Martín', goal: 'Maratón · Sevilla', eventDate: '21 feb 2027', distance: 'Maratón', duration: '16 semanas', demoLogs: { '8-Lunes': { completionStatus: 'partial' } } },
-  { id: 'ana', fcMax: 190, initials: 'AG', name: 'Ana Gómez', goal: 'Media maratón · Málaga', eventDate: '8 mar 2027', distance: 'Media maratón', duration: '12 semanas' },
+  { id: 'lucia', salt: 1, fcMax: 194, initials: 'LF', name: 'Lucía Fernández', goal: 'Media maratón · Madrid', eventDate: '6 dic 2026', distance: 'Media maratón', duration: '12 semanas' },
+  { id: 'diego', salt: 2, fcMax: 188, initials: 'DM', name: 'Diego Morales', goal: '10K · Valencia', eventDate: '15 nov 2026', distance: '10 km', duration: '9 semanas', demoLogs: { '8-Lunes': { completionStatus: 'missed' } } },
+  { id: 'sara', salt: 5, fcMax: 196, initials: 'SR', name: 'Sara Ruiz', goal: '5K · Alcalá', eventDate: '22 nov 2026', distance: '5 km', duration: '10 semanas', demoLogs: { '8-Martes': { completionStatus: 'missed' }, '8-Miércoles': { completionStatus: 'partial' } } },
+  { id: 'javier', salt: 6, fcMax: 182, initials: 'JM', name: 'Javier Martín', goal: 'Maratón · Sevilla', eventDate: '21 feb 2027', distance: 'Maratón', duration: '23 semanas', demoLogs: { '8-Lunes': { completionStatus: 'partial' } } },
+  { id: 'ana', salt: 4, fcMax: 190, initials: 'AG', name: 'Ana Gómez', goal: 'Media maratón · Málaga', eventDate: '7 mar 2027', distance: 'Media maratón', duration: '25 semanas' },
   { id: 'coach', fcMax: 200, initials: 'AM', name: 'Alex Martín', goal: 'Mi preparación', eventDate: '6 dic 2026', distance: 'Media maratón', duration: '12 semanas', isCoach: true },
 ];
 

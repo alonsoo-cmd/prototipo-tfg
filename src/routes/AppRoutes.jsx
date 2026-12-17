@@ -12,7 +12,7 @@ import Dashboard from '../pages/shared/Dashboard.jsx';
 export default function AppRoutes({ state }) {
   const {
     role, page, week, setWeek, go, openSession, setModal, focusAthleteId, setFocusAthleteId, setRequestCoach,
-    trainingLogs, setTrainingLogs, coachWeeks, setCoachWeeks, ownWeeks, setOwnWeeks, planWeeks,
+    trainingLogs, setTrainingLogs, plans, setPlan, planWeeks,
     preparations, setPreparations, athletePreparation,
     workoutTemplates, setWorkoutTemplates, athleteProfile,
     coachExperience, setCoachExperience,
@@ -41,9 +41,9 @@ export default function AppRoutes({ state }) {
       if (!withoutPlan) return null;
       return <FindCoach onSelfPrepare={selfPrepare} requestCoach={requestSent ? requestCoach : null} onRequest={(coachName) => { setRequestCoach(coachName); setModal('request'); }} />;
     case 'Athletes':
-      return <CoachHome hasOwnPlan={activePlan} go={go} openAthlete={(athleteId) => { go('Preparations'); setFocusAthleteId(athleteId); }} openRequest={() => setModal('request-review')} requestStatus={requestStatus} weeks={coachWeeks} trainingLogs={trainingLogs} />;
+      return <CoachHome hasOwnPlan={activePlan} go={go} openAthlete={(athleteId) => { go('Preparations'); setFocusAthleteId(athleteId); }} openRequest={() => setModal('request-review')} requestStatus={requestStatus} plans={plans} trainingLogs={trainingLogs} />;
     case 'Preparations':
-      return <PreparationPage key={focusAthleteId || 'default'} initialAthleteId={focusAthleteId} hasOwnPlan={activePlan} weeks={coachWeeks} setWeeks={setCoachWeeks} ownWeeks={ownWeeks} setOwnWeeks={setOwnWeeks} preparations={preparations} setPreparations={setPreparations} trainingLogs={trainingLogs} workoutTemplates={workoutTemplates} onProfile={() => go('Profile')} />;
+      return <PreparationPage key={focusAthleteId || 'default'} initialAthleteId={focusAthleteId} hasOwnPlan={activePlan} plans={plans} setPlan={setPlan} preparations={preparations} setPreparations={setPreparations} trainingLogs={trainingLogs} workoutTemplates={workoutTemplates} onProfile={() => go('Profile')} />;
     case 'Workouts':
       return role === 'entrenador' ? <WorkoutsPage templates={workoutTemplates} setTemplates={setWorkoutTemplates} /> : null;
     default:

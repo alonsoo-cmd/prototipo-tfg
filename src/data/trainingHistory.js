@@ -3,14 +3,16 @@ import { coachAthletes, isCyclingWorkout, workoutColor } from './coachAthletes.j
 import { logKey } from '../domain/training.js';
 import { DAYS_OF_WEEK, sessionDateKey, todayKey } from '../domain/calendar.js';
 
-// Historial de ejemplo. Sale siempre de un plan por semanas (tipo, km y minutos de cada día): el del
-// entrenador (coachWeeks) para Alex, en individual y en grupo, así que lo sigue si este cambia.
+// Historial de ejemplo. Sale siempre de un plan por semanas (tipo, km y minutos de cada día): el de
+// cada persona (trainingPlans.js), así que lo sigue si este cambia.
 //
 // Regla para «hoy» (5.2c): el ejemplo tiene registrados los días anteriores a hoy. Hoy está
 // planificado, pendiente de registrar, y los días futuros no tienen registro.
 
-// Esfuerzo de ejemplo por grupo de tipos (workoutColor): FC media (ppm) y RPE, como [mínimo, amplitud].
+// Esfuerzo de ejemplo por grupo de tipos (workoutColor): FC media (ppm, para una FC máxima de 200) y RPE,
+// como [mínimo, amplitud].
 // Rodaje < tirada < umbral < series < competición. Un test de lactato sube hasta el umbral.
+const SAMPLE_FC_MAX = 200;
 const effortByGroup = {
   easy: { hr: [138, 7], rpe: [3, 2] },
   long: { hr: [146, 6], rpe: [5, 2] },
@@ -31,22 +33,22 @@ const effortShare = {
   hard: [0.25, 0.2, 0.42, 0.13],
 };
 
-// Notas de ejemplo por grupo de tipos. `strength`: fuerza o acondicionamiento sin carrera.
+// Notas de ejemplo por grupo de tipos (4 o 5 de cada uno). `strength`: fuerza o acondicionamiento sin carrera.
 const sampleNotes = {
-  gym: ['Fuerza completa, piernas algo cargadas al rodar', 'Buen tono en el gimnasio y rodaje fácil', 'Sentadilla pesada; el rodaje costó al principio'],
-  strength: ['Trabajo completo con buena técnica', 'Algo cargado al acabar, sin molestias', 'Buen tono en todos los ejercicios'],
-  threshold: ['Bloques controlados, pulsaciones estables', 'El último bloque se hizo largo', 'Ritmo de umbral cómodo, buena señal'],
-  hills: ['Subidas fuertes, bajadas muy tranquilas', 'Buena zancada hasta la última cuesta', 'Gemelos cargados al terminar'],
-  changes: ['Cambios ágiles y recuperaciones al trote', 'Los últimos cambios costaron', 'Buenas sensaciones al cambiar de ritmo'],
-  test: ['Escalones bien controlados hasta el final', 'El último escalón se hizo duro', 'Pulsaciones estables en los primeros escalones'],
-  easy: ['Rodaje suave y regenerativo', 'Piernas sueltas, ritmo conversacional', 'Algo de viento, pero sin forzar'],
-  bike: ['Bici suave para soltar piernas', 'Cadencia cómoda todo el rato', 'Algo de viento, pero sin forzar'],
-  series: ['Series intensas con buena técnica', 'Las dos últimas repeticiones costaron', 'Recuperaciones cortas, buen ritmo'],
-  long: ['Tirada larga con buena asimilación', 'Final progresivo sin problemas', 'Últimos 3 km pesados, hidratación justa'],
-  race: ['Salida prudente y buen final', 'Carrera dura, ritmo por encima de lo previsto'],
+  gym: ['Fuerza completa, piernas algo cargadas al rodar', 'Buen tono en el gimnasio y rodaje fácil', 'Sentadilla pesada; el rodaje costó al principio', 'Peso muerto con buena técnica; luego, trote cómodo', 'Gimnasio completo, hombros y glúteos cansados'],
+  strength: ['Trabajo completo con buena técnica', 'Algo cargado al acabar, sin molestias', 'Buen tono en todos los ejercicios', 'Core exigente, el último bloque costó', 'Sesión corta pero bien aprovechada'],
+  threshold: ['Bloques controlados, pulsaciones estables', 'El último bloque se hizo largo', 'Ritmo de umbral cómodo, buena señal', 'Respiración controlada en todos los bloques', 'Costó coger el ritmo en el primer bloque'],
+  hills: ['Subidas fuertes, bajadas muy tranquilas', 'Buena zancada hasta la última cuesta', 'Gemelos cargados al terminar', 'Buena técnica de brazos en las subidas', 'Las dos últimas cuestas, al límite'],
+  changes: ['Cambios ágiles y recuperaciones al trote', 'Los últimos cambios costaron', 'Buenas sensaciones al cambiar de ritmo', 'Piernas rápidas desde el primer cambio', 'Algo pesado al empezar, mejor al final'],
+  test: ['Escalones bien controlados hasta el final', 'El último escalón se hizo duro', 'Pulsaciones estables en los primeros escalones', 'Test completo, con margen en los escalones medios', 'Piernas frescas, ritmo constante en cada escalón'],
+  easy: ['Rodaje suave y regenerativo', 'Piernas sueltas, ritmo conversacional', 'Algo de viento, pero sin forzar', 'Trote cómodo por el parque', 'Algo cansado al salir, mejor al acabar'],
+  bike: ['Bici suave para soltar piernas', 'Cadencia cómoda todo el rato', 'Algo de viento, pero sin forzar', 'Pedaleo redondo y pulsaciones bajas', 'Rodillo en casa, sin molestias'],
+  series: ['Series intensas con buena técnica', 'Las dos últimas repeticiones costaron', 'Recuperaciones cortas, buen ritmo', 'Ritmos clavados en todas las repeticiones', 'Costó arrancar, pero acabé con fuerza'],
+  long: ['Tirada larga con buena asimilación', 'Final progresivo sin problemas', 'Últimos 3 km pesados, hidratación justa', 'Ritmo estable de principio a fin', 'Terreno ondulado, piernas cargadas al acabar'],
+  race: ['Salida prudente y buen final', 'Carrera dura, ritmo por encima de lo previsto', 'De menos a más, último tramo fuerte', 'Buenas sensaciones, cerca del objetivo'],
 };
-const partialNotes = ['Corté antes por molestias en el gemelo', 'Muy cansado: hice la mitad de la sesión', 'Me quedé sin tiempo y recorté el final'];
-const missedNotes = ['No pude entrenar por trabajo', 'Resfriado, descanso total', 'Viaje: sin entrenamiento'];
+const partialNotes = ['Corté antes por molestias en el gemelo', 'Muy cansado: hice la mitad de la sesión', 'Me quedé sin tiempo y recorté el final', 'Mala noche: paré a mitad de sesión', 'Pulsaciones altas, preferí no completarla'];
+const missedNotes = ['No pude entrenar por trabajo', 'Resfriado, descanso total', 'Viaje: sin entrenamiento', 'Sobrecarga en el sóleo, preferí parar'];
 
 const statusLabels = { completed: 'Completado', partial: 'A medias', missed: 'No realizado', unreported: 'Planificado' };
 
@@ -85,12 +87,12 @@ function jitter(week, dayIndex, amplitude, salt = 0) {
   return (week * 31 + dayIndex * 17 + salt * 7) % (amplitude + 1);
 }
 
-/** RPE y FC media (ppm) de ejemplo de una sesión hecha, según su tipo. `salt` desfasa la variación. */
-function sampleEffort(type, week, dayIndex, salt) {
+/** RPE y FC media (ppm) de ejemplo de una sesión hecha, según su tipo y la FC máxima. `salt` desfasa la variación. */
+function sampleEffort(type, week, dayIndex, salt, fcMax) {
   const { hr, rpe } = effortByGroup[effortGroup(type)];
   return {
     rpe: Math.min(10, rpe[0] + jitter(week + salt, dayIndex, rpe[1] - 1, 3)),
-    averageHr: hr[0] + jitter(week + salt, dayIndex, hr[1], 5),
+    averageHr: Math.round((hr[0] + jitter(week + salt, dayIndex, hr[1], 5)) * fcMax / SAMPLE_FC_MAX),
   };
 }
 
@@ -107,13 +109,14 @@ function sampleWellbeing(week, dayIndex) {
   };
 }
 
-function sampleNote(day, completionStatus, week, dayIndex) {
-  const pick = (pool, index = week + dayIndex) => pool[index % pool.length];
+/** Nota de ejemplo. `salt` cambia el punto de partida y el salto entre días, para que dos personas no lleven la misma serie. */
+function sampleNote(day, completionStatus, week, dayIndex, salt = 0) {
+  const pick = (pool, index = week + salt + dayIndex * (1 + Math.floor(salt / 3))) => pool[index % pool.length];
   if (completionStatus === 'missed') return pick(missedNotes);
   if (completionStatus === 'partial') return pick(partialNotes);
   const group = workoutColor(day.type);
   if (group === 'race') {
-    const note = pick(sampleNotes.race, week);
+    const note = pick(sampleNotes.race, week + salt);
     return day.desc ? `${oneLine(day.desc)}: ${note.toLocaleLowerCase('es-ES')}` : note;
   }
   const withoutRun = group === 'conditioning' || (group === 'gym' && !/rodaje/i.test(day.type));
@@ -130,11 +133,11 @@ function sampleNote(day, completionStatus, week, dayIndex) {
  * - Pendiente (`unreported`, hoy sin registrar): 0 km y 0 min hechos; lo previsto va en `plannedKm` y
  *   `plannedMinutes`, así que ninguna suma lo cuenta como hecho.
  *
- * `salt` desfasa la variación de ejemplo (estados, RPE y FC), para que dos historiales del mismo plan no
- * salgan iguales. `demoLogs`: los registros también son de ejemplo (atletas del entrenador), así que llevan
- * notas de ejemplo y hoy cuenta como registrado.
+ * `salt` desfasa la variación de ejemplo (estados, RPE, FC, bienestar y notas), para que dos historiales del
+ * mismo plan no salgan iguales, y `fcMax` ajusta la FC a la persona. `demoLogs`: los registros también son de
+ * ejemplo (atletas del entrenador), así que su día lleva notas, RPE y bienestar de ejemplo, aunque sea hoy.
  */
-export function createTrainingHistory(trainingLogs = {}, weeks = [], { salt = 0, demoLogs = false } = {}) {
+export function createTrainingHistory(trainingLogs = {}, weeks = [], { salt = 0, fcMax = SAMPLE_FC_MAX, demoLogs = false } = {}) {
   const today = todayKey();
   return weeks.flatMap((week) => {
     const demoStatuses = demoWeekStatuses(week, salt);
@@ -143,7 +146,7 @@ export function createTrainingHistory(trainingLogs = {}, weeks = [], { salt = 0,
       const id = logKey(week.number, day.day);
       const date = sessionDateKey(week.number, dayIndex);
       const log = trainingLogs[id] || {};
-      const isSampled = date < today || (demoLogs && date === today);
+      const isSampled = date < today || (demoLogs && date === today && Boolean(log.completionStatus));
       const isRest = isRestType(day.type);
       const type = isRest ? 'Descanso' : day.type;
       const completionStatus = isRest ? 'unreported' : log.completionStatus || (isSampled ? demoStatuses[position] : 'unreported');
@@ -156,16 +159,16 @@ export function createTrainingHistory(trainingLogs = {}, weeks = [], { salt = 0,
       const minutes = done ? Number(log.minutes ?? Math.round(plannedMinutes * share)) || 0 : 0;
 
       // Un registro completo del diario de un día sin ejemplo no lleva RPE: no se inventa.
-      const effort = done ? sampleEffort(type, week.number, dayIndex, salt) : { rpe: null, averageHr: null };
+      const effort = done ? sampleEffort(type, week.number, dayIndex, salt, fcMax) : { rpe: null, averageHr: null };
       if (done && !isSampled && log.minutes !== undefined) effort.rpe = null;
-      const sampled = isSampled ? sampleWellbeing(week.number, dayIndex) : {};
+      const sampled = isSampled ? sampleWellbeing(week.number + salt, dayIndex) : {};
       const daily = Object.fromEntries(dailyFields.map((key) => [key, Number(log[key] ?? sampled[key]) || null]));
       const wellbeing = wellbeingKeys.map((key) => daily[key]);
       const isCycling = isCyclingWorkout(type);
       const planNote = oneLine(day.desc) || (isRest ? 'Día de descanso' : '');
-      const exampleNote = isSampled && !isRest ? sampleNote(day, demoStatuses[position], week.number, dayIndex) : planNote;
+      const exampleNote = isSampled && !isRest ? sampleNote(day, demoStatuses[position], week.number, dayIndex, salt) : planNote;
       let notes = log.notes ?? log.sensaciones ?? exampleNote;
-      if (demoLogs && log.completionStatus) notes = sampleNote(day, completionStatus, week.number, dayIndex);
+      if (demoLogs && log.completionStatus) notes = sampleNote(day, completionStatus, week.number, dayIndex, salt);
       else if (log.completionStatus && !isRest) {
         // Estado registrado por el usuario: solo su nota. El diario se abre con la de ejemplo; si cambió el
         // estado sin tocarla, esa nota ya no vale y queda en blanco.
@@ -239,50 +242,17 @@ export function sessionWithRecord(session, record) {
   };
 }
 
-// ── Atletas del entrenador ──────────────────────────────────────────────
-// Hasta la 5.2d conservan su historial fijo, que no sigue el plan: 12 semanas con estos km, este reparto
-// (la tirada larga del domingo es la sesión más larga), estos tipos y tres competiciones.
-const athleteWeeklyKm = [37, 41, 44, 48, 52, 47, 55, 50, 58, 54, 43, 32];
-const athleteDayShare = [0.12, 0.15, 0.12, 0.16, 0.1, 0.11, 0.24];
-const athleteWeekTypes = ['Gym + Rodaje', 'Umbral', 'Rodaje', 'Series', 'Gym + Rodaje', 'Rodaje', 'Long run'];
-const athleteRaces = {
-  5: { dayIndex: 5, km: 10, desc: 'Control de 10 km en ruta' },
-  8: { dayIndex: 5, km: 8, desc: 'Cross universitario' },
-  12: { dayIndex: 6, km: 21.1, desc: 'Media Maratón de Madrid' },
-};
-// Ritmo medio de la sesión completa en min/km (incluye calentamiento y recuperaciones).
-const athletePace = { 'Gym + Rodaje': 5.6, 'Rodaje': 5.4, 'Long run': 5.3, 'Umbral': 4.75, 'Series': 4.85, 'Competición': 4.3 };
-const athleteDescriptions = {
-  'Gym + Rodaje': 'Fuerza general y carrera suave', 'Umbral': 'Bloques de umbral con recuperación', 'Rodaje': 'Carrera continua suave',
-  'Series': 'Series controladas', 'Long run': 'Carrera continua larga',
-};
-
-function fixedAthleteWeeks(weeks) {
-  return athleteWeeklyKm.map((weeklyKm, index) => {
-    const number = index + 1;
-    const race = athleteRaces[number];
-    return {
-      number,
-      phase: weekPhase(weeks, number),
-      days: DAYS_OF_WEEK.map((day, dayIndex) => {
-        const isRace = race?.dayIndex === dayIndex;
-        const type = isRace ? 'Competición' : race?.dayIndex === dayIndex + 1 ? 'Rodaje' : athleteWeekTypes[dayIndex]; // víspera suave
-        const km = isRace ? race.km : round(weeklyKm * athleteDayShare[dayIndex]);
-        return { day, type, km, mins: Math.round(km * athletePace[type]), desc: isRace ? race.desc : athleteDescriptions[type] };
-      }),
-    };
-  });
-}
-
 /**
- * Historial de una persona en Preparaciones y en la asistencia del panel. «Mi preparación» es el de Alex:
- * el mismo que Inicio, Diario y Datos, con sus registros (`ownLogs`). Los atletas solo llevan los suyos
- * (`demoLogs` en coachAthletes.js): lo que Alex guarda en su diario no les afecta.
+ * Historial de una persona en Preparaciones y en la asistencia del panel, a partir de su plan (`weeks`).
+ * «Mi preparación» es el de Alex: el mismo que Inicio, Diario y Datos, con sus registros (`ownLogs`). Los
+ * atletas solo llevan los suyos (`demoLogs` en coachAthletes.js), con su variación (`salt`) y su FC máxima: lo
+ * que Alex guarda en su diario no les afecta. Quien acaba de empezar una preparación no tiene registros.
  */
 export function athleteHistory(athleteId, ownLogs = {}, weeks = []) {
   const athlete = coachAthletes.find((item) => item.id === athleteId);
-  if (athlete?.isCoach) return createTrainingHistory(ownLogs, weeks);
-  return createTrainingHistory(athlete?.demoLogs, fixedAthleteWeeks(weeks), { demoLogs: true });
+  if (!athlete) return [];
+  if (athlete.isCoach) return createTrainingHistory(ownLogs, weeks);
+  return createTrainingHistory(athlete.demoLogs, weeks, { demoLogs: true, salt: athlete.salt, fcMax: athlete.fcMax });
 }
 
 function oneLine(text = '') {

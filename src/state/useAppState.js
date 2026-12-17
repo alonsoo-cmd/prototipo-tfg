@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { sessions } from '../data/sessions.js';
 import { createSampleWorkoutTemplates } from '../data/workoutTemplates.js';
-import { createInitialCoachWeeks, initialAthleteProfile, initialCoachExperience, initialPreparations } from '../data/initialState.js';
+import { createInitialPlans } from '../data/trainingPlans.js';
+import { initialAthleteProfile, initialCoachExperience, initialPreparations } from '../data/initialState.js';
 import { CURRENT_WEEK } from '../domain/calendar.js';
 import { DEFAULT_PAGE, resolveRoute, routeHash } from '../routes/navigation.js';
 
@@ -26,10 +27,10 @@ function writeHash(role, page, replace = false) {
 export function useAppState() {
   // ── Dominio ──────────────────────────────────────────────
   const [trainingLogs, setTrainingLogs] = useState({});
-  // Dos planes independientes: el que el entrenador prepara para Lucía (la persona de Atleta y Grupo)
-  // y el suyo propio («Mi preparación» y su Inicio, Diario y Datos).
-  const [coachWeeks, setCoachWeeks] = useState(createInitialCoachWeeks);
-  const [ownWeeks, setOwnWeeks] = useState(createInitialCoachWeeks);
+  // Un plan por persona (id de coachAthletes.js), independientes entre sí: el de Lucía es el de Atleta y Grupo,
+  // y `coach`, el propio del entrenador («Mi preparación» y sus Inicio, Diario y Datos).
+  const [plans, setPlans] = useState(createInitialPlans);
+  const setPlan = (athleteId, next) => setPlans((all) => ({ ...all, [athleteId]: typeof next === 'function' ? next(all[athleteId]) : next }));
   const [preparations, setPreparations] = useState(initialPreparations);
   const [workoutTemplates, setWorkoutTemplates] = useState(createSampleWorkoutTemplates);
   const [athleteProfile, setAthleteProfile] = useState(initialAthleteProfile);
@@ -132,16 +133,17 @@ export function useAppState() {
   };
   const closeModal = () => setModal(null);
 
-  // Preparación activa de Alex: ninguna en el modo «Sin preparación»; «Autopreparación» si se la creó él.
-  const storedPreparation = preparations.find((item) => item.athleteId === CURRENT_ATHLETE_ID) || null;
+  // Preparación activa de Alex (como entrenador, «Mi preparación»): ninguna en el modo «Sin preparación»;
+  // «Autopreparación» si se la creó él.
+  const storedPreparation = preparations.find((item) => item.athleteId === (role === 'entrenador' ? 'coach' : CURRENT_ATHLETE_ID)) || null;
   const athletePreparation = !activePlan || !storedPreparation
     ? null
     : selfPrepared ? { ...storedPreparation, coach: 'Autopreparación' } : storedPreparation;
 
   return {
     trainingLogs, setTrainingLogs,
-    coachWeeks, setCoachWeeks, ownWeeks, setOwnWeeks,
-    planWeeks: role === 'entrenador' ? ownWeeks : coachWeeks, // plan que sigue el rol activo
+    plans, setPlan,
+    planWeeks: role === 'entrenador' ? plans.coach : plans.lucia, // plan que sigue el rol activo
     preparations, setPreparations,
     workoutTemplates, setWorkoutTemplates,
     athleteProfile, setAthleteProfile,

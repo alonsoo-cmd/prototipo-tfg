@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { coachAthletes } from '../../data/coachAthletes.js';
 import { createInjuryAlerts } from '../../data/injuryAlerts.js';
 import { CURRENT_WEEK } from '../../domain/calendar.js';
-import { attendanceMembers, attendanceStatus, missedSessions, plannedDays } from '../../data/groupAttendance.js';
+import { attendanceMembers, attendanceStatus, memberDay, missedSessions, plannedDays } from '../../data/groupAttendance.js';
 import { pendingRequest } from '../../data/preparationRequest.js';
 import { formatLongDate } from '../../utils/format.js';
 import { ArrowRight, CalendarRange, ChevronLeft, ChevronRight, TriangleAlert } from 'lucide-react';
@@ -16,7 +16,8 @@ function joinDays(days) {
   return days.length < 2 ? days.join('') : `${days.slice(0, -1).join(', ')} y ${days[days.length - 1]}`;
 }
 
-export default function CoachHome({hasOwnPlan=true,go,openAthlete,openRequest,requestStatus,weeks,trainingLogs={}}){
+export default function CoachHome({hasOwnPlan=true,go,openAthlete,openRequest,requestStatus,plans,trainingLogs={}}){
+  const weeks = plans.lucia; // preparación destacada y plan del grupo
   // Cifras calculadas a partir de los datos (antes estaban escritas a mano).
   const athletes = coachAthletes.filter((athlete) => !athlete.isCoach);
   const listedAthletes = coachAthletes.filter((athlete) => !athlete.isCoach || hasOwnPlan);
@@ -25,11 +26,9 @@ export default function CoachHome({hasOwnPlan=true,go,openAthlete,openRequest,re
   const featured = coachAthletes[0];
   const injuryAlerts = createInjuryAlerts(weeks, trainingLogs, 'Alex Martín');
   const [selectedWeek, setSelectedWeek] = useState(CURRENT_WEEK);
-  const currentWeek = weeks.find((w) => w.number === selectedWeek) || weeks.find((w) => w.number === CURRENT_WEEK) || weeks[0];
   // «Requiere acción» mira siempre la semana de hoy, con la misma lógica que la tabla de asistencia.
   // Solo atletas: tu propio registro («Tú (modo grupo)») no se abre como atleta.
-  const thisWeek = weeks.find((w) => w.number === CURRENT_WEEK);
-  const missed = thisWeek ? missedSessions(thisWeek, trainingLogs).filter((member) => member.id !== 'yo') : [];
+  const missed = missedSessions(plans, CURRENT_WEEK, trainingLogs).filter((member) => member.id !== 'yo');
   const nothingPending = !requestPending && injuryAlerts.length === 0 && missed.length === 0;
   // Al aceptar o rechazar, el botón «Revisar solicitud» desaparece: el foco pasa al título del bloque.
   const actionTitleRef = useRef(null);
@@ -131,7 +130,7 @@ export default function CoachHome({hasOwnPlan=true,go,openAthlete,openRequest,re
     </div>
 
     <GroupAttendancePanel
-      currentWeek={currentWeek}
+      plans={plans}
       trainingLogs={trainingLogs}
       selectedWeek={selectedWeek}
       setSelectedWeek={setSelectedWeek}
@@ -140,16 +139,16 @@ export default function CoachHome({hasOwnPlan=true,go,openAthlete,openRequest,re
   </div>;
 }
 
-function GroupAttendancePanel({ currentWeek, trainingLogs, selectedWeek, setSelectedWeek, totalWeeks = 12 }) {
+function GroupAttendancePanel({ plans, trainingLogs, selectedWeek, setSelectedWeek, totalWeeks = 12 }) {
   const members = attendanceMembers;
-  const daysWithWorkouts = plannedDays(currentWeek);
+  const daysWithWorkouts = plannedDays(plans, selectedWeek);
 
   return (
     <section className="panel" style={{ marginTop: '24px' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '12px' }}>
         <div>
-          <h2 style={{ margin: 0 }}>Asistencia de la Semana {currentWeek?.number || CURRENT_WEEK}</h2>
-          <p style={{ margin: '4px 0 0', color: 'var(--ink-soft)' }}>✓ Completado · ½ A medias · ✕ No realizado · — Pendiente</p>
+          <h2 style={{ margin: 0 }}>Asistencia de la Semana {selectedWeek}</h2>
+          <p style={{ margin: '4px 0 0', color: 'var(--ink-soft)' }}>✓ Completado · ½ A medias · ✕ No realizado · — Pendiente. Bajo cada estado, la sesión del plan de cada persona.</p>
         </div>
         {setSelectedWeek && (
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -182,23 +181,25 @@ function GroupAttendancePanel({ currentWeek, trainingLogs, selectedWeek, setSele
         <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', minWidth: '600px' }}>
           <thead>
             <tr>
-              <th style={{ padding: '12px 8px', borderBottom: '1px solid var(--line)', width: '200px' }}>Entrenamiento</th>
+              <th style={{ padding: '12px 8px', borderBottom: '1px solid var(--line)', width: '120px' }}>Día</th>
               {members.map(m => <th key={m.id} style={{ padding: '12px 8px', borderBottom: '1px solid var(--line)', fontSize: 'var(--text-base)', fontWeight: '600' }}>{m.name}</th>)}
             </tr>
           </thead>
           <tbody>
             {daysWithWorkouts.length === 0 && <tr><td colSpan={members.length + 1} style={{ padding: '16px', textAlign: 'center', color: 'var(--ink-soft)' }}>No hay entrenamientos planificados esta semana.</td></tr>}
             {daysWithWorkouts.map(day => (
-              <tr key={day.day}>
-                <td style={{ padding: '12px 8px', borderBottom: '1px solid var(--line)', fontSize: 'var(--text-lg)' }}><b>{day.day}</b><br/><small style={{ color: 'var(--ink-soft)' }}>{day.type}</small></td>
+              <tr key={day}>
+                <td style={{ padding: '12px 8px', borderBottom: '1px solid var(--line)', fontSize: 'var(--text-lg)' }}><b>{day}</b></td>
                 {members.map(m => {
-                  const status = attendanceStatus(m.id, currentWeek, day, trainingLogs);
-                  const label = status === 'gray' && day.type === 'Descanso' ? 'Descanso' : attendanceLabels[status];
+                  const status = attendanceStatus(m.id, plans, selectedWeek, day, trainingLogs);
+                  const type = memberDay(m.id, plans, selectedWeek, day)?.type || 'Sin sesión';
+                  const label = status === 'gray' && ['Descanso', 'Sin sesión'].includes(type) ? type : attendanceLabels[status];
                   return (
                     <td key={m.id} style={{ padding: '12px 8px', borderBottom: '1px solid var(--line)' }}>
-                      <div className={`attendance-cell ${status}`} role="img" aria-label={`${m.name}, ${day.day}: ${label}`} title={label}>
+                      <div className={`attendance-cell ${status}`} role="img" aria-label={`${m.name}, ${day}: ${label}`} title={label}>
                         <span aria-hidden="true">{attendanceGlyphs[status]}</span>
                       </div>
+                      <small style={{ color: 'var(--ink-soft)' }}>{type}</small>
                     </td>
                   );
                 })}

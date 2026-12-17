@@ -186,6 +186,12 @@
   opacity: .8;
 }
 
+/* En móvil el aviso se apila y el botón puede partir línea: en una fila se salía de la página. */
+@media (max-width: 760px) {
+  .week-history-alert { flex-direction: column; align-items: flex-start; }
+  .week-history-alert button { white-space: normal; text-align: left; }
+}
+
 .week-timeline-actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: flex-end; }
 .week-timeline-arrows { display: flex; align-items: center; gap: 8px; color: var(--ink-soft-s60); font-size: var(--text-md); font-weight: 700; }
 .week-timeline-arrows .bare-arrow:disabled { opacity: .4; cursor: default; }
