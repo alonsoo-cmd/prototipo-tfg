@@ -4794,7 +4794,10 @@ body {
 .date-picker-header strong {
   color: var(--nav-bg);
   font: 700 var(--text-md) var(--font-sans);
-  text-transform: capitalize;
+}
+/* «Noviembre de 2026»: solo la inicial. */
+.date-picker-header strong::first-letter {
+  text-transform: uppercase;
 }
 .date-picker-month-arrow {
   display: grid;
@@ -4816,6 +4819,10 @@ body {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
   gap: 3px;
+}
+/* Las filas son solo semántica (role="row"): los días se colocan en la rejilla. */
+.date-picker-row {
+  display: contents;
 }
 .date-picker-weekday {
   display: grid;
@@ -4857,6 +4864,19 @@ body {
   color: white;
   outline: none;
   font-weight: 700;
+}
+/* Gana al aro de hoy y al fondo del día elegido, que quitan o adelgazan el contorno. */
+.date-picker-grid .date-picker-day:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+.date-picker-popover:focus {
+  outline: none;
+}
+.date-picker-popover button:disabled,
+.date-picker-month-arrow[aria-disabled="true"] {
+  opacity: 0.4;
+  cursor: not-allowed;
 }
 .date-picker-footer {
   display: flex;

@@ -269,7 +269,7 @@ export default function PreparationPage({ initialAthleteId = null, hasOwnPlan = 
       <form className="coach-objective-form" onSubmit={addObjective}>
         <label className="field-label">Nombre del objetivo<input value={newObjective.name} onChange={(event) => setNewObjective((draft) => ({ ...draft, name: event.target.value }))} placeholder="Ej. 10K de otoño" /></label>
         <label className="field-label">Distancia<select value={newObjective.distance} onChange={(event) => setNewObjective((draft) => ({ ...draft, distance: event.target.value }))}>{objectiveDistances.map((distance) => <option key={distance}>{distance}</option>)}</select></label>
-        <label className="field-label">Fecha objetivo<DatePicker value={newObjective.eventDate} onChange={(eventDate) => setNewObjective((draft) => ({ ...draft, eventDate }))} allowClear placeholder="Opcional" ariaLabel="Elegir fecha objetivo" /></label>
+        <label className="field-label">Fecha objetivo<DatePicker value={newObjective.eventDate} onChange={(eventDate) => setNewObjective((draft) => ({ ...draft, eventDate }))} min={todayKey()} allowClear placeholder="Opcional" ariaLabel="Elegir fecha objetivo" /></label>
         <button className="button secondary with-icon" type="submit" disabled={!newObjective.name.trim()}><Icon icon={Plus} />Añadir objetivo</button>
       </form>
     </section>

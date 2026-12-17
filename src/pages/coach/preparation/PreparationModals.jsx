@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import DatePicker from '../../../components/ui/DatePicker.jsx';
+import { todayKey } from '../../../domain/calendar.js';
 import ModalShell from '../../../components/modals/ModalShell.jsx';
 import { workoutColor } from '../../../data/coachAthletes.js';
 import { templateName } from '../../../domain/workoutTemplate.js';
@@ -24,7 +25,7 @@ export function NewPreparationModal({ athlete, onClose, onCreate }) {
       <fieldset className="workout-editor-grid preparation-goal-fields" disabled={noSpecificGoal}>
         <label className="field-label">Objetivo<input name="objectiveName" required={!noSpecificGoal} placeholder="Ej. Media Maratón Madrid" /></label>
         <label className="field-label">Distancia objetivo<select name="distance" defaultValue={athlete.distance}><option>400 m</option><option>800 m</option><option>1.500 m</option><option>3.000 m</option><option>5 km</option><option>10 km</option><option>Media maratón</option><option>Maratón</option></select></label>
-        <label className="field-label">Fecha objetivo<DatePicker name="eventDate" value={eventDate} onChange={setEventDate} allowClear placeholder="Opcional" ariaLabel="Elegir fecha objetivo" /></label>
+        <label className="field-label">Fecha objetivo<DatePicker name="eventDate" value={eventDate} onChange={setEventDate} min={todayKey()} allowClear placeholder="Opcional" ariaLabel="Elegir fecha objetivo" /></label>
       </fieldset>
       {noSpecificGoal && <p className="no-specific-goal-note">La preparación se creará para estar en forma y no tendrá objetivos ni pruebas asociadas.</p>}
       <div className="inline-actions"><button className="button secondary" type="button" onClick={onClose}>Cancelar</button><button className="button primary" type="submit">Iniciar preparación</button></div>
@@ -32,9 +33,19 @@ export function NewPreparationModal({ athlete, onClose, onCreate }) {
 }
 
 export function OverviewModal({ title, onClose, children }) {
+  // Si la lista no cabe, entra en el tabulador para poder leerla entera con las flechas, AvPág y Fin
+  // (como la tabla de Datos, 2.4).
+  const listRef = useRef(null);
+  const [overflows, setOverflows] = useState(false);
+  useEffect(() => {
+    const list = listRef.current;
+    const observer = new ResizeObserver(() => setOverflows(list.scrollHeight > list.clientHeight + 1));
+    observer.observe(list);
+    return () => observer.disconnect();
+  }, []);
   return <ModalShell wide className="overview-modal" labelledBy="overview-title" onClose={onClose}>
     <h2 id="overview-title">{title}</h2>
-    <div className="overview-list">{children}</div>
+    <div ref={listRef} className="overview-list" {...(overflows && { tabIndex: 0, role: 'region', 'aria-labelledby': 'overview-title' })}>{children}</div>
   </ModalShell>;
 }
 

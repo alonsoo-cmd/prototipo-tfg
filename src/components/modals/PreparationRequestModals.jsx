@@ -1,4 +1,5 @@
 import DatePicker from '../ui/DatePicker.jsx';
+import { todayKey } from '../../domain/calendar.js';
 import { Check } from 'lucide-react';
 import Icon from '../ui/Icon.jsx';
 import Metric from '../ui/Metric.jsx';
@@ -12,7 +13,7 @@ export function PreparationRequestForm({ coachName, requestDate, setRequestDate,
   return <>
     <h2 id="app-modal-title">Cuéntanos tu objetivo</h2>
     <p className="muted">La solicitud se enviará a {coachName || 'el entrenador'} para su revisión. Solo puedes tener un entrenador: mientras esté pendiente no podrás pedir otra.</p>
-    <label className="field-label">Fecha objetivo<DatePicker value={requestDate} onChange={setRequestDate} ariaLabel="Elegir fecha objetivo" /></label>
+    <label className="field-label">Fecha objetivo<DatePicker value={requestDate} onChange={setRequestDate} min={todayKey()} ariaLabel="Elegir fecha objetivo" /></label>
     <label className="field-label">Distancia objetivo<select defaultValue="10 km">
       {targetDistances.map((distance) => <option key={distance}>{distance}</option>)}
     </select></label>

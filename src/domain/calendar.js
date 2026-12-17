@@ -4,7 +4,7 @@
 //   la semana 12 va del 30 nov al 6 dic, día de la Media Maratón de Madrid.
 // - El «hoy» de la demostración está fijo en el miércoles 4 nov 2026 (semana 8),
 //   para que la demo se vea igual sea cual sea el día real.
-//   No usar today() en selectores de fecha reales (DatePicker, años de experiencia).
+//   También es el «hoy» del selector de fecha (DatePicker). No usarlo en los años de experiencia.
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
