@@ -332,6 +332,8 @@
   - [ ] D43 Diario › tablero: el pie del día dice «6,0 km» y la tarjeta «6 km»; en Descanso, «0,0 km».
   - [ ] D45 Preparaciones › paleta de plantillas: dos nombres se cortan por 2 y 6 px; el resto, de 16 a 119 px.
 - [ ] 5.3 Repaso con teclado: menú, un modal, guardar el diario.
+  *(17 dic: Repaso: 31 defectos (7 altos, 19 medios, 5 bajos) con teclado en 15 vistas y 16 modales a 1440 y 375; el diario se rellena, guarda y descarta entero con teclado. Decisión del usuario (17 dic): se arreglan altos y medios; los bajos quedan pendientes.)*
+- [x] 5.3a Menú y navegación (K01-K03, K16, K19, K29) *(17 dic: hasta 1024 px el menú cerrado queda fuera del tabulador (`visibility: hidden` desde que se cierra; solo se anima la apertura, y no con movimiento reducido): a 375 px había 8 paradas invisibles en Atleta, 7 en Grupo y 11 en Entrenador, y ahora ninguna. El ☰ lleva `aria-expanded` y `aria-controls`; al abrir, el foco va al botón × «Cerrar menú», nuevo y primero del menú, y Tab y Shift+Tab se quedan dentro, con el `main` en `inert` y el fondo sin desplazarse; Escape, × o un clic en el fondo cierran y devuelven el foco al ☰. Si la ventana pasa de 1024 px con el menú abierto, se cierra y el foco va a la entrada activa. Al cambiar de página o de rol desde el menú (también en escritorio), con un enlace interno o con atrás/adelante, el foco va al h1, y también al cerrar «Solicitud registrada»; la carga inicial no lo mueve. Los títulos que reciben el foco por programa (h1 y h2) no llevan recuadro. «Saltar al contenido» es la primera parada, solo se ve con foco y lleva al h1; es un botón, así que no toca el hash.)*
 - [ ] 5.4 Fusionar `rediseno` en `main` (esto despliega en AWS) y comprobar la web publicada.
 
 ---

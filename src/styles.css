@@ -3009,11 +3009,28 @@ button {
   .sidebar {
     width: min(290px, calc(100vw - 48px));
     transform: translateX(-105%);
-    transition: transform 0.22s ease;
+    /* Cerrado no se ve ni recibe foco desde el primer momento: solo se anima la apertura. */
+    visibility: hidden;
     z-index: 7;
   }
   .sidebar.mobile-open {
     transform: translateX(0);
+    visibility: visible;
+    transition: transform 0.22s ease;
+  }
+  .sidebar-close {
+    position: absolute;
+    top: 18px;
+    right: 12px;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--r-sm);
+    background: none;
+    color: var(--nav-ink);
   }
   .mobile-nav-backdrop {
     position: fixed;
@@ -3058,7 +3075,8 @@ button {
 }
 @media (min-width: 1025px) {
   .mobile-menu-button,
-  .mobile-nav-backdrop {
+  .mobile-nav-backdrop,
+  .sidebar-close {
     display: none;
   }
 }
@@ -4886,6 +4904,26 @@ body {
   outline: 3px solid var(--ink);
   outline-offset: 3px;
 }
+/* Los títulos que reciben el foco por programa (al navegar, al resolver una solicitud) no son controles: sin recuadro. */
+:is(h1, h2)[tabindex="-1"]:focus,
+:is(h1, h2)[tabindex="-1"]:focus-visible {
+  outline: none;
+}
+/* «Saltar al contenido»: fuera de la ventana hasta que recibe el foco. Centrado sobre la barra superior
+   para que el anillo en tinta caiga siempre sobre blanco. */
+.skip-link,
+.skip-link:hover {
+  position: fixed;
+  top: 10px;
+  left: 50%;
+  z-index: 8;
+  transform: translate(-50%, -200%);
+  transition: none;
+  white-space: nowrap;
+}
+.skip-link:focus {
+  transform: translateX(-50%);
+}
 /* Sobre el menú navy la tinta no se ve: el foco usa el lima. */
 .sidebar :focus-visible {
   outline-color: var(--accent);
@@ -5299,6 +5337,9 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .toast {
     animation: none;
+  }
+  .sidebar.mobile-open {
+    transition: none;
   }
   .summary-chevron,
   .journal-optional-chevron,

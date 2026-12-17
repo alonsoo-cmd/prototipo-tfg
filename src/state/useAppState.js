@@ -40,8 +40,10 @@ export function useAppState() {
   // Rol y página salen del hash al cargar (2.5); al cargar siempre hay preparación activa.
   const [route, setRoute] = useState(() => resolveRoute(window.location.hash));
   const { role, page } = route;
-  // Cuenta las navegaciones con atrás/adelante (o al editar la dirección) para mover el foco.
-  const [historyNavigation, setHistoryNavigation] = useState(0);
+  // Cada incremento pide a App que lleve el foco al título de la página: al navegar (menú, enlaces internos,
+  // atrás/adelante, dirección editada) o cuando el control que se usó ya no puede recibirlo.
+  const [focusRequest, setFocusRequest] = useState(0);
+  const focusPage = () => setFocusRequest((count) => count + 1);
   const [week, setWeek] = useState(CURRENT_WEEK);
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   // Atleta que se abre al entrar en Preparaciones (p. ej. al pulsarlo en el panel de Atletas).
@@ -67,13 +69,14 @@ export function useAppState() {
   const [requestStatus, setRequestStatus] = useState('Pendiente');
 
   // Toda navegación pasa por aquí: estado, dirección (entrada nueva salvo `replace`),
-  // y fuera modal, atleta enfocado y menú móvil.
+  // fuera modal, atleta enfocado y menú móvil, y el foco al título de la página.
   const navigate = (nextRole, nextPage, { replace = false } = {}) => {
     setRoute((current) => (current.role === nextRole && current.page === nextPage ? current : { role: nextRole, page: nextPage }));
     writeHash(nextRole, nextPage, replace);
     setModal(null);
     setFocusAthleteId(null);
     setMobileNavOpen(false);
+    focusPage();
   };
   const go = (nextPage) => navigate(role, nextPage);
   const changeRole = (nextRole, nextPage) => navigate(nextRole, nextPage);
@@ -95,7 +98,7 @@ export function useAppState() {
       setModal(null);
       setFocusAthleteId(null);
       setMobileNavOpen(false);
-      setHistoryNavigation((count) => count + 1);
+      focusPage();
     };
     window.addEventListener('popstate', onHistory);
     window.addEventListener('hashchange', onHistory);
@@ -149,7 +152,7 @@ export function useAppState() {
     athleteProfile, setAthleteProfile,
     coachExperience, setCoachExperience,
     athletePreparation,
-    role, page, historyNavigation, week, setWeek, mobileNavOpen, setMobileNavOpen,
+    role, page, focusRequest, focusPage, week, setWeek, mobileNavOpen, setMobileNavOpen,
     go, changeRole,
     modal, setModal, closeModal, activeSession, openSession,
     activePlan, setActivePlan, togglePlan, startSelfPreparation, requestCoach, setRequestCoach,

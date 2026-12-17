@@ -38,7 +38,10 @@ export default function AppModals({ state }) {
   const isFutureSession = modal === 'session' && sessionDate(session.week, session.day) > today();
   const hasLog = modal === 'session' && (isRecorded(findRecord()) || Boolean(state.trainingLogs[logKey(session.week, session.day)]));
 
-  return <ModalShell key={modal} onClose={closeModal} wide={modal === 'phases'} labelledBy="app-modal-title">
+  // Con la solicitud ya enviada, el botón que abrió el modal está desactivado: el foco va al título de la página.
+  const closeShell = () => { closeModal(); if (modal === 'request-done') state.focusPage(); };
+
+  return <ModalShell key={modal} onClose={closeShell} wide={modal === 'phases'} labelledBy="app-modal-title">
     {modal === 'session' && <SessionDetailModal session={session} averageHr={session.preparationWeek ? session.averageHr : null} fcMax={state.athleteProfile?.fcMax} canRegister={!isFutureSession} hasLog={hasLog} onRegister={() => setModal('journal')} onClose={closeModal} />}
     {modal === 'request' && <PreparationRequestForm coachName={state.requestCoach} requestDate={state.requestDate} setRequestDate={state.setRequestDate} onSubmit={() => { state.setRequestSent(true); setModal('request-done'); }} />}
     {modal === 'request-done' && <RequestSentNotice coachName={state.requestCoach} onBack={() => go('Dashboard')} />}
