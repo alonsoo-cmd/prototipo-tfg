@@ -5252,17 +5252,6 @@ body {
   }
 
   /* Desbordamientos a 375 px (2.4) */
-  /* Calendario de Datos: se desplaza en horizontal dentro de su marco con días de 124 px, en los que
-     caben las sesiones (112 px como mucho) sin montarse, y la columna Semana al final, entera. */
-  .training-calendar-month {
-    min-width: 0;
-  }
-  .training-calendar-scroll {
-    overflow-x: auto;
-  }
-  .training-calendar-scroll .training-calendar-grid {
-    grid-template-columns: repeat(7, minmax(124px, 1fr)) minmax(88px, 0.62fr);
-  }
   /* Sin preparación: la tarjeta medía 430 px fijos. */
   .empty-card {
     width: 100%;

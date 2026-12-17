@@ -8,6 +8,7 @@ import { format } from '../../../utils/format.js';
 import HrPercent from '../../../components/ui/HrPercent.jsx';
 import { CalendarDays, Sigma, Table } from 'lucide-react';
 import Icon from '../../../components/ui/Icon.jsx';
+import { todayKey } from '../../../domain/calendar.js';
 
 export function DataSection({ records, recentSevenDays, onSession, setTrainingLogs, fcMax = 200 }) {
   const [viewMode, setViewMode] = useState('table');
@@ -139,7 +140,7 @@ function DetailedTrainingTable({ records, onSession, setTrainingLogs, fcMax = 20
             <th style={{ width: '100px' }}>Fecha</th>
             <th style={{ width: '125px' }}>Estado</th>
             <th style={{ width: '135px' }}>Tipo sesión</th>
-            <th style={{ width: '80px' }} className="num-col">Kms</th>
+            <th style={{ width: '80px' }} className="num-col"><span className="unit-heading">km</span></th>
             <th style={{ width: '80px' }} className="num-col">Minutos</th>
             <th style={{ width: '75px' }} className="num-col">RPE <InfoTip term="rpe" /></th>
             <th style={{ width: '85px' }} className="num-col">FC media</th>
@@ -295,9 +296,9 @@ function TrainingCalendarMonth({ month, records, allRecords, onSession }) {
   const monthLabel = capitalize(monthFormatter.format(new Date(`${month}-01T00:00:00Z`)));
   const [scrollRef, overflows] = useHorizontalOverflow(true);
   return (
-    <section className="training-calendar-month" aria-label={capitalize(monthFormatter.format(new Date(`${month}-01T00:00:00Z`)))}>
+    <section className="training-calendar-month" aria-label={monthLabel}>
       <div className="training-calendar-month-header">
-        <h3>{capitalize(monthFormatter.format(new Date(`${month}-01T00:00:00Z`)))}</h3>
+        <h3>{monthLabel}</h3>
         <div className="training-calendar-status-legend" aria-label="Leyenda de estados de entrenamiento">
           <span><span className="calendar-status-dot status-completed" aria-hidden="true" />Completado</span>
           <span><span className="calendar-status-dot status-partial" aria-hidden="true" />A medias</span>
@@ -324,8 +325,9 @@ function TrainingCalendarMonth({ month, records, allRecords, onSession }) {
           return <Fragment key={`${month}-${weekIndex}`}>
             {weekCells.map((day, dayIndex) => {
               const dayRecords = day ? recordsByDay.get(day) || [] : [];
+              const isToday = day && `${month}-${String(day).padStart(2, '0')}` === todayKey();
               return <div className={`training-calendar-day${day ? '' : ' outside'}`} key={`${month}-${weekIndex}-${dayIndex}`}>
-                {day && <><span className="training-calendar-date">{day}</span><div className="training-calendar-sessions">
+                {day && <><span className={`training-calendar-date${isToday ? ' is-today' : ''}`} {...(isToday && { 'aria-current': 'date', title: 'Hoy' })}>{day}</span><div className="training-calendar-sessions">
                   {dayRecords.map((record) => {
                     const colorKey = workoutColor(record.type);
                     const compStatus = record.completionStatus || (record.status === 'Completado' ? 'completed' : 'unreported');
@@ -360,8 +362,8 @@ function TrainingCalendarMonth({ month, records, allRecords, onSession }) {
                 </div></>}
               </div>;
             })}
-            <div className="training-calendar-week-summary" key={`${month}-${weekIndex}-summary`} aria-label={`Totales semanales: ${formatNumber(kilometers, 1)} kilómetros y ${minutes} minutos`}>
-              <span>Totales</span><b>{formatNumber(kilometers, 1)} km</b><b>{minutes} min</b>
+            <div className="training-calendar-week-summary" key={`${month}-${weekIndex}-summary`} aria-label={weekRecords.length ? `Totales semanales: ${formatNumber(kilometers, 1)} kilómetros y ${minutes} minutos` : 'Totales semanales: sin sesiones en el periodo'}>
+              <span>Totales</span>{weekRecords.length ? <><b>{formatNumber(kilometers, 1)} km</b><b>{minutes} min</b></> : <b>—</b>}
             </div>
           </Fragment>;
         })}

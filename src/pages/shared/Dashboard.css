@@ -287,8 +287,9 @@
 }
 
 .dashboard-summary thead { background: var(--bg-t70); }
-.dashboard-summary th,
-.dashboard-summary td { padding: 9px 5px; }
+/* Con `table` para ganar a «.panel th/td» (styles.css): a 260 px caben los rótulos enteros y el Total (5.2e). */
+.dashboard-summary table th,
+.dashboard-summary table td { padding: 10px 6px; }
 .dashboard-summary thead th { color: var(--nav-bg-t70); font-weight: 700; }
 .dashboard-summary tbody th { color: var(--ink-soft-s90); text-align: left; }
 .dashboard-summary tbody td { color: var(--ink-soft-s90); }

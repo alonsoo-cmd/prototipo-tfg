@@ -12,10 +12,14 @@ export function SummaryTable({ rows, firstColumn, fcMax = 200 }) {
   const hrRows = rows.filter((r) => r.averageHr);
   const overallHr = hrRows.length ? hrRows.reduce((s, r) => s + r.averageHr, 0) / hrRows.length : null;
 
+  // Media de los días con WT registrado (la escala empieza en 5: un 0 es «sin dato»).
+  const wtRows = rows.filter((r) => r.wellbeingTotal > 0);
+  const overallWt = wtRows.length ? wtRows.reduce((s, r) => s + r.wellbeingTotal, 0) / wtRows.length : null;
+
   return (
     <div className="table-scroll">
       <table className="analytics-table summary-analytics-table">
-        <thead><tr><th>{firstColumn}</th><th>Kilómetros</th><th>Minutos</th><th>% FC máx <InfoTip term="fcMaxPercent" /></th><th>WT medio</th></tr></thead>
+        <thead><tr><th>{firstColumn}</th><th>Kilómetros</th><th>Minutos</th><th>% FC máx <InfoTip term="fcMaxPercent" /></th><th>WT medio <InfoTip term="wt" /></th></tr></thead>
         <tbody>
           {rows.map((row) => (
             <tr key={row.key}>
@@ -29,11 +33,11 @@ export function SummaryTable({ rows, firstColumn, fcMax = 200 }) {
           {!rows.length && <EmptyRow columns={5} />}
           {rows.length > 0 && (
             <tr className="summary-consolidated-row">
-              <td><b>Consolidado (Últimos 7 días)</b></td>
+              <td><b>Total acumulado</b></td>
               <td><b><span className="num">{formatNumber(totalKm, 1)}</span> km</b></td>
               <td><b><span className="num">{totalMin}</span> min</b></td>
               <td><HrPercent averageHr={overallHr} fcMax={fcMax} /></td>
-              <td><small className="muted">Total acumulado</small></td>
+              <td>{overallWt === null ? '—' : <><b><span className="num">{formatNumber(overallWt, 1)}</span></b> / 50</>}</td>
             </tr>
           )}
         </tbody>

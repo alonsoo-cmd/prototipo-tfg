@@ -6,7 +6,7 @@ import { DataSection } from './data/DataSection.jsx';
 import { ChartsSection } from './data/ChartsSection.jsx';
 import './DataPage.css';
 import InfoTip from '../../components/ui/InfoTip.jsx';
-import { today } from '../../domain/calendar.js';
+import { dayDate, today } from '../../domain/calendar.js';
 
 export default function DataPage({ trainingLogs = {}, setTrainingLogs, onSession, role, coachWeeks = [], fcMax = 200 }) {
   const [section, setSection] = useState('data');
@@ -27,7 +27,7 @@ export default function DataPage({ trainingLogs = {}, setTrainingLogs, onSession
   const weeklyRows = [...weekGroups.entries()].map(([week, records]) => summarize(records, `Semana ${week}`, week));
   const dailyRows = [...groupBy(filteredRecords, (record) => record.date).entries()]
     .sort(([dateA], [dateB]) => dateB.localeCompare(dateA))
-    .map(([date, records]) => summarize(records, date, date));
+    .map(([date, records]) => summarize(records, dayDate(date), date));
 
   const denseTrend = useMemo(() => {
     let startDate, endDate;
@@ -69,7 +69,6 @@ export default function DataPage({ trainingLogs = {}, setTrainingLogs, onSession
           <h1>Datos de entrenamiento</h1>
           <p>Consulta los entrenamientos, la carga y la evolución de tus métricas.</p>
         </div>
-        <span className="example-tag">DATOS DE EJEMPLO</span>
       </div>
 
       <div className="data-toolbar">

@@ -52,7 +52,7 @@
 .data-panel-title p { line-height: 1.45; }
 .training-calendar { display: grid; gap: 22px; }
 .training-calendar-month-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 10px; flex-wrap: wrap; }
-.training-calendar-month-header h3 { margin: 0; color: var(--ink-soft-s80); font: 700 var(--text-xl) var(--font-sans); text-transform: capitalize; }
+.training-calendar-month-header h3 { margin: 0; color: var(--ink-soft-s80); font: 700 var(--text-xl) var(--font-sans); }
 .training-calendar-status-legend { display: flex; align-items: center; gap: 12px; color: var(--ink-soft); font-size: var(--text-xs); font-weight: 500; }
 .training-calendar-status-legend > span { display: inline-flex; align-items: center; gap: 5px; }
 
@@ -62,12 +62,18 @@
 .calendar-status-dot.status-missed { background: var(--bad); border: 1px solid var(--bad-s90); }
 .calendar-status-dot.status-unreported { background: var(--ink-t10); border: 1px solid var(--ink-t20); }
 
-.training-calendar-grid { display: grid; grid-template-columns: minmax(88px, .62fr) repeat(7, minmax(0, 1fr)); border-top: 1px solid var(--nav-ink-t50); border-left: 1px solid var(--nav-ink-t50); }
+/* De lunes a domingo miden igual y la columna Semana va al final (5.2e). Con días de 122 px caben las sesiones
+   (113 px como mucho, con el relleno de 4 px); si el marco es más estrecho, el calendario se desplaza en horizontal dentro de él (2.4). */
+.training-calendar-month { min-width: 0; }
+.training-calendar-scroll { overflow-x: auto; }
+.training-calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(122px, 1fr)) minmax(80px, .62fr); border-top: 1px solid var(--nav-ink-t50); border-left: 1px solid var(--nav-ink-t50); }
 .training-calendar-weekday { padding: 8px 5px; border-right: 1px solid var(--nav-ink-t50); border-bottom: 1px solid var(--nav-ink-t50); background: var(--line-t20); color: var(--ink-soft); font-size: var(--text-xs); font-weight: 600; text-align: center; }
 .training-calendar-day { min-height: 96px; min-width: 0; padding: 6px; border-right: 1px solid var(--nav-ink-t50); border-bottom: 1px solid var(--nav-ink-t50); background: white; }
 .training-calendar-day.outside { background: var(--nav-ink-t10); }
 .training-calendar-date { display: block; margin-bottom: 5px; color: var(--ink-soft); font-size: var(--text-xs); font-weight: 600; }
-.training-calendar-sessions { display: grid; gap: 4px; }
+/* Hoy: el mismo aro fino que en el selector de fecha. */
+.training-calendar-date.is-today { width: fit-content; min-width: 20px; padding: 1px 4px; border-radius: var(--r-sm); outline: 1px solid var(--ink-t50); outline-offset: -1px; color: var(--ink); font-weight: 700; text-align: center; }
+.training-calendar-sessions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
 .training-calendar-session { display: flex; flex-direction: column; gap: 2px; width: 100%; padding: 5px 6px; border: 1px solid var(--session-gym-t20); border-left: 3px solid var(--session-gym-t90); border-radius: var(--r-sm); background: var(--session-gym-t10); color: var(--ink-t80); text-align: left; transition: transform .12s ease, box-shadow .12s ease; box-sizing: border-box; }
 /* Con teclado, el mismo anillo de :focus-visible que el resto (styles.css), que va por fuera de la tarjeta. */
 .training-calendar-session:hover,.training-calendar-session:focus-visible { transform: translateY(-1px); }
@@ -218,6 +224,14 @@
 .zone-legend strong { color: var(--ink-soft-s90); font-size: var(--text-xs); font-weight: 600; text-align: right; }
 .zone-legend strong { color: var(--session-gym-s80); }
 
+/* Calendario: menos relleno cuando los días bajan de 130 px, para que las sesiones quepan enteras (5.2e). */
+@media (max-width: 1360px) {
+  .training-calendar-grid { grid-template-columns: repeat(7, minmax(122px, 1fr)) minmax(66px, .5fr); }
+  .training-calendar-day,
+  .training-calendar-session,
+  .training-calendar-week-summary { padding: 4px; }
+}
+
 @media (max-width: 1120px) {
   .three-charts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -232,11 +246,9 @@
 }
 
 @media (max-width: 620px) {
-  .training-calendar-grid { grid-template-columns: minmax(65px, .58fr) repeat(7, minmax(0, 1fr)); }
   .training-calendar-week-summary { padding: 4px; font-size: var(--text-xs); }
   .training-calendar-week-summary b { font-size: var(--text-xs); }
-  .training-calendar-day { min-height: 75px; padding: 4px; }
-  .training-calendar-session { padding: 4px; }
+  .training-calendar-day { min-height: 75px; }
   .training-calendar-session b { font-size: var(--text-xs); }
   .training-calendar-session span { font-size: var(--text-xs); }
   .calendar-status-dot { width: 8px; height: 8px; flex: 0 0 8px; }
@@ -337,6 +349,9 @@
 .detailed-analytics-table th.num-col {
   text-align: right;
 }
+
+/* El símbolo de unidad va en minúsculas aunque la cabecera vaya en mayúsculas. */
+.detailed-analytics-table .unit-heading { text-transform: none; }
 
 .detailed-analytics-table td .unit {
   color: var(--ink-soft);

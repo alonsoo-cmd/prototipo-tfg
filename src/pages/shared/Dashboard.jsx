@@ -233,16 +233,16 @@ function WeeklySummary({ weekNumber, history }) {
   const summary = weekIntensitySummary(history, weekNumber);
   const empty = summary.days === 0;
   const rows = [
-    ['Kms', summary.kilometers.map((value) => format(value))],
+    ['Kilómetros', summary.kilometers.map((value) => format(value))],
     ['Minutos', summary.minutes.map((value) => format(value, 0))],
-    ['% mins', summary.percent.map((value) => format(value, 0))],
+    ['% minutos', summary.percent.map((value) => format(value, 0))],
   ].map(([label, values]) => [label, ...(empty ? values.map(() => '—') : values)]);
 
   return (
     <aside className="dashboard-summary" aria-label={`Resumen semanal, semana ${weekNumber}`}>
       <div className="dashboard-summary-title">Semana {weekNumber} <small>· {empty ? 'sin registros' : `${summary.days} ${summary.days === 1 ? 'día registrado' : 'días registrados'}`}</small></div>
       <table>
-        <thead><tr><th></th><th>B</th><th>M</th><th>A</th><th>Tot</th></tr></thead>
+        <thead><tr><th></th><th>Baja</th><th>Media</th><th>Alta</th><th>Total</th></tr></thead>
         <tbody>
           {rows.map(([label, ...values]) => (
             <tr key={label}>
