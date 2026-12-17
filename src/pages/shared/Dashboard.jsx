@@ -1,15 +1,16 @@
 import { sessions as exampleSessions } from '../../data/sessions.js';
 import { useMemo, useState } from 'react';
-import { weekIntensitySummary } from '../../data/trainingHistory.js';
+import { journalValues, sessionWithRecord, weekIntensitySummary } from '../../data/trainingHistory.js';
 import { historyForRole } from '../../data/groupHistory.js';
 import { JournalModal, missingWellbeingFields } from '../../components/journal/JournalModal.jsx';
 import { injuryRegions, wellbeingScales } from '../../domain/wellbeing.js';
 import { weekPhase } from '../../data/phases.js';
 import Toast from '../../components/ui/Toast.jsx';
 import HrPercent from '../../components/ui/HrPercent.jsx';
+import WorkoutStatus from '../../components/ui/WorkoutStatus.jsx';
 import './Dashboard.css';
 import { format } from '../../utils/format.js';
-import { DAYS_OF_WEEK, currentWeek as calendarWeek, daysUntil, sessionDayFields, shortDate, today as demoToday, todayKey } from '../../domain/calendar.js';
+import { DAYS_OF_WEEK, currentWeek as calendarWeek, daysUntil, sessionDayFields, shortDate, today as demoToday } from '../../domain/calendar.js';
 import { currentUser } from '../../data/initialState.js';
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import Icon from '../../components/ui/Icon.jsx';
@@ -36,6 +37,12 @@ export default function Dashboard({ role, weeks, preparation = null, fcMax = 200
   const history = useMemo(() => historyForRole(role, trainingLogs, weeks), [role, trainingLogs, weeks]);
   const todayLogKey = `${currentWeek?.number || weekNumber}-${todaySession?.day}`;
   const todayLog = trainingLogs[todayLogKey];
+  // Hoy según el historial: pendiente hasta que se registra (aquí, en Diario o en Datos).
+  const todayRecord = history.find((record) => record.id === todayLogKey);
+  const todayShown = todaySession && sessionWithRecord(todaySession, todayRecord);
+  const todayDone = ['completed', 'partial'].includes(todayRecord?.completionStatus);
+  const todayCard = todayDone ? todayShown : todaySession; // hecho: lo registrado; si no, lo previsto
+  const todayMissed = todayRecord?.completionStatus === 'missed';
   const [wellbeingDraft, setWellbeingDraft] = useState(() => ({ injuries: todayLog?.injuries || [] }));
   const [injuryRegion, setInjuryRegion] = useState('');
   const [injuryLevel, setInjuryLevel] = useState(1);
@@ -45,7 +52,6 @@ export default function Dashboard({ role, weeks, preparation = null, fcMax = 200
   const [toast, setToast] = useState('');
   const wellbeingMissing = missingWellbeingFields({ ...(todayLog || {}), ...wellbeingDraft });
   const wellbeingLogged = ['mood', 'fatigue', 'soreness', 'sleep', 'stress'].some((key) => todayLog?.[key] !== '' && todayLog?.[key] !== undefined);
-  const activityLogged = ['distance', 'minutes', 'pace', 'speed', 'averageHr'].some((key) => todayLog?.[key] !== '' && todayLog?.[key] !== undefined);
 
   return (
     <div className="content dashboard">
@@ -59,13 +65,13 @@ export default function Dashboard({ role, weeks, preparation = null, fcMax = 200
           <button
             type="button"
             className="today-training-card"
-            onClick={() => onSession?.(todaySession, planWeekNumber)}
+            onClick={() => onSession?.(todayShown, planWeekNumber)}
             aria-label={`Ver detalles del entrenamiento de hoy: ${todaySession.type}`}
           >
-            <span className="today-training-kicker">{activityLogged ? 'ACTIVIDAD REGISTRADA' : wellbeingLogged ? 'BIENESTAR REGISTRADO' : 'ENTRENO DE HOY'}</span>
+            <span className="today-training-kicker">{todayDone ? 'ACTIVIDAD REGISTRADA' : todayMissed ? 'ENTRENO NO REALIZADO' : wellbeingLogged ? 'BIENESTAR REGISTRADO' : 'ENTRENO DE HOY'}</span>
             <strong>{todaySession.type}</strong>
             <span className="today-training-description">{todaySession.desc.replaceAll('\n', ' · ')}</span>
-            <span className="today-training-duration">{todaySession.mins ? <><span className="num">{todaySession.mins}</span> min</> : 'Descanso'}{todaySession.km ? <> · <span className="num">{format(todaySession.km)}</span> km</> : ''}</span>
+            <span className="today-training-duration">{todayCard.mins ? <><span className="num">{todayCard.mins}</span> min</> : 'Descanso'}{todayCard.km ? <> · <span className="num">{format(todayCard.km)}</span> km</> : ''}</span>
             <span className="today-training-cta">Detalles del entreno <Icon icon={ArrowUpRight} /></span>
           </button>
           <button
@@ -74,7 +80,7 @@ export default function Dashboard({ role, weeks, preparation = null, fcMax = 200
             onClick={() => setJournalOpen(true)}
             aria-label="Rellenar diario de hoy"
           >
-            {activityLogged ? 'Editar diario' : wellbeingLogged ? 'Completar diario' : 'Rellenar diario'}
+            {todayDone || todayMissed ? 'Editar diario' : wellbeingLogged ? 'Completar diario' : 'Rellenar diario'}
           </button>
         </div>
         <div className="today-wellbeing-preview">
@@ -181,11 +187,11 @@ export default function Dashboard({ role, weeks, preparation = null, fcMax = 200
         </div>
       </section>}
 
-      <DashboardFacts role={role} history={history} weekNumber={planWeekNumber} weekSessions={weekSessions} preparation={preparation} fcMax={fcMax} trainingLogs={trainingLogs} />
+      <DashboardFacts role={role} history={history} weekNumber={planWeekNumber} weekSessions={weekSessions} preparation={preparation} fcMax={fcMax} />
 
       {journalOpen && <JournalModal
         session={todaySession}
-        initialValues={{ ...(todayLog || {}), ...wellbeingDraft }}
+        initialValues={{ ...journalValues(todayRecord, todayLog), ...wellbeingDraft }}
         hidePersonalFields
         onClose={() => setJournalOpen(false)}
         onSave={(values) => {
@@ -207,17 +213,22 @@ export default function Dashboard({ role, weeks, preparation = null, fcMax = 200
         <div className="dashboard-week-layout">
           <div className="dashboard-next">
             <ul className="dashboard-week-days" aria-label="Hoy y mañana">
-              {upcoming.map(({ label, week, session }) => (
+              {upcoming.map(({ label, week, session }) => {
+                const shown = label === 'Hoy' ? todayShown : session;
+                const status = label === 'Hoy' && (todayDone || todayMissed) ? todayRecord.completionStatus : null;
+                const { mins, km } = label === 'Hoy' ? todayCard : session;
+                return (
                 <li key={`${week}-${session.day}`}>
-                  <button type="button" className={`dashboard-day ${session.tone || ''}`} onClick={() => onSession(session, week)}>
+                  <button type="button" className={`dashboard-day ${session.tone || ''}`} onClick={() => onSession(shown, week)}>
                     <span className="dashboard-day-date"><b>{label}</b><small>{session.day} {dayLabel(week, session.day)}</small></span>
                     <span className="dashboard-day-type">{session.type}</span>
                     <span className="dashboard-day-session">{session.desc.replaceAll('\n', ' · ')}</span>
-                    <span className="dashboard-day-metrics"><span>{session.mins ? <><span className="num">{session.mins}</span> min</> : '—'}</span><span>{session.km ? <><span className="num">{format(session.km)}</span> km</> : '—'}</span></span>
-                    <span className="dashboard-day-state"><i />{session.state}</span>
+                    <span className="dashboard-day-metrics"><span>{mins ? <><span className="num">{mins}</span> min</> : '—'}</span><span>{km ? <><span className="num">{format(km)}</span> km</> : '—'}</span></span>
+                    <span className="dashboard-day-state">{status ? <span aria-hidden="true"><WorkoutStatus status={status} /></span> : <i />}{shown.state}</span>
                   </button>
                 </li>
-              ))}
+                );
+              })}
             </ul>
             <button type="button" className="text-button dashboard-week-link with-icon" onClick={() => onNavigate('Diary')}>Ver la semana completa en Diario <Icon icon={ArrowRight} /></button>
           </div>
@@ -260,11 +271,8 @@ function WeeklySummary({ weekNumber, history }) {
  * Franja de Inicio: días hasta el objetivo, km de la semana (hechos frente a planificados)
  * y última sesión registrada. Recibe el mismo historial que el resumen semanal y que Datos.
  */
-function DashboardFacts({ role, history, weekNumber, weekSessions, preparation, fcMax, trainingLogs }) {
-  const todayDate = todayKey();
-  // Días anteriores a hoy; hoy solo si hay un registro real del día (el historial de ejemplo da hoy por hecho).
-  const done = history.filter((record) => (record.date < todayDate || (record.date === todayDate && trainingLogs[record.id]))
-    && ['completed', 'partial'].includes(record.completionStatus));
+function DashboardFacts({ role, history, weekNumber, weekSessions, preparation, fcMax }) {
+  const done = history.filter((record) => ['completed', 'partial'].includes(record.completionStatus));
   // Los km hechos son el Total del resumen semanal: misma función y mismo historial.
   const doneKm = weekIntensitySummary(history, weekNumber).kilometers[3];
   const plannedKm = weekSessions.reduce((sum, session) => sum + (Number(session.km) || 0), 0);

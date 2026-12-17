@@ -26,7 +26,10 @@ function writeHash(role, page, replace = false) {
 export function useAppState() {
   // ── Dominio ──────────────────────────────────────────────
   const [trainingLogs, setTrainingLogs] = useState({});
+  // Dos planes independientes: el que el entrenador prepara para Lucía (la persona de Atleta y Grupo)
+  // y el suyo propio («Mi preparación» y su Inicio, Diario y Datos).
   const [coachWeeks, setCoachWeeks] = useState(createInitialCoachWeeks);
+  const [ownWeeks, setOwnWeeks] = useState(createInitialCoachWeeks);
   const [preparations, setPreparations] = useState(initialPreparations);
   const [workoutTemplates, setWorkoutTemplates] = useState(createSampleWorkoutTemplates);
   const [athleteProfile, setAthleteProfile] = useState(initialAthleteProfile);
@@ -137,7 +140,8 @@ export function useAppState() {
 
   return {
     trainingLogs, setTrainingLogs,
-    coachWeeks, setCoachWeeks,
+    coachWeeks, setCoachWeeks, ownWeeks, setOwnWeeks,
+    planWeeks: role === 'entrenador' ? ownWeeks : coachWeeks, // plan que sigue el rol activo
     preparations, setPreparations,
     workoutTemplates, setWorkoutTemplates,
     athleteProfile, setAthleteProfile,

@@ -31,9 +31,9 @@ export function toDateKey(date) {
   return `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, '0')}-${String(date.getUTCDate()).padStart(2, '0')}`;
 }
 
-/** Sesiones por tipo. El descanso no es un entrenamiento: ni se cuenta ni entra en el porcentaje. */
+/** Sesiones registradas por tipo. Ni el descanso ni lo pendiente (hoy sin registrar) cuentan ni entran en el porcentaje. */
 export function summarizeTypes(records) {
-  const trained = records.filter((record) => !record.isRest);
+  const trained = records.filter((record) => !record.isRest && record.completionStatus !== 'unreported');
   const groups = groupBy(trained, (record) => record.type);
   return [...groups.entries()].map(([name, sessions]) => ({
     name,
@@ -123,8 +123,9 @@ export function sessionFromRecord(record) {
     date: date.getUTCDate(),
     dateLabel,
     time: '—',
-    mins: record.minutes,
-    km: record.distance,
+    // Pendiente: lo previsto en el plan.
+    mins: compStatus === 'unreported' ? record.plannedMinutes : record.minutes,
+    km: compStatus === 'unreported' ? record.plannedKm : record.distance,
     blocks: record.description,
     state: stateLabel,
     tone,

@@ -64,6 +64,17 @@
 
 .journal-button > span:first-child { font-size: var(--text-base); }
 
+.card-state.completed i { background: var(--ok); }
+.card-state.partial i { background: var(--warn); }
+.card-state.missed i { background: var(--bad); }
+
+/* Hoy en el tablero: fecha con aro fino en tinta, como en el calendario de Datos (5.2e), y rótulo. */
+.day-column.is-today .day-heading { flex-wrap: wrap; align-content: center; row-gap: 0; } /* si no cabe (móvil), «Hoy» baja de línea */
+.day-column.is-today .day-heading span,
+.day-column.is-today .day-heading small { color: var(--ink); font-weight: 700; }
+.day-column.is-today .day-heading b { padding: 1px 4px; border-radius: var(--r-sm); outline: 1px solid var(--ink-t50); outline-offset: -1px; color: var(--ink); }
+.day-heading small { font-size: var(--text-xs); }
+
 .diary-workout-status { display: flex; justify-content: center; min-height: 14px; margin: 7px 0; }
 
 .session-shoes-note {

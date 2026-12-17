@@ -38,8 +38,8 @@ export default function DataPage({ trainingLogs = {}, setTrainingLogs, onSession
       const [year, month] = period.split('-').map(Number);
       startDate = new Date(Date.UTC(year, month - 1, 1));
       endDate = new Date(Date.UTC(year, month, 0));
-      // El historial del grupo llega hasta hoy: las gráficas del mes, también.
-      if (role === 'grupo' && endDate > today()) endDate = today();
+      // El historial llega hasta hoy: las gráficas del mes, también.
+      if (endDate > today()) endDate = today();
     }
     const days = [];
     let current = new Date(startDate);
@@ -50,7 +50,7 @@ export default function DataPage({ trainingLogs = {}, setTrainingLogs, onSession
       current.setUTCDate(current.getUTCDate() + 1);
     }
     return days;
-  }, [period, dailyRows, role]);
+  }, [period, dailyRows]);
 
   const recentSevenDays = dailyRows.slice(0, 7).reverse();
   const chartWeeks = weeklyRows;

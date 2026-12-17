@@ -12,7 +12,7 @@ import Dashboard from '../pages/shared/Dashboard.jsx';
 export default function AppRoutes({ state }) {
   const {
     role, page, week, setWeek, go, openSession, setModal, focusAthleteId, setFocusAthleteId, setRequestCoach,
-    trainingLogs, setTrainingLogs, coachWeeks, setCoachWeeks,
+    trainingLogs, setTrainingLogs, coachWeeks, setCoachWeeks, ownWeeks, setOwnWeeks, planWeeks,
     preparations, setPreparations, athletePreparation,
     workoutTemplates, setWorkoutTemplates, athleteProfile,
     coachExperience, setCoachExperience,
@@ -29,11 +29,11 @@ export default function AppRoutes({ state }) {
 
   switch (page) {
     case 'Dashboard':
-      return <Dashboard role={role} weeks={coachWeeks} preparation={athletePreparation} fcMax={athleteProfile?.fcMax} onNavigate={go} onSession={openSession} trainingLogs={trainingLogs} setTrainingLogs={setTrainingLogs} />;
+      return <Dashboard role={role} weeks={planWeeks} preparation={athletePreparation} fcMax={athleteProfile?.fcMax} onNavigate={go} onSession={openSession} trainingLogs={trainingLogs} setTrainingLogs={setTrainingLogs} />;
     case 'Diary':
-      return <Diary role={role} week={week} setWeek={setWeek} preparation={athletePreparation} onSession={openSession} onPhases={() => setModal('phases')} coachWeeks={coachWeeks} trainingLogs={trainingLogs} setTrainingLogs={setTrainingLogs} athleteProfile={athleteProfile} />;
+      return <Diary role={role} week={week} setWeek={setWeek} preparation={athletePreparation} onSession={openSession} onPhases={() => setModal('phases')} coachWeeks={planWeeks} trainingLogs={trainingLogs} setTrainingLogs={setTrainingLogs} athleteProfile={athleteProfile} />;
     case 'Data':
-      return <DataPage key={role} role={role} fcMax={athleteProfile?.fcMax} trainingLogs={trainingLogs} setTrainingLogs={setTrainingLogs} onSession={openSession} coachWeeks={coachWeeks} />;
+      return <DataPage key={role} role={role} fcMax={athleteProfile?.fcMax} trainingLogs={trainingLogs} setTrainingLogs={setTrainingLogs} onSession={openSession} coachWeeks={planWeeks} />;
     case 'Profile':
       return <Profile role={role} preparation={athletePreparation} athleteProfile={athleteProfile} coachExperience={coachExperience} onSaveCoachExperience={setCoachExperience} />;
     case 'Find coach':
@@ -43,7 +43,7 @@ export default function AppRoutes({ state }) {
     case 'Athletes':
       return <CoachHome hasOwnPlan={activePlan} go={go} openAthlete={(athleteId) => { go('Preparations'); setFocusAthleteId(athleteId); }} openRequest={() => setModal('request-review')} requestStatus={requestStatus} weeks={coachWeeks} trainingLogs={trainingLogs} />;
     case 'Preparations':
-      return <PreparationPage key={focusAthleteId || 'default'} initialAthleteId={focusAthleteId} hasOwnPlan={activePlan} weeks={coachWeeks} setWeeks={setCoachWeeks} preparations={preparations} setPreparations={setPreparations} trainingLogs={trainingLogs} workoutTemplates={workoutTemplates} onProfile={() => go('Profile')} />;
+      return <PreparationPage key={focusAthleteId || 'default'} initialAthleteId={focusAthleteId} hasOwnPlan={activePlan} weeks={coachWeeks} setWeeks={setCoachWeeks} ownWeeks={ownWeeks} setOwnWeeks={setOwnWeeks} preparations={preparations} setPreparations={setPreparations} trainingLogs={trainingLogs} workoutTemplates={workoutTemplates} onProfile={() => go('Profile')} />;
     case 'Workouts':
       return role === 'entrenador' ? <WorkoutsPage templates={workoutTemplates} setTemplates={setWorkoutTemplates} /> : null;
     default:

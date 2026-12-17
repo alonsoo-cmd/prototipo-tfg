@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { weekIntensitySummary } from '../../data/trainingHistory.js';
+import { isRecorded, journalValues, sessionWithRecord, weekIntensitySummary } from '../../data/trainingHistory.js';
 import { historyForRole } from '../../data/groupHistory.js';
 import { sessions } from '../../data/sessions.js';
 import WorkoutStatus, { statusGlyphs } from '../../components/ui/WorkoutStatus.jsx';
@@ -12,7 +12,7 @@ import Toast from '../../components/ui/Toast.jsx';
 import './Diary.css';
 import InfoTip, { TermLabel } from '../../components/ui/InfoTip.jsx';
 import { format } from '../../utils/format.js';
-import { CURRENT_WEEK, sessionDate, today, todayKey } from '../../domain/calendar.js';
+import { CURRENT_WEEK, sessionDate, sessionDateKey, today, todayKey } from '../../domain/calendar.js';
 import { groupBy, summarize, toDateKey } from '../shared/data/dataStats.js';
 import HrPercent from '../../components/ui/HrPercent.jsx';
 import { ArrowUpRight, CalendarDays, ChartBar, Footprints, NotebookPen, Square } from 'lucide-react';
@@ -46,6 +46,8 @@ export default function Diary({
   // Mismo cálculo que Datos > Últimos 7 días: un resumen por día; km y minutos sumados; FC y WT, media de los días con dato.
   const history = useMemo(() => historyForRole(role, trainingLogs, coachWeeks), [role, trainingLogs, coachWeeks]);
   const stats = useMemo(() => lastSevenDaysStats(history), [history]);
+  // Estado de cada día del tablero: el de ese mismo historial (los días futuros no tienen registro).
+  const recordsById = useMemo(() => new Map(history.map((record) => [record.id, record])), [history]);
   const averageHr = stats.averageHr;
 
   const saveJournal = (day, values) => {
@@ -98,9 +100,13 @@ export default function Diary({
               const isFuture = sessionDate(week, session.day) > today();
               const isRest = !session.type || session.type === 'Descanso';
 
-              const logEntry = trainingLogs[logKey(week, session.day)];
-              const status = logEntry?.completionStatus;
-              
+              const isToday = sessionDateKey(week, session.day) === todayKey();
+
+              const record = recordsById.get(logKey(week, session.day));
+              const hasEntry = isRecorded(record);
+              // Sin estado: futuro, descanso o pendiente (hoy sin registrar).
+              const status = record?.completionStatus === 'unreported' ? undefined : record?.completionStatus;
+
               const isCompleted = status === 'completed';
               const isPartial = status === 'partial';
               const isMissed = status === 'missed';
@@ -115,9 +121,9 @@ export default function Diary({
               const label = isCompleted ? 'Hecho' : isPartial ? 'A medias' : isMissed ? 'No hecho' : 'Marcar';
 
               return (
-                <article className="day-column" key={session.day}>
-                  <div className="day-heading"><span>{session.day}</span><b>{sessionDate(week, session.day).getUTCDate()}</b></div>
-                  <button className={`session-card ${session.tone}`} onClick={() => onSession(session, week)}>
+                <article className={`day-column${isToday ? ' is-today' : ''}`} key={session.day}>
+                  <div className="day-heading" {...(isToday && { 'aria-current': 'date' })}><span>{session.day}</span><b>{sessionDate(week, session.day).getUTCDate()}</b>{isToday && <small>Hoy</small>}</div>
+                  <button className={`session-card ${session.tone}`} onClick={() => onSession(sessionWithRecord(session, record), week)}>
                     <div className="card-title">{session.type}<Icon icon={ArrowUpRight} size={14} /></div>
                     <div className="card-desc">{session.desc}</div>
                     {session.shoes && <div className="session-shoes-note with-icon"><Icon icon={Footprints} size={14} label="Zapatillas" />{session.shoes}</div>}
@@ -125,12 +131,12 @@ export default function Diary({
                       <span>{session.mins ? `${session.mins} min` : '—'}</span>
                       <span>{session.km ? `${format(session.km)} km` : '—'}</span>
                     </div>
-                    <div className="card-state"><i />{session.state}</div>
+                    <div className={`card-state ${status || ''}`}><i />{status ? record.status : session.state}</div>
                   </button>
                   <div className="diary-workout-status"><WorkoutStatus status={status || null} /></div>
                   {role !== 'grupo' ? (
                     <button
-                      className={`journal-button ${logEntry ? 'has-entry' : ''}`}
+                      className={`journal-button ${hasEntry ? 'has-entry' : ''}`}
                       onClick={() => setJournalDay(session)}
                       aria-label={`Abrir diario de entrenamiento del ${session.day}`}
                       title={isFuture ? "No puedes registrar días futuros" : "Registrar entrenamiento y bienestar"}
@@ -138,7 +144,7 @@ export default function Diary({
                       style={{ opacity: isFuture ? 0.5 : 1, cursor: isFuture ? 'not-allowed' : 'pointer' }}
                     >
                       <span aria-hidden="true"><Icon icon={NotebookPen} /></span>
-                      <span>{logEntry ? 'Editado' : 'Registrar'}</span>
+                      <span>{hasEntry ? 'Editar' : 'Registrar'}</span>
                     </button>
                   ) : (
                     <button
@@ -162,9 +168,9 @@ export default function Diary({
                     </button>
                   )}
                   <div className="day-load">
-                    <span>{format(logEntry?.distance || session.km || 0, 1)} km</span>
-                    {logEntry?.averageHr
-                      ? <HrPercent averageHr={logEntry.averageHr} fcMax={fcMax} />
+                    <span>{format(status ? record.distance : session.km || 0, 1)} km</span>
+                    {status
+                      ? <HrPercent averageHr={record.averageHr} fcMax={fcMax} />
                       : <span>{session.mins ? `${session.mins} min` : '—'}</span>}
                   </div>
                 </article>
@@ -172,13 +178,13 @@ export default function Diary({
             })}
           </div>
         </div>
-        <WeeklyLoad role={role} week={week} coachWeeks={coachWeeks} trainingLogs={trainingLogs} />
+        <WeeklyLoad week={week} history={history} />
       </section>
 
       {journalDay && (
         <JournalModal
           session={journalDay}
-          initialValues={trainingLogs[logKey(week, journalDay.day)]}
+          initialValues={journalValues(recordsById.get(logKey(week, journalDay.day)), trainingLogs[logKey(week, journalDay.day)])}
           onClose={() => setJournalDay(null)}
           onSave={(values) => saveJournal(journalDay.day, values)}
           athleteProfile={athleteProfile}
@@ -205,7 +211,7 @@ function lastSevenDaysStats(history) {
   start.setUTCDate(start.getUTCDate() - 6);
   const from = toDateKey(start);
   const to = todayKey();
-  const records = history.filter((record) => record.date >= from && record.date <= to && record.completionStatus !== 'unreported');
+  const records = history.filter((record) => record.date >= from && record.date <= to && isRecorded(record));
   const days = [...groupBy(records, (record) => record.date).entries()].map(([date, dayRecords]) => summarize(dayRecords, date, date));
   const mean = (values) => (values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : null);
   return {
@@ -229,9 +235,7 @@ function Stat({ label, value, unit, hero = false }) {
   );
 }
 
-function WeeklyLoad({ role, week, coachWeeks, trainingLogs }) {
-  // En Grupo, el historial del grupo, como en Inicio y Datos.
-  const history = useMemo(() => historyForRole(role, trainingLogs, coachWeeks), [role, trainingLogs, coachWeeks]);
+function WeeklyLoad({ week, history }) {
   const summary = weekIntensitySummary(history, week);
   const empty = summary.days === 0;
   const rows = [

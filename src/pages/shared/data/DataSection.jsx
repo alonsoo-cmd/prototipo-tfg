@@ -90,6 +90,15 @@ function StatusSemaphor({ status, label, onClick }) {
   );
 }
 
+/** Sesión pendiente de registrar (hoy): se enseña lo previsto, que no entra en ningún total. */
+const isPending = (record) => record.completionStatus === 'unreported' && !record.isRest;
+
+/** Cifra de la tabla: la hecha o, si la sesión está pendiente, la prevista, atenuada. */
+function PlannedOr({ record, planned, done, unit }) {
+  if (isPending(record)) return <span className="muted" title="Previsto en el plan: no cuenta en el total">{formatNumber(planned, 1)}<small className="unit"> {unit}</small></span>;
+  return <><b>{formatNumber(done, 1)}</b><small className="unit"> {unit}</small></>;
+}
+
 function RpeBadge({ rpe }) {
   if (!rpe) return <span className="muted">—</span>;
   const tone = rpe <= 4 ? 'low' : rpe <= 7 ? 'mid' : 'high';
@@ -228,12 +237,10 @@ function DetailedTrainingTable({ records, onSession, setTrainingLogs, fcMax = 20
                         </span>
                       </td>
                       <td className="num-col">
-                        <b>{formatNumber(record.distance, 1)}</b>
-                        <small className="unit"> km</small>
+                        <PlannedOr record={record} planned={record.plannedKm} done={record.distance} unit="km" />
                       </td>
                       <td className="num-col">
-                        <b>{record.minutes}</b>
-                        <small className="unit"> min</small>
+                        <PlannedOr record={record} planned={record.plannedMinutes} done={record.minutes} unit="min" />
                       </td>
                       <td className="num-col">
                         <RpeBadge rpe={record.rpe} />
@@ -248,7 +255,7 @@ function DetailedTrainingTable({ records, onSession, setTrainingLogs, fcMax = 20
                       </td>
                       <td className="notes-col">
                         <span className="notes-text" title={record.notes}>
-                          {record.notes || record.description || '—'}
+                          {record.notes || '—'}
                         </span>
                       </td>
                     </tr>
@@ -356,7 +363,7 @@ function TrainingCalendarMonth({ month, records, allRecords, onSession }) {
                           <span className={`calendar-status-dot status-${compStatus}`} title={statusLabel} aria-hidden="true" />
                         </div>
                         <span className="training-calendar-session-meta">
-                          {formatNumber(record.distance, 1)} km · {record.minutes} min
+                          {isPending(record) ? `Plan: ${formatNumber(record.plannedKm, 1)} km` : `${formatNumber(record.distance, 1)} km · ${record.minutes} min`}
                         </span>
                       </button>
                     );

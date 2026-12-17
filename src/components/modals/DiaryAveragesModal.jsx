@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react';
 import { getWeekDateRange } from '../ui/WeekTimeline.jsx';
+import { isRecorded } from '../../data/trainingHistory.js';
 import { wellbeingFields } from '../../domain/wellbeing.js';
 import { wellbeingColor } from '../../domain/intensity.js';
 import './DiaryAveragesModal.css';
@@ -32,9 +33,9 @@ export default function DiaryAveragesModal({ onClose, history, coachWeeks, curre
 
   const selectedMonth = availableMonths[selectedMonthIndex] || '';
 
-  // Solo días ya registrados: los futuros (sin informar) no cuentan para las medias.
+  // Solo días ya registrados: hoy, si está pendiente, no cuenta para las medias.
   const records = useMemo(() => {
-    const reported = history.filter((r) => r.completionStatus !== 'unreported');
+    const reported = history.filter(isRecorded);
     if (mode === 'weekly') {
       return reported.filter((r) => r.preparationWeek === selectedWeek);
     }

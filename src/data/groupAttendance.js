@@ -1,8 +1,8 @@
 // Asistencia del grupo en el panel del entrenador.
 // Una sola fuente para la tabla «Asistencia de la semana» y para la lista de sesiones
 // no realizadas de «Requiere acción», para que las dos digan siempre lo mismo.
-import { athleteTrainingLogs, coachAthletes } from './coachAthletes.js';
-import { createTrainingHistory } from './trainingHistory.js';
+import { coachAthletes } from './coachAthletes.js';
+import { athleteHistory } from './trainingHistory.js';
 import { createGroupHistory } from './groupHistory.js';
 import { sessionDate, today } from '../domain/calendar.js';
 
@@ -28,7 +28,7 @@ export function attendanceStatus(memberId, week, day, trainingLogs = {}) {
   // Tú: el historial del grupo (Inicio, Diario y Datos en Grupo). Atletas: el mismo que muestra Preparaciones.
   const history = memberId === 'yo'
     ? createGroupHistory([week], trainingLogs)
-    : createTrainingHistory(athleteTrainingLogs(memberId, trainingLogs));
+    : athleteHistory(memberId, trainingLogs);
   const entry = history.find((item) => item.id === `${week.number}-${day.day}`);
   return statusColor[entry?.completionStatus] || 'gray';
 }

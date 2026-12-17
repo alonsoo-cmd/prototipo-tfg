@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
-import { athleteTrainingLogs, coachAthletes, isCyclingWorkout, workoutColor, workoutTypes } from '../../data/coachAthletes.js';
+import { coachAthletes, isCyclingWorkout, workoutColor, workoutTypes } from '../../data/coachAthletes.js';
 import { athleteDirectory } from '../../data/athleteDirectory.js';
-import { createTrainingHistory } from '../../data/trainingHistory.js';
+import { athleteHistory, isRecorded } from '../../data/trainingHistory.js';
 import WorkoutStatus from '../../components/ui/WorkoutStatus.jsx';
 import WeekTimeline, { getWeekStatus } from '../../components/ui/WeekTimeline.jsx';
 import { blankWeek, calculatePace, calculateSpeed, copyWeeks, dayDate, formatRecentDateRange, formatShortDate, sumDays } from './preparation/preparationUtils.js';
@@ -26,10 +26,10 @@ const preparationOwnerId = (athleteId) => (athleteId === SHARED_PREPARATION.coac
 const objectiveDistances = ['400 m', '800 m', '1.500 m', '3.000 m', '5 km', '10 km', 'Media maratón', 'Maratón'];
 const emptyObjective = { name: '', distance: 'Media maratón', eventDate: '' };
 
-export default function PreparationPage({ initialAthleteId = null, hasOwnPlan = true, weeks, setWeeks, preparations = [], setPreparations = () => {}, trainingLogs = {}, workoutTemplates = [], onProfile }) {
+export default function PreparationPage({ initialAthleteId = null, hasOwnPlan = true, weeks, setWeeks, ownWeeks, setOwnWeeks, preparations = [], setPreparations = () => {}, trainingLogs = {}, workoutTemplates = [], onProfile }) {
   const [athlete, setAthlete] = useState(() => coachAthletes.find((item) => item.id === initialAthleteId) || coachAthletes[0]);
   const [athleteList, setAthleteList] = useState(() => coachAthletes.filter((item) => !item.isCoach || hasOwnPlan));
-  const [otherPlans, setOtherPlans] = useState(() => Object.fromEntries(coachAthletes.filter((item) => item.id !== 'lucia').map((item) => [item.id, copyWeeks(weeks)])));
+  const [otherPlans, setOtherPlans] = useState(() => Object.fromEntries(coachAthletes.filter((item) => item.id !== 'lucia' && !item.isCoach).map((item) => [item.id, copyWeeks(weeks)])));
   const [selectedWeek, setSelectedWeek] = useState(CURRENT_WEEK);
   const [editingDay, setEditingDay] = useState(null);
   const [showAllDays, setShowAllDays] = useState(false);
@@ -46,7 +46,8 @@ export default function PreparationPage({ initialAthleteId = null, hasOwnPlan = 
   const [objectiveToast, setObjectiveToast] = useState(null);
   const skipDayClick = useRef(false);
 
-  const planWeeks = athlete.id === 'lucia' ? weeks : otherPlans[athlete.id] || copyWeeks(weeks);
+  // «Mi preparación» es el plan propio del entrenador (`ownWeeks`), el mismo que su Inicio, Diario y Datos.
+  const planWeeks = athlete.isCoach ? ownWeeks : athlete.id === 'lucia' ? weeks : otherPlans[athlete.id] || copyWeeks(weeks);
   const plannedWeeks = Number.parseInt(athlete.duration, 10) || planWeeks.length;
   // FC máxima del atleta seleccionado (para el % de FC máxima de sus sesiones).
   const athleteFcMax = athlete.fcMax || 200;
@@ -54,7 +55,8 @@ export default function PreparationPage({ initialAthleteId = null, hasOwnPlan = 
   
   const setPlanWeeks = (updater) => {
     setHistory((prev) => [...prev, copyWeeks(planWeeks)].slice(-20));
-    if (athlete.id === 'lucia') setWeeks(updater);
+    if (athlete.isCoach) setOwnWeeks(updater);
+    else if (athlete.id === 'lucia') setWeeks(updater);
     else setOtherPlans((all) => ({ ...all, [athlete.id]: updater(all[athlete.id] || copyWeeks(weeks)) }));
   };
 
@@ -62,7 +64,8 @@ export default function PreparationPage({ initialAthleteId = null, hasOwnPlan = 
     if (!history.length) return;
     const previous = history.at(-1);
     setHistory((prev) => prev.slice(0, -1));
-    if (athlete.id === 'lucia') setWeeks(previous);
+    if (athlete.isCoach) setOwnWeeks(previous);
+    else if (athlete.id === 'lucia') setWeeks(previous);
     else setOtherPlans((all) => ({ ...all, [athlete.id]: previous }));
     setNotice('Cambios revertidos.');
   };
@@ -104,9 +107,8 @@ export default function PreparationPage({ initialAthleteId = null, hasOwnPlan = 
     setToast(`${clipboard.day.day} pegado en ${targetDay.day}`);
   };
   const totals = useMemo(() => sumDays(current.days), [current.days]);
-  // Registros del atleta elegido: los mismos que usa la asistencia del panel de Atletas.
-  const athleteLogs = useMemo(() => athleteTrainingLogs(athlete.id, trainingLogs), [athlete.id, trainingLogs]);
-  const recordedHistory = useMemo(() => createTrainingHistory(athleteLogs, weeks), [athleteLogs, weeks]);
+  // Historial de la persona elegida: el mismo que usa la asistencia del panel de Atletas.
+  const recordedHistory = useMemo(() => athleteHistory(athlete.id, trainingLogs, athlete.isCoach ? ownWeeks : weeks), [athlete, trainingLogs, weeks, ownWeeks]);
   // Estado de cada día ya pasado según el historial del atleta (el mismo que la tabla de asistencia).
   const historyStatus = useMemo(() => Object.fromEntries(recordedHistory
     .filter((item) => item.completionStatus !== 'unreported')
@@ -134,12 +136,14 @@ export default function PreparationPage({ initialAthleteId = null, hasOwnPlan = 
     const missed = last7Workouts.filter((w) => w.completionStatus === 'missed').length;
     // Las medias ignoran los valores vacíos (p. ej. sesiones no realizadas, sin FC).
     const average = (values) => (values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : null);
-    const avgWt = average(last7Workouts.map((w) => Number(w.wellbeingTotal)).filter((value) => value > 0));
-    const hrAverage = average(last7Workouts.map((w) => Number(w.averageHr)).filter((value) => value > 0));
-    const avgHr = hrAverage === null ? null : Math.round(hrAverage);
+    // El bienestar, de todos los días registrados (también los descansos), como en Diario y Datos.
+    const avgWt = average(recordedHistory
+      .filter((item) => isRecorded(item) && item.date >= last7Range.from && item.date <= last7Range.to)
+      .map((item) => Number(item.wellbeingTotal)).filter((value) => value > 0));
+    const avgHr = average(last7Workouts.map((w) => Number(w.averageHr)).filter((value) => value > 0));
     const avgPace = calculatePace(mins, km);
     return { km, mins, completed, partial, missed, avgWt, avgHr, avgPace };
-  }, [last7Workouts]);
+  }, [last7Workouts, recordedHistory, last7Range]);
   const preparationOwner = preparationOwnerId(athlete.id);
   const athletePreparation = preparations.find((item) => item.athleteId === preparationOwner) || null;
   const athleteObjectives = athletePreparation?.objectives || [];
@@ -182,6 +186,7 @@ export default function PreparationPage({ initialAthleteId = null, hasOwnPlan = 
   };
   const chooseAthlete = (next) => {
     setAthlete(next);
+    setHistory([]); // «Deshacer» es de la persona elegida: no puede aplicar a otra su plan
     setSelectedWeek(CURRENT_WEEK);
     setNotice('');
     setNewObjective(emptyObjective);
@@ -234,6 +239,7 @@ export default function PreparationPage({ initialAthleteId = null, hasOwnPlan = 
     setAthleteList((all) => [...all, newAthlete]);
     setOtherPlans((all) => ({ ...all, [candidate.id]: copyWeeks(weeks) }));
     setAthlete(newAthlete);
+    setHistory([]);
     setSelectedWeek(CURRENT_WEEK);
     setStartingAthlete(null);
     setNotice(`Preparación de ${candidate.name} iniciada.`);
@@ -285,7 +291,7 @@ export default function PreparationPage({ initialAthleteId = null, hasOwnPlan = 
         <Stat label="Tiempo total" value={<><Num>{last7Totals.mins}</Num> min</>} />
         <Stat label="Completados" value={<><Num>{last7Totals.completed}</Num> de <Num>{last7Workouts.length}</Num></>} />
         <Stat label="Ritmo medio" value={last7Totals.avgPace ? <><Num>{last7Totals.avgPace}</Num> min/km</> : '—'} />
-        <Stat label="FC media" value={last7Totals.avgHr ? <><Num>{last7Totals.avgHr}</Num> ppm</> : '—'} />
+        <Stat label="FC media" value={last7Totals.avgHr ? <><Num>{Math.round(last7Totals.avgHr)}</Num> ppm</> : '—'} />
         <Stat label="% FC máx medio" value={<HrPercent averageHr={last7Totals.avgHr} fcMax={athleteFcMax} />} />
         <Stat label="Bienestar (WT)" value={last7Totals.avgWt ? <><Num>{format(last7Totals.avgWt)}</Num> / 50</> : '—'} />
       </div>
@@ -327,7 +333,7 @@ export default function PreparationPage({ initialAthleteId = null, hasOwnPlan = 
                 <LogValue label="Ritmo medio" value={item.pace} unit="min/km" />
               )}
               <LogValue label="FC media" value={item.averageHr} unit="ppm" />
-              <LogValue label="Esfuerzo" prefix="RPE " value={`${item.rpe}/10`} />
+              <LogValue label="Esfuerzo" prefix="RPE " value={item.rpe ? `${item.rpe}/10` : ''} />
             </div>
             <div className="practical-log-wellbeing">
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
