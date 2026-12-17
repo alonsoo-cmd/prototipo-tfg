@@ -79,6 +79,14 @@ export function shortDate(isoKey) {
   return `${date.getUTCDate()} ${monthShort(date)} ${date.getUTCFullYear()}`;
 }
 
+/** Fecha ISO «AAAA-MM-DD» → «Mié 4 nov» (día de la semana, día y mes). */
+export function dayDate(isoKey) {
+  const date = new Date(Date.parse(`${isoKey}T00:00:00Z`));
+  return `${WEEKDAYS_SHORT[date.getUTCDay()]} ${date.getUTCDate()} ${monthShort(date)}`;
+}
+
+const WEEKDAYS_SHORT = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+
 function monthShort(date) {
   return shortMonth.format(date).replace('.', '');
 }

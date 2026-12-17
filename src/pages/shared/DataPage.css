@@ -80,7 +80,7 @@
 .training-calendar-session.workout-color-easy:hover { border-color: var(--session-easy-t50); background: var(--session-easy-t10); }
 .training-calendar-session.workout-color-bike { border-color: var(--session-easy-t30); border-left-color: var(--session-easy); background: var(--session-easy-t10); color: var(--session-easy-s60); }
 .training-calendar-session.workout-color-bike:hover { border-color: var(--session-easy-t50); background: var(--session-easy-t10); }
-.training-calendar-session.workout-color-long { border-color: var(--session-easy-t30); border-left-color: var(--session-easy-t90); background: var(--session-easy-t10); color: var(--session-easy-s60); }
+.training-calendar-session.workout-color-long { border-color: var(--session-easy-t30); border-left-color: var(--session-long); background: var(--session-easy-t10); color: var(--session-easy-s60); }
 .training-calendar-session.workout-color-long:hover { border-color: var(--session-easy-t40); background: var(--session-easy-t10); }
 .training-calendar-session.workout-color-series { border-color: var(--session-series-t30); border-left-color: var(--session-series); background: var(--session-series-t10); color: var(--session-series-s60); }
 .training-calendar-session.workout-color-series:hover { border-color: var(--session-series-t50); background: var(--session-series-t20); }
@@ -96,7 +96,7 @@
 .training-calendar-session.workout-color-hills:hover { border-color: var(--session-quality-t50); background: var(--session-quality-t20); }
 .training-calendar-session.workout-color-test { border-color: var(--session-test-t30); border-left-color: var(--session-test); background: var(--session-test-t10); color: var(--session-test-s60); }
 .training-calendar-session.workout-color-test:hover { border-color: var(--session-test-t50); background: var(--session-test-t20); }
-.training-calendar-session.workout-color-conditioning { border-color: var(--session-easy-t30); border-left-color: var(--session-easy-t90); background: var(--session-easy-t10); color: var(--session-easy-s60); }
+.training-calendar-session.workout-color-conditioning { border-color: var(--session-easy-t30); border-left-color: var(--session-easy-t60); background: var(--session-easy-t10); color: var(--session-easy-s60); }
 .training-calendar-session.workout-color-conditioning:hover { border-color: var(--session-easy-t40); background: var(--session-easy-t10); }
 .training-calendar-session.workout-color-rest { border-color: var(--line); border-left-color: var(--session-rest); background: var(--line-t40); color: var(--session-rest-s70); }
 .training-calendar-session.workout-color-rest:hover { border-color: var(--session-rest-t50); background: var(--line-t70); }
@@ -161,22 +161,24 @@
 .chart-card .panel-title { align-items: flex-start; min-height: 39px; }
 .chart-card .panel-title h2 { font-size: var(--text-2xl); }
 .chart-card .panel-title p { font-size: var(--text-xs); }
+/* Gráficas de carga (5.2a): el SVG se dibuja en px del marco; si no cabe, se desplaza dentro de él. */
+.chart-frame { position: relative; }
 .chart-scroll { overflow-x: auto; }
 
 .line-chart {
   display: block;
-  width: 100%;
-  min-width: 350px;
-  height: 215px;
   overflow: visible;
 }
 
 .chart-gridline { stroke: var(--line-t70); stroke-width: 1; }
-.chart-axis-label { fill: var(--ink-soft-t70); font: var(--text-xs) var(--font-mono); font-weight: 400; font-variant-numeric: tabular-nums; }
-.chart-y-label { fill: var(--nav-bg-t60); font: var(--text-xs) var(--font-mono); font-weight: 400; font-variant-numeric: tabular-nums; }
+.chart-axis-label,
+.chart-y-label { fill: var(--ink-soft); font: var(--text-xs) var(--font-mono); font-weight: 400; font-variant-numeric: tabular-nums; }
+.chart-y-label-strong { fill: var(--ink); }
+.chart-event-label { fill: var(--ink-soft); font: 600 var(--text-xs) var(--font-sans); stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; paint-order: stroke; }
 
 /* Burbuja de las gráficas de carga: flota sobre la gráfica (--shadow), en el navy del menú. */
-.chart-tooltip { background: var(--nav-bg-s90); color: white; box-shadow: var(--shadow); }
+.chart-tooltip { position: absolute; top: 8px; z-index: 10; padding: 10px 14px; border-radius: var(--r-sm); background: var(--nav-bg-s90); color: white; box-shadow: var(--shadow); font-size: var(--text-sm); pointer-events: none; }
+.chart-tooltip-date { display: block; margin-bottom: 6px; color: var(--nav-ink-s80); font-size: var(--text-xs); }
 .chart-tooltip-type { display: flex; align-items: center; gap: 6px; margin-bottom: 2px; color: white; }
 .chart-tooltip-type i { flex: none; width: 8px; height: 8px; border-radius: 50%; }
 

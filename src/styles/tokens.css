@@ -35,7 +35,8 @@
   /*
    * ── Tipo de sesión (solo para el calendario y las plantillas) ──
    * Siete familias. En 3.4 las 13 categorías de `workoutColor` se agrupan así:
-   *   easy:    Rodaje, Bicicleta, Long run, Acondicionamiento
+   *   easy:    Rodaje y Bicicleta (--session-easy), Long run (--session-long, más oscuro)
+   *            y Acondicionamiento (--session-easy-t60, más claro) (5.2a)
    *   quality: Cambios, Umbral, Cuestas
    *   series:  Series largas y cortas
    *   race:    Competición
@@ -217,6 +218,8 @@
   --session-easy-s70: color-mix(in oklab, var(--session-easy) 70%, black);
   --session-easy-s80: color-mix(in oklab, var(--session-easy) 80%, black);
   --session-easy-s90: color-mix(in oklab, var(--session-easy) 90%, black);
+  /* Tirada larga (5.2a): verde de rodaje oscurecido; ΔE2000 21,7 frente a Rodaje y ≥ 26 frente al resto de tipos. */
+  --session-long: var(--session-easy-s70);
   --session-quality-t10: color-mix(in oklab, var(--session-quality) 10%, white);
   --session-quality-t20: color-mix(in oklab, var(--session-quality) 20%, white);
   --session-quality-t30: color-mix(in oklab, var(--session-quality) 30%, white);

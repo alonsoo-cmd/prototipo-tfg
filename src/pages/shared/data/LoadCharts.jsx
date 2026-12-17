@@ -1,18 +1,21 @@
-import { useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { PanelHeading } from './DataPanels.jsx';
-import { round, sessionFromRecord } from './dataStats.js';
+import { sessionFromRecord } from './dataStats.js';
 import { format } from '../../../utils/format.js';
+import { dayDate } from '../../../domain/calendar.js';
 import { ArrowUpRight } from 'lucide-react';
 import Icon from '../../../components/ui/Icon.jsx';
 import { workoutColor } from '../../../data/coachAthletes.js';
 
 // Color de cada grupo de workoutColor (src/data/coachAthletes.js): el mismo que marca la sesión
 // en el calendario de Datos y en las plantillas (borde de color, DataPage.css y styles.css).
+// Rodaje y Bicicleta comparten color (rodaje aeróbico); la tirada larga y el acondicionamiento
+// llevan su propio tono de la familia (5.2a): más oscuro y más claro.
 const SESSION_COLOR_TOKENS = {
   easy: '--session-easy',
   bike: '--session-easy',
-  long: '--session-easy-t90',
-  conditioning: '--session-easy-t90',
+  long: '--session-long',
+  conditioning: '--session-easy-t60',
   threshold: '--session-quality',
   hills: '--session-quality',
   changes: '--session-quality-t90',
@@ -35,16 +38,74 @@ function Swatch({ color }) {
   return <i aria-hidden="true" style={{ background: color }} />;
 }
 
+// Las gráficas se dibujan en píxeles de pantalla (5.2a): el SVG mide lo que su marco y el texto
+// mide de verdad 12 px. Si los días no caben con barras de 6 px o más, el marco se desplaza en
+// horizontal (mismo patrón que la tabla y el calendario de Datos, 2.4) y empieza por el final.
+const CHART_HEIGHT = 240;
+const MIN_DAY_STEP = 10; // 60 % de 10 px = barras de 6 px
+const MIN_LABEL_STEP = 28; // separación mínima entre las fechas del eje X
+const TOOLTIP_GAP = 14;
+
+function useChartFrame(minWidth) {
+  const scrollRef = useRef(null);
+  const [frameWidth, setFrameWidth] = useState(0);
+  useLayoutEffect(() => {
+    const element = scrollRef.current;
+    if (!element) return undefined;
+    const update = () => setFrameWidth(element.clientWidth);
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+  const width = Math.max(frameWidth, Math.ceil(minWidth));
+  const overflows = frameWidth > 0 && width > frameWidth + 1;
+  useLayoutEffect(() => {
+    if (overflows && scrollRef.current) scrollRef.current.scrollLeft = scrollRef.current.scrollWidth;
+  }, [overflows, width]);
+  return { scrollRef, frameWidth, width, overflows };
+}
+
+/** Atributos del marco cuando se desplaza: entra en el tabulador y se mueve con las flechas (2.4). */
+function scrollRegion(overflows, name) {
+  return overflows ? { tabIndex: 0, role: 'region', 'aria-label': `${name} (se desplaza en horizontal)` } : {};
+}
+
+/** Índices de las fechas del eje X: contando desde el último día, para que hoy salga siempre. */
+function showsDateLabel(index, count, step) {
+  return (count - 1 - index) % Math.max(1, Math.ceil(MIN_LABEL_STEP / step)) === 0;
+}
+
+/** Posición de la burbuja en px del marco: al lado del día, sin salirse nunca por los bordes. */
+function tooltipLeft(x, scroller, frameWidth, tooltipWidth) {
+  const visibleX = x - (scroller?.scrollLeft || 0);
+  let left = visibleX + TOOLTIP_GAP;
+  if (left + tooltipWidth > frameWidth) left = visibleX - TOOLTIP_GAP - tooltipWidth;
+  return Math.min(Math.max(0, left), Math.max(0, frameWidth - tooltipWidth));
+}
+
+let measureContext;
+/** Ancho de un texto a 12 px (DM Sans, seminegrita), para saber si las etiquetas caben. */
+function labelWidth(text) {
+  measureContext ||= document.createElement('canvas').getContext('2d');
+  measureContext.font = '600 12px "DM Sans", system-ui, sans-serif';
+  return measureContext.measureText(text).width;
+}
+
+const isEventType = (type) => type === 'Competición' || type?.includes('Test');
+
 export function InternalLoadChart({ data, onSession }) {
-  const [hoveredDay, setHoveredDay] = useState(null);
-  const width = 1200;
-  const height = 400;
-  const padding = { top: 30, right: 20, bottom: 30, left: 40 };
+  const [hoveredIndex, setHoveredIndex] = useState(null);
+  const padding = { top: 26, right: 12, bottom: 28, left: 30 };
+  const { scrollRef, frameWidth, width, overflows } = useChartFrame(padding.left + padding.right + data.length * MIN_DAY_STEP);
+  const height = CHART_HEIGHT;
   const plotWidth = width - padding.left - padding.right;
   const plotHeight = height - padding.top - padding.bottom;
+  const plotBottom = padding.top + plotHeight;
 
   const dx = plotWidth / Math.max(1, data.length);
-  const barWidth = Math.max(4, dx * 0.6);
+  const barWidth = Math.min(28, Math.max(6, dx * 0.6));
+  const dotRadius = Math.min(4, Math.max(2.5, dx * 0.3));
 
   const maxWT = 50;
   const maxLine = 120;
@@ -52,10 +113,10 @@ export function InternalLoadChart({ data, onSession }) {
 
   const points = data.map((d, i) => {
     const x = padding.left + i * dx + dx / 2;
-    const yWT = padding.top + plotHeight - ((d.wellbeingTotal || 0) / maxWT) * plotHeight;
-    const yHrv = d.hrv ? padding.top + plotHeight - ((d.hrv - minLine) / (maxLine - minLine)) * plotHeight : null;
-    const yFcr = d.restingHr ? padding.top + plotHeight - ((d.restingHr - minLine) / (maxLine - minLine)) * plotHeight : null;
-    
+    const yWT = plotBottom - ((d.wellbeingTotal || 0) / maxWT) * plotHeight;
+    const yHrv = d.hrv ? plotBottom - ((d.hrv - minLine) / (maxLine - minLine)) * plotHeight : null;
+    const yFcr = d.restingHr ? plotBottom - ((d.restingHr - minLine) / (maxLine - minLine)) * plotHeight : null;
+
     let barColor = 'var(--ink-t10)';
     let barType = null;
     if (d.records?.length > 0) {
@@ -65,87 +126,111 @@ export function InternalLoadChart({ data, onSession }) {
     } else if (d.wellbeingTotal) {
       barColor = 'var(--ink-t20)';
     }
-    
+
     return { ...d, x, yWT, yHrv, yFcr, barColor, barType };
   });
 
   const hrvPath = points.filter(p => p.yHrv !== null).map((p, i) => `${i===0?'M':'L'} ${p.x} ${p.yHrv}`).join(' ');
   const fcrPath = points.filter(p => p.yFcr !== null).map((p, i) => `${i===0?'M':'L'} ${p.x} ${p.yFcr}`).join(' ');
 
-  // Leyenda: un elemento por cada color que sale en las barras, con los tipos que lo usan.
-  const legend = [];
-  points.forEach((p) => {
-    if (!p.wellbeingTotal) return;
-    const name = p.barType || 'Sin sesión registrada';
-    const entry = legend.find((item) => item.color === p.barColor);
-    if (!entry) legend.push({ color: p.barColor, names: [name] });
-    else if (!entry.names.includes(name)) entry.names.push(name);
+  // Borde superior de lo dibujado (líneas HRV/FCR y barras) entre dos x, para rotular por encima sin cruces.
+  const topBetween = (left, right) => Math.min(plotBottom, ...points.flatMap((p, i) => {
+    const tops = [];
+    if (p.wellbeingTotal && p.x + barWidth / 2 >= left && p.x - barWidth / 2 <= right) tops.push(p.yWT);
+    // Los tramos de línea llegan hasta el día anterior y el siguiente.
+    const from = points[i - 1]?.x ?? p.x;
+    const to = points[i + 1]?.x ?? p.x;
+    if (to >= left && from <= right) tops.push(p.yHrv ?? plotBottom, p.yFcr ?? plotBottom);
+    return tops;
+  }));
+  const labelY = (left, right) => Math.max(12, topBetween(left, right) - 10);
+
+  // Test y Competición: muesca del color del tipo rotulado y nombre en tinta suave, por encima de las líneas y las barras.
+  // Si alguna etiqueta se monta sobre otra o se sale, todas quedan en muesca y el nombre va en la leyenda y la burbuja.
+  const events = points.flatMap((p) => {
+    const type = p.records?.find((r) => isEventType(r.type))?.type;
+    if (!type) return [];
+    const boxWidth = 12 + labelWidth(type);
+    const left = p.x - boxWidth / 2;
+    const right = p.x + boxWidth / 2;
+    return [{ x: p.x, y: labelY(left, right), markY: labelY(p.x - 4, p.x + 4), type, color: sessionChartColor(type), left, right }];
   });
+  const labelsFit = events.every((event, i) => event.left >= 0 && event.right <= width && events.slice(0, i).every((other) => (
+    event.left > other.right + 6 || event.right < other.left - 6 || Math.abs(event.y - other.y) > 16
+  )));
+
+  // Leyenda: un elemento por cada color que sale en las barras o en las muescas, con los tipos que lo usan.
+  const legend = [];
+  const addToLegend = (color, name) => {
+    const entry = legend.find((item) => item.color === color);
+    if (!entry) legend.push({ color, names: [name] });
+    else if (!entry.names.includes(name)) entry.names.push(name);
+  };
+  points.forEach((p) => { if (p.wellbeingTotal) addToLegend(p.barColor, p.barType || 'Sin sesión registrada'); });
+  events.forEach((event) => addToLegend(event.color, event.type));
+
+  const hoveredDay = hoveredIndex === null ? null : points[hoveredIndex];
+  const tooltipWidth = 184;
 
   return (
     <section className="panel chart-card internal-load-chart">
-      <PanelHeading title="Carga Interna (Mensual)" description="Respuesta fisiológica y subjetiva al entrenamiento" />
-      <div className="chart-scroll" style={{ position: 'relative' }}>
-        <svg viewBox={`0 0 ${width} ${height}`} className="line-chart" style={{ minWidth: `${width}px` }}>
-          {[0, 0.25, 0.5, 0.75, 1].map(pct => {
-             const y = padding.top + plotHeight * pct;
-             return <g key={pct}>
-               <line x1={padding.left} x2={width - padding.right} y1={y} y2={y} className="chart-gridline" />
-               <text x={padding.left - 8} y={y + 3} textAnchor="end" className="chart-y-label">{Math.round(maxWT - pct * maxWT)}</text>
-             </g>
-          })}
-          
-          {points.map((p, i) => p.wellbeingTotal ? (
-            <rect key={`bar-${i}`} x={p.x - barWidth/2} y={p.yWT} width={barWidth} height={Math.max(0, padding.top + plotHeight - p.yWT)} fill={p.barColor} rx={3} opacity={0.85} />
-          ) : null)}
+      <PanelHeading title="Carga interna" description="Respuesta fisiológica y subjetiva al entrenamiento" />
+      <div className="chart-frame">
+        <div className="chart-scroll" ref={scrollRef} onScroll={() => setHoveredIndex(null)} {...scrollRegion(overflows, 'Gráfica de carga interna')}>
+          {frameWidth > 0 && (
+          <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} className="line-chart">
+            {[0, 0.25, 0.5, 0.75, 1].map(pct => {
+               const y = padding.top + plotHeight * pct;
+               return <g key={pct}>
+                 <line x1={padding.left} x2={width - padding.right} y1={y} y2={y} className="chart-gridline" />
+                 <text x={padding.left - 6} y={y} dominantBaseline="middle" textAnchor="end" className="chart-y-label">{Math.round(maxWT - pct * maxWT)}</text>
+               </g>
+            })}
 
-          {hrvPath && <path d={hrvPath} fill="none" stroke="var(--ink)" strokeWidth="2.5" strokeLinejoin="round" />}
-          {fcrPath && <path d={fcrPath} fill="none" stroke="var(--ink-soft)" strokeWidth="2.5" strokeLinejoin="round" />}
-          
-          {points.map((p, i) => p.yHrv !== null && <circle key={`hrv-${i}`} cx={p.x} cy={p.yHrv} r={4} fill="var(--ink)" stroke="var(--surface)" strokeWidth="1.5" />)}
-          {points.map((p, i) => p.yFcr !== null && <circle key={`fcr-${i}`} cx={p.x} cy={p.yFcr} r={4} fill="var(--ink-soft)" stroke="var(--surface)" strokeWidth="1.5" />)}
+            {points.map((p, i) => p.wellbeingTotal ? (
+              <rect key={`bar-${i}`} x={p.x - barWidth/2} y={p.yWT} width={barWidth} height={Math.max(0, plotBottom - p.yWT)} fill={p.barColor} rx={Math.min(3, barWidth / 2)} opacity={0.85} />
+            ) : null)}
 
-          {points.map((p, i) => (
-             <rect key={`interact-${i}`} x={padding.left + i * dx} y={padding.top} width={dx} height={plotHeight} fill="transparent" 
-                onMouseEnter={() => setHoveredDay(p)} 
-                onMouseLeave={() => setHoveredDay(null)}
-                onClick={() => p.records?.[0] && onSession && onSession(sessionFromRecord(p.records[0]))}
-                style={{ cursor: p.records?.length ? 'pointer' : 'default' }}
-             />
-          ))}
-          
-          {points.map((p, i) => p.records?.some(r => r.type === 'Competición' || r.type?.includes('Test')) ? (
-             <text key={`label-${i}`} x={p.x} y={p.yWT - 8} textAnchor="middle" fontSize={12} fill={p.barColor} fontWeight="700">
-               {p.records.find(r => r.type === 'Competición' || r.type?.includes('Test')).type}
-             </text>
-          ) : null)}
-          
-          {points.map((p, i) => i % Math.max(1, Math.floor(points.length / 10)) === 0 || i === points.length - 1 ? (
-             <text key={`x-${i}`} x={p.x} y={height - 10} textAnchor="middle" className="chart-axis-label">{p.date.slice(-2)}</text>
-          ) : null)}
-        </svg>
+            {hrvPath && <path d={hrvPath} fill="none" stroke="var(--ink)" strokeWidth="2.5" strokeLinejoin="round" />}
+            {fcrPath && <path d={fcrPath} fill="none" stroke="var(--ink-soft)" strokeWidth="2.5" strokeLinejoin="round" />}
+
+            {points.map((p, i) => p.yHrv !== null && <circle key={`hrv-${i}`} cx={p.x} cy={p.yHrv} r={dotRadius} fill="var(--ink)" stroke="var(--surface)" strokeWidth="1.5" />)}
+            {points.map((p, i) => p.yFcr !== null && <circle key={`fcr-${i}`} cx={p.x} cy={p.yFcr} r={dotRadius} fill="var(--ink-soft)" stroke="var(--surface)" strokeWidth="1.5" />)}
+
+            {events.map((event) => (
+              <g key={`event-${event.x}`} className="chart-event">
+                <circle cx={labelsFit ? event.left + 4 : event.x} cy={(labelsFit ? event.y : event.markY) - 4} r={4} fill={event.color} />
+                {labelsFit && <text x={event.left + 12} y={event.y} className="chart-event-label">{event.type}</text>}
+              </g>
+            ))}
+
+            {points.map((p, i) => (
+               <rect key={`interact-${i}`} x={padding.left + i * dx} y={padding.top} width={dx} height={plotHeight} fill="transparent"
+                  onMouseEnter={() => setHoveredIndex(i)}
+                  onMouseLeave={() => setHoveredIndex(null)}
+                  onClick={() => p.records?.[0] && onSession && onSession(sessionFromRecord(p.records[0]))}
+                  style={{ cursor: p.records?.length ? 'pointer' : 'default' }}
+               />
+            ))}
+
+            {points.map((p, i) => showsDateLabel(i, points.length, dx) ? (
+               <text key={`x-${i}`} x={p.x} y={height - 8} textAnchor="middle" className="chart-axis-label">{Number(p.date.slice(-2))}</text>
+            ) : null)}
+          </svg>
+          )}
+        </div>
 
         {hoveredDay && hoveredDay.records?.length > 0 && (
-          <div className="chart-tooltip" style={{
-            position: 'absolute',
-            left: Math.min(hoveredDay.x, width - 180),
-            top: 20,
-            padding: '10px 14px',
-            borderRadius: 8,
-            pointerEvents: 'none',
-            fontSize: 'var(--text-sm)',
-            zIndex: 10,
-            width: 170
-          }}>
-            <b style={{ display: 'block', color: 'var(--nav-ink-s80)', marginBottom: 6, fontSize: 'var(--text-xs)' }}>{hoveredDay.date}</b>
+          <div className="chart-tooltip" style={{ left: tooltipLeft(hoveredDay.x, scrollRef.current, frameWidth, tooltipWidth), width: tooltipWidth }}>
+            <b className="chart-tooltip-date">{dayDate(hoveredDay.date)}</b>
             {hoveredDay.records.map((r, i) => (
               <div key={i} style={{ marginBottom: i < hoveredDay.records.length - 1 ? 8 : 0 }}>
                 <strong className="chart-tooltip-type"><Swatch color={sessionChartColor(r.type)} />{r.type || 'Entrenamiento'}</strong>
-                <span style={{ fontSize: 'var(--text-xs)', color: 'var(--nav-ink-t60)' }}>{r.distance ? `${format(r.distance)} km · ` : ''}{r.minutes ? `${r.minutes} min` : ''}</span>
+                <span style={{ fontSize: 'var(--text-xs)', color: 'var(--nav-ink-t60)' }}>{r.distance ? `${format(r.distance)} km · ` : ''}{r.minutes ? `${format(r.minutes)} min` : ''}</span>
               </div>
             ))}
             {hoveredDay.wellbeingTotal > 0 && <div style={{ marginTop: 8, paddingTop: 8, borderTop: '1px solid var(--nav-bg-t90)', fontSize: 'var(--text-xs)', color: 'var(--nav-ink)' }}>
-              WT: <b>{Math.round(hoveredDay.wellbeingTotal)}</b> · HRV: <b>{Math.round(hoveredDay.hrv)}</b> · FCR: <b>{Math.round(hoveredDay.restingHr || 0)}</b>
+              WT: <b>{format(Math.round(hoveredDay.wellbeingTotal))}</b> · HRV: <b>{hoveredDay.hrv ? format(Math.round(hoveredDay.hrv)) : '—'}</b> · FCR: <b>{hoveredDay.restingHr ? format(Math.round(hoveredDay.restingHr)) : '—'}</b>
             </div>}
             <div className="with-icon" style={{ marginTop: 8, color: 'var(--nav-ink)', fontSize: 'var(--text-xs)', fontWeight: 500 }}>Clic para ver detalles <Icon icon={ArrowUpRight} size={12} /></div>
           </div>
@@ -161,97 +246,95 @@ export function InternalLoadChart({ data, onSession }) {
 }
 
 export function ExternalLoadChart({ data }) {
-  const [hoveredDay, setHoveredDay] = useState(null);
-  const width = 1200;
-  const height = 400;
-  const padding = { top: 20, right: 40, bottom: 30, left: 40 };
+  const [hoveredIndex, setHoveredIndex] = useState(null);
+  const padding = { top: 16, right: 38, bottom: 28, left: 34 };
+  const { scrollRef, frameWidth, width, overflows } = useChartFrame(padding.left + padding.right + data.length * MIN_DAY_STEP);
+  const height = CHART_HEIGHT;
   const plotWidth = width - padding.left - padding.right;
   const plotHeight = height - padding.top - padding.bottom;
+  const plotBottom = padding.top + plotHeight;
 
-  const pointsData = data;
-  const dx = plotWidth / Math.max(1, pointsData.length - 1);
+  const dx = plotWidth / Math.max(1, data.length - 1);
+  const dotRadius = Math.min(4, Math.max(2.5, dx * 0.3));
 
   // Use dynamic max for normalization to overlap lines
-  const maxKm = Math.max(1, ...pointsData.map(d => d.rollingDistance || 0));
-  const maxMin = Math.max(1, ...pointsData.map(d => d.rollingMinutes || 0));
+  const maxKm = Math.max(1, ...data.map(d => d.rollingDistance || 0));
+  const maxMin = Math.max(1, ...data.map(d => d.rollingMinutes || 0));
 
-  const points = pointsData.map((d, i) => {
+  const points = data.map((d, i) => {
     const x = padding.left + i * dx;
     // Overlap them in the same area, scaling relative to their own maximums
-    const yKm = padding.top + plotHeight - ((d.rollingDistance || 0) / maxKm) * plotHeight;
-    const yMin = padding.top + plotHeight - ((d.rollingMinutes || 0) / maxMin) * plotHeight;
+    const yKm = plotBottom - ((d.rollingDistance || 0) / maxKm) * plotHeight;
+    const yMin = plotBottom - ((d.rollingMinutes || 0) / maxMin) * plotHeight;
     return { ...d, x, yKm, yMin };
   });
 
   const kmPath = points.map((p, i) => `${i===0?'M':'L'} ${p.x} ${p.yKm}`).join(' ');
-  const kmAreaPath = points.length ? `${kmPath} L ${points.at(-1).x} ${padding.top + plotHeight} L ${points[0].x} ${padding.top + plotHeight} Z` : '';
+  const kmAreaPath = points.length ? `${kmPath} L ${points.at(-1).x} ${plotBottom} L ${points[0].x} ${plotBottom} Z` : '';
   const minPath = points.map((p, i) => `${i===0?'M':'L'} ${p.x} ${p.yMin}`).join(' ');
+
+  const hoveredDay = hoveredIndex === null ? null : points[hoveredIndex];
+  const tooltipWidth = 150;
 
   return (
     <section className="panel chart-card external-load-chart">
-      <PanelHeading title="Carga Externa Acumulada (Mensual)" description="Evolución superpuesta para ver eficiencia (divergencia entre volumen y tiempo)" />
-      <div className="chart-scroll" style={{ position: 'relative' }}>
-        <svg viewBox={`0 0 ${width} ${height}`} className="line-chart" style={{ minWidth: `${width}px` }}>
-           <defs>
-             <linearGradient id="kmGradient" x1="0" y1="0" x2="0" y2="1">
-               <stop offset="0%" stopColor="var(--ink)" stopOpacity="0.25" />
-               <stop offset="100%" stopColor="var(--ink)" stopOpacity="0" />
-             </linearGradient>
-           </defs>
-           {[0, 0.25, 0.5, 0.75, 1].map(pct => {
-             const y = padding.top + plotHeight * pct;
-             return <g key={pct}>
-               <line x1={padding.left} x2={width - padding.right} y1={y} y2={y} className="chart-gridline" />
-               <text x={padding.left - 8} y={y + 4} textAnchor="end" className="chart-y-label" fill="var(--ink)" fontWeight="bold">{Math.round(maxKm - pct * maxKm)}</text>
-               <text x={width - padding.right + 8} y={y + 4} textAnchor="start" className="chart-y-label" fill="var(--ink-soft)" fontWeight="bold">{Math.round(maxMin - pct * maxMin)}</text>
-             </g>
-           })}
+      <PanelHeading title="Carga externa acumulada" description="Evolución superpuesta para ver eficiencia (divergencia entre volumen y tiempo)" />
+      <div className="chart-frame">
+        <div className="chart-scroll" ref={scrollRef} onScroll={() => setHoveredIndex(null)} {...scrollRegion(overflows, 'Gráfica de carga externa')}>
+          {frameWidth > 0 && (
+          <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} className="line-chart">
+             <defs>
+               <linearGradient id="kmGradient" x1="0" y1="0" x2="0" y2="1">
+                 <stop offset="0%" stopColor="var(--ink)" stopOpacity="0.25" />
+                 <stop offset="100%" stopColor="var(--ink)" stopOpacity="0" />
+               </linearGradient>
+             </defs>
+             {[0, 0.25, 0.5, 0.75, 1].map(pct => {
+               const y = padding.top + plotHeight * pct;
+               return <g key={pct}>
+                 <line x1={padding.left} x2={width - padding.right} y1={y} y2={y} className="chart-gridline" />
+                 <text x={padding.left - 6} y={y} dominantBaseline="middle" textAnchor="end" className="chart-y-label chart-y-label-strong">{Math.round(maxKm - pct * maxKm)}</text>
+                 <text x={width - padding.right + 6} y={y} dominantBaseline="middle" textAnchor="start" className="chart-y-label">{Math.round(maxMin - pct * maxMin)}</text>
+               </g>
+             })}
 
-           {kmAreaPath && <path d={kmAreaPath} fill="url(#kmGradient)" />}
+             {kmAreaPath && <path d={kmAreaPath} fill="url(#kmGradient)" />}
 
-           <path d={kmPath} fill="none" stroke="var(--ink)" strokeWidth="3" strokeLinejoin="round" />
-           <path d={minPath} fill="none" stroke="var(--ink-soft)" strokeWidth="2.5" strokeDasharray="6 6" strokeLinecap="round" strokeLinejoin="round" />
-           
-           {points.map((p, i) => <circle key={`km-${i}`} cx={p.x} cy={p.yKm} r={4} fill="var(--ink)" stroke="var(--surface)" strokeWidth="1.5" />)}
-           
-           {points.map((p, i) => (
-             <rect key={`interact-${i}`} x={Math.max(0, p.x - dx/2)} y={padding.top} width={dx} height={plotHeight} fill="transparent" 
-                onMouseEnter={() => setHoveredDay(p)} 
-                onMouseLeave={() => setHoveredDay(null)}
-             />
-           ))}
+             <path d={kmPath} fill="none" stroke="var(--ink)" strokeWidth="3" strokeLinejoin="round" />
+             <path d={minPath} fill="none" stroke="var(--ink-soft)" strokeWidth="2.5" strokeDasharray="6 6" strokeLinecap="round" strokeLinejoin="round" />
 
-           {points.map((p, i) => i % Math.max(1, Math.floor(points.length / 10)) === 0 || i === points.length - 1 ? (
-             <text key={`x-${i}`} x={p.x} y={height - 10} textAnchor="middle" className="chart-axis-label">{p.date.slice(-2)}</text>
-          ) : null)}
-        </svg>
+             {points.map((p, i) => <circle key={`km-${i}`} cx={p.x} cy={p.yKm} r={dotRadius} fill="var(--ink)" stroke="var(--surface)" strokeWidth="1.5" />)}
+
+             {points.map((p, i) => (
+               <rect key={`interact-${i}`} x={Math.max(0, p.x - dx/2)} y={padding.top} width={dx} height={plotHeight} fill="transparent"
+                  onMouseEnter={() => setHoveredIndex(i)}
+                  onMouseLeave={() => setHoveredIndex(null)}
+               />
+             ))}
+
+             {points.map((p, i) => showsDateLabel(i, points.length, dx) ? (
+               <text key={`x-${i}`} x={p.x} y={height - 8} textAnchor="middle" className="chart-axis-label">{Number(p.date.slice(-2))}</text>
+            ) : null)}
+          </svg>
+          )}
+        </div>
 
         {hoveredDay && (
-          <div className="chart-tooltip" style={{
-            position: 'absolute',
-            left: Math.min(hoveredDay.x, width - 140),
-            top: 20,
-            padding: '10px 14px',
-            borderRadius: 8,
-            pointerEvents: 'none',
-            fontSize: 'var(--text-sm)',
-            zIndex: 10,
-            width: 130
-          }}>
-            <b style={{ display: 'block', color: 'var(--nav-ink-s80)', marginBottom: 6, fontSize: 'var(--text-xs)' }}>{hoveredDay.date} (Últ. 7d)</b>
-            <div style={{ marginBottom: 4 }}><strong>{hoveredDay.rollingDistance}</strong> km</div>
-            <div><strong>{hoveredDay.rollingMinutes}</strong> min</div>
+          <div className="chart-tooltip" style={{ left: tooltipLeft(hoveredDay.x, scrollRef.current, frameWidth, tooltipWidth), width: tooltipWidth }}>
+            <b className="chart-tooltip-date">{dayDate(hoveredDay.date)} · últimos 7 días</b>
+            <div style={{ marginBottom: 4 }}><strong>{format(hoveredDay.rollingDistance)}</strong> km</div>
+            <div><strong>{format(hoveredDay.rollingMinutes)}</strong> min</div>
           </div>
         )}
       </div>
       <div className="chart-legend">
         <span style={{ display: 'flex', alignItems: 'center' }}>
           <i style={{ background: 'linear-gradient(to bottom, color-mix(in oklab, var(--ink) 50%, transparent), transparent)', borderTop: '3px solid var(--ink)', height: 8, width: 12, marginRight: 6, display: 'inline-block', borderRadius: 0 }} />
-          Kilómetros (max {Math.round(maxKm)})
+          Kilómetros (máx. {format(Math.round(maxKm))})
         </span>
         <span style={{ display: 'flex', alignItems: 'center' }}>
           <i style={{ borderBottom: '2.5px dashed var(--ink-soft)', height: 0, width: 14, marginRight: 6, display: 'inline-block', borderRadius: 0, background: 'transparent' }} />
-          Minutos (max {Math.round(maxMin)})
+          Minutos (máx. {format(Math.round(maxMin))})
         </span>
       </div>
     </section>
