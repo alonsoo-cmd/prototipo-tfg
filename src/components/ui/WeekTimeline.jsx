@@ -45,6 +45,8 @@ export default function WeekTimeline({
   const weekNumbers = weeks.map((item) => item.number);
   const firstWeek = Math.min(...weekNumbers);
   const lastWeek = Math.max(...weekNumbers);
+  // Un plan que acaba antes de hoy no tiene semana actual a la que volver (R6).
+  const hasCurrentWeek = weekNumbers.includes(currentWeek);
   const prevRef = useRef(null);
   const nextRef = useRef(null);
   // Control que desaparece o se deshabilita al usarlo (5.3e): a dónde va el foco tras el cambio de semana.
@@ -92,7 +94,7 @@ export default function WeekTimeline({
           <strong>{subtitle}</strong>
         </div>
         <div className="week-timeline-actions">
-        {showReturnButton && isViewingDifferentWeek && (
+        {showReturnButton && hasCurrentWeek && isViewingDifferentWeek && (
           <button
             type="button"
             className="return-current-week-btn with-icon"
@@ -149,9 +151,9 @@ export default function WeekTimeline({
               ? `Estás consultando el histórico de la Semana ${selectedWeek} (Realizada).`
               : `Estás consultando la planificación de la Semana ${selectedWeek} (Planificada).`}
           </span>
-          <button type="button" className="with-icon" onClick={() => selectWeek(currentWeek, 'selected')}>
+          {hasCurrentWeek && <button type="button" className="with-icon" onClick={() => selectWeek(currentWeek, 'selected')}>
             Volver a la semana actual (Semana {currentWeek}) <Icon icon={ArrowRight} />
-          </button>
+          </button>}
         </div>
       )}
     </div>

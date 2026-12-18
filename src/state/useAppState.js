@@ -4,7 +4,7 @@ import { createSampleWorkoutTemplates } from '../data/workoutTemplates.js';
 import { createInitialPlans } from '../data/trainingPlans.js';
 import { initialAthleteProfile, initialCoachExperience, initialPreparations } from '../data/initialState.js';
 import { CURRENT_WEEK } from '../domain/calendar.js';
-import { DEFAULT_PAGE, resolveRoute, routeHash } from '../routes/navigation.js';
+import { DEFAULT_PAGE, ROLES, resolveRoute, routeHash } from '../routes/navigation.js';
 
 const CURRENT_ATHLETE_ID = 'alex';
 
@@ -26,7 +26,9 @@ function writeHash(role, page, replace = false) {
 }
 export function useAppState() {
   // ── Dominio ──────────────────────────────────────────────
-  const [trainingLogs, setTrainingLogs] = useState({});
+  // Diario de cada rol (R6): registros por «semana-día» (entrenamiento, bienestar y molestias). Cada rol lee y
+  // escribe solo los suyos; `trainingLogs` y `setTrainingLogs` son siempre los del rol activo.
+  const [logsByRole, setLogsByRole] = useState(() => Object.fromEntries(ROLES.map((name) => [name, {}])));
   // Un plan por persona (id de coachAthletes.js), independientes entre sí: el de Lucía es el de Atleta y Grupo,
   // y `coach`, el propio del entrenador («Mi preparación» y sus Inicio, Diario y Datos).
   const [plans, setPlans] = useState(createInitialPlans);
@@ -40,6 +42,8 @@ export function useAppState() {
   // Rol y página salen del hash al cargar (2.5); al cargar siempre hay preparación activa.
   const [route, setRoute] = useState(() => resolveRoute(window.location.hash));
   const { role, page } = route;
+  const trainingLogs = logsByRole[role];
+  const setTrainingLogs = (next) => setLogsByRole((all) => ({ ...all, [role]: typeof next === 'function' ? next(all[role]) : next }));
   // Cada incremento pide a App que lleve el foco al título de la página: al navegar (menú, enlaces internos,
   // atrás/adelante, dirección editada) o cuando el control que se usó ya no puede recibirlo.
   const [focusRequest, setFocusRequest] = useState(0);
@@ -145,6 +149,7 @@ export function useAppState() {
 
   return {
     trainingLogs, setTrainingLogs,
+    groupLogs: logsByRole.grupo, // asistencia propia en modo Grupo, para el panel de Atletas
     plans, setPlan,
     planWeeks: role === 'entrenador' ? plans.coach : plans.lucia, // plan que sigue el rol activo
     preparations, setPreparations,

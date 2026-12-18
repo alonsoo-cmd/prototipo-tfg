@@ -1,17 +1,17 @@
 import { useMemo, useRef, useState } from 'react';
-import { coachAthletes, isCyclingWorkout, workoutColor, workoutTypes } from '../../data/coachAthletes.js';
+import { isCyclingWorkout, peopleWithPreparation, workoutColor, workoutTypes } from '../../data/coachAthletes.js';
 import { athleteDirectory } from '../../data/athleteDirectory.js';
 import { athleteHistory, isRecorded } from '../../data/trainingHistory.js';
 import WorkoutStatus from '../../components/ui/WorkoutStatus.jsx';
 import WeekTimeline, { getWeekStatus } from '../../components/ui/WeekTimeline.jsx';
-import { blankWeek, calculatePace, calculateSpeed, copyWeeks, dayDate, formatRecentDateRange, formatShortDate, sumDays } from './preparation/preparationUtils.js';
+import { blankWeek, calculatePace, calculateSpeed, copyWeeks, dayDate, formatRecentDateRange, formatShortDate, newPlanWeeks, nextBlankWeek, sumDays } from './preparation/preparationUtils.js';
 import { NewPreparationModal, OverviewModal, TemplatePickerModal } from './preparation/PreparationModals.jsx';
 import { WorkoutEditor } from '../../components/workouts/WorkoutEditor.jsx';
 import { format, formatLongDate } from '../../utils/format.js';
 import InfoTip, { TermLabel } from '../../components/ui/InfoTip.jsx';
 import Toast, { useAnnounce, useNotice } from '../../components/ui/Toast.jsx';
 import DatePicker from '../../components/ui/DatePicker.jsx';
-import { CURRENT_WEEK, today, todayKey } from '../../domain/calendar.js';
+import { CURRENT_WEEK, shortDate, today, todayKey } from '../../domain/calendar.js';
 import HrPercent from '../../components/ui/HrPercent.jsx';
 import { ArrowRight, ArrowUpRight, CalendarRange, CircleDot, Footprints, Plus } from 'lucide-react';
 import Icon from '../../components/ui/Icon.jsx';
@@ -24,13 +24,19 @@ import { revealFocused, scrollBehavior, useFocusAfter } from '../../components/u
 const SHARED_PREPARATION = { coachAthleteId: 'lucia', ownerId: 'alex' };
 const preparationOwnerId = (athleteId) => (athleteId === SHARED_PREPARATION.coachAthleteId ? SHARED_PREPARATION.ownerId : athleteId);
 
+/** Semana con la que se abre un plan: la de hoy o, si el plan acaba antes, la última. */
+const openingWeek = (weeks) => Math.min(CURRENT_WEEK, weeks.length);
+
 const objectiveDistances = ['400 m', '800 m', '1.500 m', '3.000 m', '5 km', '10 km', 'Media maratón', 'Maratón'];
 const emptyObjective = { name: '', distance: 'Media maratón', eventDate: '' };
 
-export default function PreparationPage({ initialAthleteId = null, hasOwnPlan = true, plans, setPlan, preparations = [], setPreparations = () => {}, trainingLogs = {}, workoutTemplates = [], onProfile }) {
-  const [athlete, setAthlete] = useState(() => coachAthletes.find((item) => item.id === initialAthleteId) || coachAthletes[0]);
-  const [athleteList, setAthleteList] = useState(() => coachAthletes.filter((item) => !item.isCoach || hasOwnPlan));
-  const [selectedWeek, setSelectedWeek] = useState(CURRENT_WEEK);
+export default function PreparationPage({ initialAthleteId = null, hasOwnPlan = true, plans, setPlan, preparations = [], setPreparations = () => {}, trainingLogs = {}, workoutTemplates = [], onProfile, onStart = () => {} }) {
+  // Las iniciadas aquí salen de `preparations` (estado global): siguen en la lista al volver a la página (R6).
+  const people = peopleWithPreparation(preparations);
+  const [showOwnPlan] = useState(hasOwnPlan);
+  const athleteList = people.filter((item) => !item.isCoach || showOwnPlan);
+  const [athlete, setAthlete] = useState(() => people.find((item) => item.id === initialAthleteId) || people[0]);
+  const [selectedWeek, setSelectedWeek] = useState(() => openingWeek(plans[athlete.id]));
   const [editingDay, setEditingDay] = useState(null);
   const [showAllDays, setShowAllDays] = useState(false);
   const [showAllWeeks, setShowAllWeeks] = useState(false);
@@ -57,6 +63,7 @@ export default function PreparationPage({ initialAthleteId = null, hasOwnPlan = 
   // (`coach`) es el mismo que Inicio, Diario y Datos del entrenador.
   const planWeeks = plans[athlete.id];
   const plannedWeeks = Number.parseInt(athlete.duration, 10) || planWeeks.length;
+  const planComplete = planWeeks.length >= plannedWeeks;
   // FC máxima del atleta seleccionado (para el % de FC máxima de sus sesiones).
   const athleteFcMax = athlete.fcMax || 200;
   const current = planWeeks.find((week) => week.number === selectedWeek) || planWeeks.at(-1) || blankWeek(1);
@@ -159,14 +166,13 @@ export default function PreparationPage({ initialAthleteId = null, hasOwnPlan = 
     && !item.activePreparation
     && !preparations.some((preparation) => preparation.athleteId === item.id));
   const createWeek = () => {
-    const duration = Number.parseInt(athlete.duration, 10) || 12;
-    if (planWeeks.length >= duration) return;
-    const number = Math.max(0, ...planWeeks.map((week) => week.number)) + 1;
-    // Sin terminar el plan, la semana sigue en la fase de la anterior (phases.js solo cubre 12).
-    const newWeek = number > 12 ? { ...blankWeek(number), phase: planWeeks.at(-1).phase } : blankWeek(number);
+    if (planComplete) return;
+    const newWeek = nextBlankWeek(planWeeks);
     setPlanWeeks((all) => [...all, newWeek]);
-    setSelectedWeek(number);
-    setNotice(`Semana ${number} creada en blanco.`);
+    setSelectedWeek(newWeek.number);
+    setNotice(`Semana ${newWeek.number} creada en blanco.`);
+    // Con la última, los botones de crear desaparecen o se deshabilitan: el foco va a esa semana en la tira.
+    if (newWeek.number >= plannedWeeks) focusAfter(() => document.querySelector('.coach-preparation-page .week-timeline-card.selected'));
   };
   const saveDay = (updatedDay) => {
     setPlanWeeks((all) => all.map((week) => week.number !== current.number ? week : {
@@ -192,7 +198,7 @@ export default function PreparationPage({ initialAthleteId = null, hasOwnPlan = 
   const chooseAthlete = (next) => {
     setAthlete(next);
     setHistory([]); // «Deshacer» es de la persona elegida: no puede aplicar a otra su plan
-    setSelectedWeek(CURRENT_WEEK);
+    setSelectedWeek(openingWeek(plans[next.id]));
     setNotice('');
     setNewObjective(emptyObjective);
   };
@@ -242,18 +248,19 @@ export default function PreparationPage({ initialAthleteId = null, hasOwnPlan = 
       setStartingAthlete(null);
       return;
     }
-    const newAthlete = { ...candidate, eventDate: noSpecificGoal ? '' : eventDate || '', distance: noSpecificGoal ? 'Sin objetivo específico' : distance, duration };
+    const newAthlete = { ...candidate, goal: noSpecificGoal ? 'Sin objetivo específico' : objectiveName, eventDate: !noSpecificGoal && eventDate ? shortDate(eventDate) : '', distance: noSpecificGoal ? 'Sin objetivo específico' : distance, duration };
     const preparation = {
-      id: Date.now(), athleteId: candidate.id, athleteName: candidate.name,
+      id: Date.now(), athlete: newAthlete, athleteId: candidate.id, athleteName: candidate.name,
       name: noSpecificGoal ? 'Entrenamiento para estar en forma' : preparationName, duration, coach: 'Alex Martín',
       objectives: noSpecificGoal ? [] : [{ id: Date.now() + 1, name: objectiveName, distance, eventDate }],
     };
     setPreparations((all) => [...all, preparation]);
-    setAthleteList((all) => [...all, newAthlete]);
-    setPlan(candidate.id, copyWeeks(plans.lucia));
+    onStart(candidate.id);
+    const weeks = newPlanWeeks(plans.lucia, Number.parseInt(duration, 10), preparation.objectives[0]);
+    setPlan(candidate.id, weeks);
     setAthlete(newAthlete);
     setHistory([]);
-    setSelectedWeek(CURRENT_WEEK);
+    setSelectedWeek(openingWeek(weeks));
     setStartingAthlete(null);
     setNotice(`Preparación de ${candidate.name} iniciada.`);
     // Su «Iniciar preparación» desaparece de la lista: el foco va al título de la preparación nueva (R5).
@@ -390,7 +397,7 @@ export default function PreparationPage({ initialAthleteId = null, hasOwnPlan = 
     </section>
 
     <section className="panel schedule-editor coach-theory-section">
-      <div className="schedule-heading"><div><h2>Plan semanal</h2><p>{[athlete.distance, athlete.eventDate, planWeeks.length < plannedWeeks ? `${planWeeks.length} de ${plannedWeeks} semanas planificadas` : athlete.duration].filter(Boolean).join(' · ')}</p></div><div className="schedule-actions"><button className="button secondary with-icon" onClick={() => setShowAllWeeks(true)}>Semana {current.number} · ver todas <Icon icon={ArrowUpRight} /></button><button className="button primary with-icon" onClick={createWeek} disabled={planWeeks.length >= (Number.parseInt(athlete.duration, 10) || 12)}><Icon icon={Plus} />Nueva semana</button></div></div>
+      <div className="schedule-heading"><div><h2>Plan semanal</h2><p>{[athlete.distance, athlete.eventDate, planWeeks.length < plannedWeeks ? `${planWeeks.length} de ${plannedWeeks} semanas planificadas` : athlete.duration].filter(Boolean).join(' · ')}</p></div><div className="schedule-actions"><button className="button secondary with-icon" onClick={() => setShowAllWeeks(true)}>Semana {current.number} · ver todas <Icon icon={ArrowUpRight} /></button><button className="button primary with-icon" onClick={createWeek} disabled={planComplete}><Icon icon={Plus} />Nueva semana</button></div></div>
       <WeekTimeline
         weeks={planWeeks}
         selectedWeek={selectedWeek}
@@ -427,7 +434,7 @@ export default function PreparationPage({ initialAthleteId = null, hasOwnPlan = 
       <div className="coach-total-strip weekly-totals"><Stat label={`Km · semana ${current.number}`} value={<><Num>{format(totals.km)}</Num> <span className="unit">km</span></>} hero /><Stat label="Minutos" value={<><Num>{totals.mins}</Num> min</>} /><button className="text-button with-icon" onClick={() => setShowAllWeeks(true)}>Ver semanas y fases <Icon icon={ArrowUpRight} /></button></div>
     </section>
 
-    <section className="panel new-week-section"><div><h2>Nueva semana</h2><p>La semana {planWeeks.length + 1} se abrirá con los siete días en blanco para planificar desde cero.</p></div><button className="button primary with-icon" onClick={createWeek} disabled={planWeeks.length >= (Number.parseInt(athlete.duration, 10) || 12)}><Icon icon={Plus} />Crear semana {planWeeks.length + 1}</button></section>
+    <section className="panel new-week-section"><div><h2>Nueva semana</h2><p>{planComplete ? `El plan ya tiene sus ${plannedWeeks} semanas.` : `La semana ${planWeeks.length + 1} se abrirá con los siete días en blanco para planificar desde cero.`}</p></div>{!planComplete && <button className="button primary with-icon" onClick={createWeek}><Icon icon={Plus} />Crear semana {planWeeks.length + 1}</button>}</section>
     <section className="panel available-athletes-panel" id="available-athletes">
       <div className="panel-title"><div><h2 id="available-athletes-title" tabIndex={-1}>Atletas disponibles</h2><p>Solo aparecen atletas que no están asignados a otro entrenador y no tienen una preparación activa.</p></div><span className="count-badge">{availableAthletes.length}</span></div>
       {availableAthletes.length ? <div className="available-athlete-list">{availableAthletes.map((candidate) => <article className="available-athlete-row" key={candidate.id}>

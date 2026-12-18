@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { scrollRegionProps, useHorizontalOverflow } from '../../components/ui/keyboard.js';
-import { coachAthletes } from '../../data/coachAthletes.js';
+import { coachAthletes, peopleWithPreparation } from '../../data/coachAthletes.js';
 import { createInjuryAlerts } from '../../data/injuryAlerts.js';
 import { CURRENT_WEEK } from '../../domain/calendar.js';
 import { attendanceMembers, attendanceStatus, memberDay, missedSessions, plannedDays } from '../../data/groupAttendance.js';
@@ -17,19 +17,21 @@ function joinDays(days) {
   return days.length < 2 ? days.join('') : `${days.slice(0, -1).join(', ')} y ${days[days.length - 1]}`;
 }
 
-export default function CoachHome({hasOwnPlan=true,go,openAthlete,openRequest,requestStatus,plans,trainingLogs={}}){
+export default function CoachHome({hasOwnPlan=true,go,openAthlete,openRequest,requestStatus,plans,preparations=[],ownLogs={},groupLogs={}}){
   const weeks = plans.lucia; // preparación destacada y plan del grupo
   // Cifras calculadas a partir de los datos (antes estaban escritas a mano).
-  const athletes = coachAthletes.filter((athlete) => !athlete.isCoach);
+  const athletes = peopleWithPreparation(preparations).filter((athlete) => !athlete.isCoach);
+  const members = attendanceMembers(athletes);
   const ownPreparation = hasOwnPlan ? coachAthletes.find((athlete) => athlete.isCoach) : null; // va aparte: no es un atleta
   const preparationsInProgress = athletes.length + (ownPreparation ? 1 : 0);
   const requestPending = requestStatus === 'Pendiente';
   const featured = coachAthletes[0];
-  const injuryAlerts = createInjuryAlerts(weeks, trainingLogs, 'Alex Martín');
+  // Molestias del propio diario del entrenador, sobre su plan (R6): las de los roles Atleta y Grupo no llegan aquí.
+  const injuryAlerts = ownPreparation ? createInjuryAlerts(plans.coach, ownLogs, ownPreparation.name) : [];
   const [selectedWeek, setSelectedWeek] = useState(CURRENT_WEEK);
   // «Requiere acción» mira siempre la semana de hoy, con la misma lógica que la tabla de asistencia.
   // Solo atletas: tu propio registro («Tú (modo grupo)») no se abre como atleta.
-  const missed = missedSessions(plans, CURRENT_WEEK, trainingLogs).filter((member) => member.id !== 'yo');
+  const missed = missedSessions(members, plans, CURRENT_WEEK, groupLogs).filter((member) => member.id !== 'yo');
   const nothingPending = !requestPending && injuryAlerts.length === 0 && missed.length === 0;
   // Al aceptar o rechazar, el botón «Revisar solicitud» desaparece: el foco pasa al título del bloque.
   const actionTitleRef = useRef(null);
@@ -71,7 +73,7 @@ export default function CoachHome({hasOwnPlan=true,go,openAthlete,openRequest,re
           <strong>{alert.level}/10</strong>
           <small>{alert.reasons.join(' · ')}{alert.description ? ` · ${alert.description}` : ''}</small>
         </article>)}</div>
-        <button className="text-button with-icon" onClick={()=>go('Preparations')}>Revisar preparación <Icon icon={ArrowRight} /></button>
+        <button className="text-button with-icon" onClick={()=>openAthlete(ownPreparation.id)}>Revisar preparación <Icon icon={ArrowRight} /></button>
       </section>}
       {missed.map((member) => <div className="coach-action-row" key={member.id}>
         <div className="mini-avatar">{member.initials}</div>
@@ -106,7 +108,7 @@ export default function CoachHome({hasOwnPlan=true,go,openAthlete,openRequest,re
     </div>
     <div className="coach-athlete-list">{athletes.map((athlete)=><button className="request-row" key={athlete.id} onClick={()=>openAthlete(athlete.id)}>
       <div className="mini-avatar">{athlete.initials}</div>
-      <div className="request-person"><b>{athlete.name}</b><small>Preparación activa · {athlete.goal} · {athlete.eventDate}</small></div>
+      <div className="request-person"><b>{athlete.name}</b><small>Preparación activa · {athlete.goal}{athlete.eventDate && <> · {athlete.eventDate}</>}</small></div>
       <Icon icon={ChevronRight} className="row-chevron" />
     </button>)}</div>
     {ownPreparation && <div className="coach-own-preparation">
@@ -139,8 +141,9 @@ export default function CoachHome({hasOwnPlan=true,go,openAthlete,openRequest,re
     </div>
 
     <GroupAttendancePanel
+      members={members}
       plans={plans}
-      trainingLogs={trainingLogs}
+      groupLogs={groupLogs}
       selectedWeek={selectedWeek}
       setSelectedWeek={setSelectedWeek}
       totalWeeks={weeks.length}
@@ -148,10 +151,9 @@ export default function CoachHome({hasOwnPlan=true,go,openAthlete,openRequest,re
   </div>;
 }
 
-function GroupAttendancePanel({ plans, trainingLogs, selectedWeek, setSelectedWeek, totalWeeks = 12 }) {
-  const members = attendanceMembers;
+function GroupAttendancePanel({ members, plans, groupLogs, selectedWeek, setSelectedWeek, totalWeeks = 12 }) {
   const athleteCount = members.filter((member) => member.id !== 'yo').length;
-  const daysWithWorkouts = plannedDays(plans, selectedWeek);
+  const daysWithWorkouts = plannedDays(members, plans, selectedWeek);
   const [scrollRef, overflows] = useHorizontalOverflow(true);
 
   return (
@@ -203,7 +205,7 @@ function GroupAttendancePanel({ plans, trainingLogs, selectedWeek, setSelectedWe
               <tr key={day}>
                 <td style={{ padding: '12px 8px', borderBottom: '1px solid var(--line)', fontSize: 'var(--text-lg)' }}><b>{day}</b></td>
                 {members.map(m => {
-                  const status = attendanceStatus(m.id, plans, selectedWeek, day, trainingLogs);
+                  const status = attendanceStatus(m.id, plans, selectedWeek, day, groupLogs);
                   const type = memberDay(m.id, plans, selectedWeek, day)?.type || 'Sin sesión';
                   const label = status === 'gray' && ['Descanso', 'Sin sesión'].includes(type) ? type : attendanceLabels[status];
                   return (

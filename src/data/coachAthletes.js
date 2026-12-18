@@ -11,6 +11,11 @@ export const coachAthletes = [
   { id: 'coach', fcMax: 200, initials: 'AM', name: 'Alex Martín', goal: 'Mi preparación', eventDate: '6 dic 2026', distance: 'Media maratón', duration: '12 semanas', isCoach: true },
 ];
 
+/** Personas con preparación: las de ejemplo y, detrás, las iniciadas en Preparaciones (su preparación guarda `athlete`). */
+export function peopleWithPreparation(preparations = []) {
+  return [...coachAthletes, ...preparations.filter((item) => item.athlete).map((item) => item.athlete)];
+}
+
 export const workoutTypes = [
   'Rodaje', 'Bicicleta', 'Tirada larga', 'Cambios', 'Cuestas',
   'Series largas', 'Series cortas', 'Competición', 'Gimnasio', 'Acondicionamiento físico', 'Test',

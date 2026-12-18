@@ -172,6 +172,27 @@ function buildWeek(number, row, { phases, paceFactor = 1, longShare = 2.4 }) {
   }));
 }
 
+// Km y minutos del día de la carrera objetivo, por distancia (las de Preparaciones), con calentamiento y vuelta a la calma.
+const raceLoads = {
+  '400 m': [5, 30], '800 m': [5, 30], '1.500 m': [5.5, 32], '3.000 m': [7, 37],
+  '5 km': [fixedSessions.goal5.km, fixedSessions.goal5.mins], '10 km': [fixedSessions.goal10.km, fixedSessions.goal10.mins],
+  'Media maratón': [fixedSessions.half.km, fixedSessions.half.mins], Maratón: [42.2, 188],
+};
+
+/** Sesión de la carrera objetivo de una preparación nueva (R6). */
+export function raceSession(name, distance) {
+  const [km, mins] = raceLoads[distance] || raceLoads['10 km'];
+  const [rpeMin, rpeMax] = rpeRanges.Competición;
+  return { type: 'Competición', tone: 'pink', desc: name, blocks: `Calentamiento · ${name} · vuelta a la calma`, mins, km, state: 'Planificado', details: { rpeMin, rpeMax } };
+}
+
+/** Rodaje suave que ocupa, en una preparación nueva, el día de una competición del plan modelo (R6). */
+export function easyRunSession(mins = 40) {
+  const { type, pace } = runSessions.easy;
+  const [rpeMin, rpeMax] = rpeRanges[type];
+  return { type, tone: 'blue', desc: `${mins}′ suaves`, blocks: `${mins}′ carrera continua suave`, mins, km: round(mins / pace), state: 'Planificado', details: { rpeMin, rpeMax } };
+}
+
 const createPlan = (plan) => plan.weeks.map((row, index) => buildWeek(index + 1, row, plan));
 
 /** Planes de partida, uno por persona (id de coachAthletes.js), independientes entre sí. */
