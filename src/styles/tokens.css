@@ -70,6 +70,8 @@
   --shadow: 0 14px 35px color-mix(in oklab, var(--ink) 14%, transparent);
   --shadow-sm: 0 1px 3px color-mix(in oklab, var(--ink) 25%, transparent);
   --ring: 0 0 0 3px color-mix(in oklab, var(--ink) 25%, transparent);
+  /* Hueco bajo un destino de foco para que el aviso fijo (toast) no lo tape: hasta 4 líneas a 375 px + su margin inferior. */
+  --toast-clearance: 152px;
 
   /* ── Tipografía. Escala con mínimo de 12 px (legibilidad en móvil y al aire libre). ── */
   /* Dos familias (4.2, D5): DM Sans para todo el texto y JetBrains Mono para las cifras

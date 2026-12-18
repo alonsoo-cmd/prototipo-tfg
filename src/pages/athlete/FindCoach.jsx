@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { coaches, coachLocations, coachSpecialties } from '../../data/coaches.js';
 import ModalShell from '../../components/modals/ModalShell.jsx';
 import Metric from '../../components/ui/Metric.jsx';
@@ -22,7 +22,9 @@ export default function FindCoach({ onRequest, requestCoach = null, onSelfPrepar
     && (!location || coach.location === location)
     && (!specialty || coach.specialty === specialty)), [query, location, specialty]);
   const hasFilters = Boolean(query || location || specialty);
-  const clearFilters = () => { setQuery(''); setLocation(''); setSpecialty(''); };
+  const searchRef = useRef(null);
+  // «Quitar filtros» desaparece al pulsarlo: el foco vuelve a la búsqueda, el primer filtro (5.3e).
+  const clearFilters = () => { setQuery(''); setLocation(''); setSpecialty(''); searchRef.current?.focus(); };
 
   const requestButton = (coach, className = 'primary') => {
     if (requestCoach) {
@@ -48,7 +50,7 @@ export default function FindCoach({ onRequest, requestCoach = null, onSelfPrepar
     <div className="search-row find-coach-filters">
       <label className="search-field">
         <Icon icon={Search} />
-        <input type="search" placeholder="Buscar por nombre" value={query} onChange={(event) => setQuery(event.target.value)} aria-label="Buscar entrenador por nombre" />
+        <input ref={searchRef} type="search" placeholder="Buscar por nombre" value={query} onChange={(event) => setQuery(event.target.value)} aria-label="Buscar entrenador por nombre" />
       </label>
       <select className="find-coach-select" value={location} onChange={(event) => setLocation(event.target.value)} aria-label="Filtrar por ubicación">
         <option value="">Ubicación: todas</option>

@@ -63,3 +63,22 @@ export function useHorizontalOverflow(mounted) {
 export function scrollRegionProps(overflows, name) {
   return overflows ? { tabIndex: 0, role: 'region', 'aria-label': `${name} (se desplaza en horizontal)` } : {};
 }
+
+/**
+ * Para controles que desaparecen (o se deshabilitan) al usarlos (5.3e): `focusAfter(() => elemento)`
+ * busca el destino cuando React ya ha pintado el cambio y le pasa el foco, así no cae en `body`.
+ * Un título sin `tabindex` recibe `-1` (no entra en el tabulador y, por CSS, no lleva recuadro).
+ */
+export function useFocusAfter() {
+  const [request, setRequest] = useState(null);
+  useEffect(() => {
+    if (!request) return;
+    const target = request.find();
+    if (target) {
+      if (/^H[1-6]$/.test(target.tagName) && !target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+      target.focus();
+    }
+    setRequest(null);
+  }, [request]);
+  return useRef((find) => setRequest({ find })).current;
+}

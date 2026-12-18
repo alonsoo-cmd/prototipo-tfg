@@ -4234,6 +4234,10 @@ button {
 .toast-action:hover {
   background: var(--session-easy-s60);
 }
+/* Sobre el fondo oscuro del aviso el anillo en tinta no se ve: en blanco, como el texto. */
+.toast :focus-visible {
+  outline-color: white;
+}
 
 /* ── Planificación: cada día con acciones visibles (sin depender de arrastrar) ── */
 .coach-day-cell {
@@ -4928,6 +4932,18 @@ body {
 :is(h1, h2)[tabindex="-1"]:focus,
 :is(h1, h2)[tabindex="-1"]:focus-visible {
   outline: none;
+}
+/* Destinos del foco mientras hay un aviso con «Deshacer» (5.3e): al recibirlo se desplazan por encima del aviso fijo. */
+.main-area :is(h1, h2)[tabindex="-1"],
+.coach-objective-list .remove-pill,
+.coach-day-actions button,
+.week-actions button,
+.workout-template-open {
+  scroll-margin-bottom: var(--toast-clearance);
+}
+/* Envoltorio del aviso dentro de un día del plan: no ocupa sitio y no es zona de soltar. */
+.toast-slot {
+  display: contents;
 }
 /* «Saltar al contenido»: fuera de la ventana hasta que recibe el foco. Centrado sobre la barra superior
    para que el anillo en tinta caiga siempre sobre blanco. */

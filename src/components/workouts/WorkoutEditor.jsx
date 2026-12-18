@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { gymExercises, isCyclingWorkout, workoutTypes } from '../../data/coachAthletes.js';
 import { format } from '../../utils/format.js';
 import InfoTip from '../ui/InfoTip.jsx';
@@ -21,6 +21,16 @@ export function WorkoutEditor({ day, mode, onClose, onSave, onDelete }) {
   const [workoutGroups, setWorkoutGroups] = useState(() => (values.details.groups || [{ repetitions: '', interval: '', guide: 'Sin objetivo', target: '', recovery: '', comment: '', withSled: false }]).map((group) => ({ recovery: '', ...group })));
   const [isReadOnly, setIsReadOnly] = useState(mode === 'view' || mode === 'template-view');
   const [error, setError] = useState('');
+  // «Editar entrenamiento» desaparece al pulsarlo: el foco pasa al primer campo, ya editable (5.3e).
+  const nameRef = useRef(null);
+  const startedEditing = useRef(false);
+  useEffect(() => {
+    if (isReadOnly || !startedEditing.current) return;
+    startedEditing.current = false;
+    // Con su etiqueta a la vista: el botón está al final del modal y el campo, arriba.
+    nameRef.current?.focus({ preventScroll: true });
+    nameRef.current?.closest('label')?.scrollIntoView({ block: 'nearest' });
+  }, [isReadOnly]);
   const update = (key, value) => { setError(''); setValues((current) => ({ ...current, [key]: value })); };
   const updateDetail = (key, value) => setValues((current) => ({ ...current, details: { ...current.details, [key]: value } }));
   const type = values.type || '';
@@ -63,7 +73,7 @@ export function WorkoutEditor({ day, mode, onClose, onSave, onDelete }) {
     <h2 id="workout-editor-title">{isTemplate ? (day.type ? templateName(day) : 'Añadir entrenamiento') : `${day.type || 'Añadir entrenamiento'} · ${day.day}`}</h2>
     {isReadOnly && mode.startsWith('template') && (Number(values.mins) > 0 || showsDistance(values)) && <div className="workout-practical-metrics">{Number(values.mins) > 0 && <b><span className="num">{format(values.mins)}</span> min</b>}{showsDistance(values) && <b><span className="num">{format(values.km)}</span> km</b>}</div>}
     {isReadOnly && !mode.startsWith('template') && <div className="workout-practical-metrics"><b>WT {values.wt ?? '—'}/50</b><b>FC media {values.averageHr ?? '—'} ppm</b><b>FC reposo {values.restingHr ?? '—'} ppm</b><b>HRV {values.hrv ?? '—'} ms</b></div>}
-    <label className="field-label">Nombre<input disabled={isReadOnly} maxLength={80} value={values.name} onChange={(event) => update('name', event.target.value)} placeholder={type ? `Si lo dejas vacío: ${type}` : 'Si lo dejas vacío, se usa el tipo'} /></label>
+    <label className="field-label">Nombre<input ref={nameRef} disabled={isReadOnly} maxLength={80} value={values.name} onChange={(event) => update('name', event.target.value)} placeholder={type ? `Si lo dejas vacío: ${type}` : 'Si lo dejas vacío, se usa el tipo'} /></label>
     <div className="workout-editor-grid">
       <label className="field-label">Tipo de entrenamiento<select required={!isReadOnly && mode.startsWith('template')} disabled={isReadOnly} value={type} onChange={(event) => update('type', event.target.value)}><option value="">Selecciona tipo…</option>{workoutTypes.map((item) => <option key={item}>{item}</option>)}</select></label>
       <label className="field-label">Zapatillas recomendadas<select disabled={isReadOnly} value={values.shoes || ''} onChange={(event) => update('shoes', event.target.value)}><option value="">Sin indicación</option>{shoeTypes.map((item) => <option key={item}>{item}</option>)}</select></label>
@@ -132,6 +142,6 @@ export function WorkoutEditor({ day, mode, onClose, onSave, onDelete }) {
     </fieldset>}
     <fieldset className="workout-fieldset"><legend>Distribución por zonas <InfoTip term="umbrales" /></legend><div className="workout-editor-grid">{effortZones.map((zone, index) => <label className="field-label" key={zone}>{zone} · min<input disabled={isReadOnly} type="number" min="0" value={values.zones[index] || 0} onChange={(event) => update('zones', values.zones.map((minutes, i) => i === index ? Number(event.target.value) : minutes))} /></label>)}</div></fieldset>
     {error && <p className="form-error" role="alert">{error}</p>}
-    <div className="inline-actions">{isReadOnly && onDelete && <button className="button secondary is-danger with-icon" type="button" onClick={onDelete}><Icon icon={Trash2} />Eliminar</button>}{isReadOnly && <button className="button secondary" type="button" onClick={() => setIsReadOnly(false)}>Editar entrenamiento</button>}<button className="button secondary" type="button" onClick={onClose}>{isReadOnly ? 'Cerrar' : 'Cancelar'}</button>{!isReadOnly && <button className="button primary" type="submit">Guardar entrenamiento</button>}</div>
+    <div className="inline-actions">{isReadOnly && onDelete && <button className="button secondary is-danger with-icon" type="button" onClick={onDelete}><Icon icon={Trash2} />Eliminar</button>}{isReadOnly && <button className="button secondary" type="button" onClick={() => { startedEditing.current = true; setIsReadOnly(false); }}>Editar entrenamiento</button>}<button className="button secondary" type="button" onClick={onClose}>{isReadOnly ? 'Cerrar' : 'Cancelar'}</button>{!isReadOnly && <button className="button primary" type="submit">Guardar entrenamiento</button>}</div>
   </ModalShell>;
 }

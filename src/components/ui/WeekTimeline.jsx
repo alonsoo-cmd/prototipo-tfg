@@ -44,6 +44,11 @@ export default function WeekTimeline({
   const weekNumbers = weeks.map((item) => item.number);
   const firstWeek = Math.min(...weekNumbers);
   const lastWeek = Math.max(...weekNumbers);
+  const prevRef = useRef(null);
+  const nextRef = useRef(null);
+  // Control que desaparece o se deshabilita al usarlo (5.3e): a dónde va el foco tras el cambio de semana.
+  const pendingFocus = useRef(null);
+  const selectWeek = (week, focusTarget) => { pendingFocus.current = focusTarget; onSelectWeek(week); };
 
   // Mantiene visible la semana elegida (solo desplaza la tira en horizontal, nunca la página).
   useEffect(() => {
@@ -52,6 +57,16 @@ export default function WeekTimeline({
     if (!strip || !card) return;
     const target = card.offsetLeft - strip.offsetLeft - (strip.clientWidth - card.offsetWidth) / 2;
     strip.scrollTo({ left: Math.max(0, target), behavior: 'smooth' });
+  }, [selectedWeek]);
+
+  // «Semana anterior» en la primera (o «siguiente» en la última) se deshabilita: el foco pasa a la otra
+  // flecha. «Volver a semana actual» desaparece: el foco pasa a la semana elegida de la tira.
+  useEffect(() => {
+    const target = pendingFocus.current;
+    pendingFocus.current = null;
+    if (!target) return;
+    const element = target === 'prev' ? prevRef.current : target === 'next' ? nextRef.current : stripRef.current?.querySelector('.week-timeline-card.selected');
+    if (element && !element.disabled) element.focus({ preventScroll: target === 'selected' });
   }, [selectedWeek]);
 
   return (
@@ -66,16 +81,16 @@ export default function WeekTimeline({
           <button
             type="button"
             className="return-current-week-btn with-icon"
-            onClick={() => onSelectWeek(currentWeek)}
+            onClick={() => selectWeek(currentWeek, 'selected')}
             aria-label={`Volver a la semana actual, Semana ${currentWeek}`}
           >
             Volver a semana actual ({currentWeek}) <Icon icon={ArrowRight} />
           </button>
         )}
         {showArrows && weeks.length > 0 && <div className="week-timeline-arrows">
-          <button type="button" className="bare-arrow" onClick={() => onSelectWeek(Math.max(firstWeek, selectedWeek - 1))} disabled={selectedWeek <= firstWeek} aria-label="Semana anterior"><Icon icon={ChevronLeft} /></button>
+          <button ref={prevRef} type="button" className="bare-arrow" onClick={() => { const week = Math.max(firstWeek, selectedWeek - 1); selectWeek(week, week <= firstWeek ? 'next' : null); }} disabled={selectedWeek <= firstWeek} aria-label="Semana anterior"><Icon icon={ChevronLeft} /></button>
           <span aria-live="polite">Semana {selectedWeek}</span>
-          <button type="button" className="bare-arrow" onClick={() => onSelectWeek(Math.min(lastWeek, selectedWeek + 1))} disabled={selectedWeek >= lastWeek} aria-label="Semana siguiente"><Icon icon={ChevronRight} /></button>
+          <button ref={nextRef} type="button" className="bare-arrow" onClick={() => { const week = Math.min(lastWeek, selectedWeek + 1); selectWeek(week, week >= lastWeek ? 'prev' : null); }} disabled={selectedWeek >= lastWeek} aria-label="Semana siguiente"><Icon icon={ChevronRight} /></button>
         </div>}
         </div>
       </div>
@@ -119,7 +134,7 @@ export default function WeekTimeline({
               ? `Estás consultando el histórico de la Semana ${selectedWeek} (Realizada).`
               : `Estás consultando la planificación de la Semana ${selectedWeek} (Planificada).`}
           </span>
-          <button type="button" className="with-icon" onClick={() => onSelectWeek(currentWeek)}>
+          <button type="button" className="with-icon" onClick={() => selectWeek(currentWeek, 'selected')}>
             Volver a la semana actual (Semana {currentWeek}) <Icon icon={ArrowRight} />
           </button>
         </div>

@@ -1,5 +1,6 @@
 import { sessions as exampleSessions } from '../../data/sessions.js';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
+import { useFocusAfter } from '../../components/ui/keyboard.js';
 import { journalValues, sessionWithRecord, weekIntensitySummary } from '../../data/trainingHistory.js';
 import { historyForRole } from '../../data/groupHistory.js';
 import { JournalModal, missingWellbeingFields } from '../../components/journal/JournalModal.jsx';
@@ -47,6 +48,9 @@ export default function Dashboard({ role, weeks, preparation = null, fcMax = 200
   const [injuryRegion, setInjuryRegion] = useState('');
   const [injuryLevel, setInjuryLevel] = useState(1);
   const [injuryDescription, setInjuryDescription] = useState('');
+  // «Añadir molestia» y «Quitar» desaparecen al usarlos: el foco va a la zona o al «Quitar» vecino (5.3e).
+  const injuryRegionRef = useRef(null);
+  const focusAfter = useFocusAfter();
   const [otherRegion, setOtherRegion] = useState('');
   const [saveStatus, setSaveStatus] = useState(null);
   const [toast, setToast] = useState('');
@@ -151,7 +155,7 @@ export default function Dashboard({ role, weeks, preparation = null, fcMax = 200
             </section>
             <section className="today-injury-section"><div className="eyebrow today-health-heading">MOLESTIAS</div>
               <div className="today-injury-editor">
-                <label>Parte del cuerpo<select value={injuryRegion} onChange={(event) => { setInjuryRegion(event.target.value); setOtherRegion(''); setInjuryDescription(''); setInjuryLevel(1); }}><option value="">Selecciona una zona…</option>{injuryRegions.map(({ id, label }) => <option value={id} key={id}>{label}</option>)}</select></label>
+                <label>Parte del cuerpo<select ref={injuryRegionRef} value={injuryRegion} onChange={(event) => { setInjuryRegion(event.target.value); setOtherRegion(''); setInjuryDescription(''); setInjuryLevel(1); }}><option value="">Selecciona una zona…</option>{injuryRegions.map(({ id, label }) => <option value={id} key={id}>{label}</option>)}</select></label>
                 {injuryRegion && <>
                   {injuryRegion === 'otro' && <label>Indica la zona<input value={otherRegion} onChange={(event) => setOtherRegion(event.target.value)} placeholder="Ej. zona lumbar" /></label>}
                   <label>Dolor · {injuryLevel}/10<input className="today-injury-slider" type="range" min="1" max="10" value={injuryLevel} onChange={(event) => setInjuryLevel(Number(event.target.value))} /></label>
@@ -162,10 +166,15 @@ export default function Dashboard({ role, weeks, preparation = null, fcMax = 200
                     const injury = { region, regionId: injuryRegion, regionLabel: label, otherRegion: injuryRegion === 'otro' ? otherRegion.trim() : '', level: injuryLevel, description: injuryDescription.trim() };
                     setWellbeingDraft((current) => ({ ...current, injuries: [...(current.injuries || todayLog?.injuries || []).filter((item) => item.region !== region && item.regionId !== injuryRegion), injury] }));
                     setInjuryRegion(''); setOtherRegion(''); setInjuryDescription(''); setInjuryLevel(1);
+                    injuryRegionRef.current?.focus();
                   }}>Añadir molestia</button>
                 </>}
               </div>
-              {(wellbeingDraft.injuries || todayLog?.injuries || []).length > 0 && <ul className="today-injury-list">{(wellbeingDraft.injuries || todayLog?.injuries || []).map((injury) => <li key={injury.region}><span><b>{injury.regionLabel || injury.otherRegion || injury.region}</b><small>{injury.level}/10{injury.description ? ` · ${injury.description}` : ''}</small></span><button className="today-injury-remove" type="button" aria-label={`Quitar molestia en ${injury.regionLabel || injury.otherRegion || injury.region}`} onClick={() => setWellbeingDraft((current) => ({ ...current, injuries: (current.injuries || todayLog?.injuries || []).filter((item) => item.region !== injury.region) }))}>Quitar</button></li>)}</ul>}
+              {(wellbeingDraft.injuries || todayLog?.injuries || []).length > 0 && <ul className="today-injury-list">{(wellbeingDraft.injuries || todayLog?.injuries || []).map((injury, index, list) => <li key={injury.region}><span><b>{injury.regionLabel || injury.otherRegion || injury.region}</b><small>{injury.level}/10{injury.description ? ` · ${injury.description}` : ''}</small></span><button className="today-injury-remove" type="button" aria-label={`Quitar molestia en ${injury.regionLabel || injury.otherRegion || injury.region}`} data-injury-region={injury.region} onClick={() => {
+                setWellbeingDraft((current) => ({ ...current, injuries: (current.injuries || todayLog?.injuries || []).filter((item) => item.region !== injury.region) }));
+                const neighbour = list[index + 1] || list[index - 1];
+                focusAfter(() => (neighbour && document.querySelector(`[data-injury-region="${CSS.escape(neighbour.region)}"]`)) || injuryRegionRef.current);
+              }}>Quitar</button></li>)}</ul>}
             </section>
           </div>
           <button className="button primary today-save-button" type="button" onClick={() => {

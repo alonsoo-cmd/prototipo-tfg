@@ -17,6 +17,7 @@ import { ArrowRight, ArrowUpRight, CalendarRange, CircleDot, Footprints, Plus } 
 import Icon from '../../components/ui/Icon.jsx';
 import { templateName } from '../../domain/workoutTemplate.js';
 import TemplateMetrics from '../../components/workouts/TemplateMetrics.jsx';
+import { useFocusAfter } from '../../components/ui/keyboard.js';
 
 // En el prototipo, Lucía (primer atleta del entrenador) es la persona de la vista «Atleta»:
 // comparten el plan semanal (`plans.lucia`) y también la preparación con sus objetivos.
@@ -39,11 +40,16 @@ export default function PreparationPage({ initialAthleteId = null, hasOwnPlan = 
   const [templateTypeFilter, setTemplateTypeFilter] = useState('all');
   const [clipboard, setClipboard] = useState(null);
   const [templatePickerDay, setTemplatePickerDay] = useState(null);
-  const [toast, setToast] = useState('');
+  // Aviso de cambios en el plan: { message, week, day }. Va en el DOM junto al día cambiado (o tras las
+  // acciones de la semana) para que «Deshacer» quede a pocos Tab del foco; se ve igual, fijo abajo (5.3e).
+  const [toast, setToast] = useState(null);
   const [history, setHistory] = useState([]);
   const [newObjective, setNewObjective] = useState(emptyObjective);
   const [objectiveToast, setObjectiveToast] = useState(null);
   const skipDayClick = useRef(false);
+  const focusAfter = useFocusAfter();
+  const weekActionsRef = useRef(null);
+  const objectiveNameRef = useRef(null);
 
   // Cada persona tiene su plan en el estado global, así que lo editado se conserva al salir. «Mi preparación»
   // (`coach`) es el mismo que Inicio, Diario y Datos del entrenador.
@@ -80,7 +86,7 @@ export default function PreparationPage({ initialAthleteId = null, hasOwnPlan = 
         return { ...copiedDay, day: targetDay.day, date: targetDay.date, month: targetDay.month };
       })
     } : week));
-    setToast(`Semana pegada en la semana ${current.number}`);
+    setToast({ message: `Semana pegada en la semana ${current.number}`, week: current.number });
   };
 
   const copyDay = (day, event) => {
@@ -100,7 +106,7 @@ export default function PreparationPage({ initialAthleteId = null, hasOwnPlan = 
     };
     saveDay(updatedDay);
     setNotice('');
-    setToast(`${clipboard.day.day} pegado en ${targetDay.day}`);
+    setToast({ message: `${clipboard.day.day} pegado en ${targetDay.day}`, week: current.number, day: targetDay.day });
   };
   const totals = useMemo(() => sumDays(current.days), [current.days]);
   // Historial de la persona elegida: el mismo que usa la asistencia del panel de Atletas.
@@ -179,7 +185,7 @@ export default function PreparationPage({ initialAthleteId = null, hasOwnPlan = 
     window.setTimeout(() => { skipDayClick.current = false; }, 500);
     saveDay({ ...template, day: day.day, date: day.date, month: day.month });
     setNotice('');
-    setToast(`${day.day}: plantilla «${templateName(template)}» aplicada`);
+    setToast({ message: `${day.day}: plantilla «${templateName(template)}» aplicada`, week: current.number, day: day.day });
   };
   const chooseAthlete = (next) => {
     setAthlete(next);
@@ -198,22 +204,30 @@ export default function PreparationPage({ initialAthleteId = null, hasOwnPlan = 
       ? all.map((item) => (item.athleteId === preparationOwner ? { ...item, objectives: [...item.objectives, objective] } : item))
       : [...all, { id: Date.now() + 1, athleteId: preparationOwner, athleteName: athlete.name, name: preparationTitle, duration: athlete.duration, coach: 'Alex Martín', objectives: [objective] }]));
     setNewObjective(emptyObjective);
-    setToast('');
+    objectiveNameRef.current?.focus(); // «Añadir objetivo» se deshabilita al vaciarse el nombre
+    setToast(null);
     setObjectiveToast({ message: `Objetivo «${name}» añadido a ${athlete.name}` });
   };
   const removeObjective = (objective) => {
     const owner = preparationOwner;
     const position = athleteObjectives.findIndex((entry) => entry.id === objective.id);
     setPreparations((all) => all.map((item) => (item.athleteId === owner ? { ...item, objectives: item.objectives.filter((entry) => entry.id !== objective.id) } : item)));
-    setToast('');
+    setToast(null);
+    // El foco pasa al «Quitar» siguiente (o al anterior, o al título del bloque); el aviso con
+    // «Deshacer» va justo después de la lista, a pocos Tab.
+    const neighbour = athleteObjectives[position + 1] || athleteObjectives[position - 1];
+    focusAfter(() => (neighbour && document.querySelector(`[data-objective-id="${neighbour.id}"]`)) || document.getElementById('coach-objectives-title'));
     setObjectiveToast({
       message: `Objetivo «${objective.name}» quitado`,
-      undo: () => setPreparations((all) => all.map((item) => {
-        if (item.athleteId !== owner || item.objectives.some((entry) => entry.id === objective.id)) return item;
-        const objectives = [...item.objectives];
-        objectives.splice(position, 0, objective);
-        return { ...item, objectives };
-      })),
+      undo: () => {
+        setPreparations((all) => all.map((item) => {
+          if (item.athleteId !== owner || item.objectives.some((entry) => entry.id === objective.id)) return item;
+          const objectives = [...item.objectives];
+          objectives.splice(position, 0, objective);
+          return { ...item, objectives };
+        }));
+        focusAfter(() => document.querySelector(`[data-objective-id="${objective.id}"]`));
+      },
     });
   };
   const startPreparation = ({ athlete: candidate, preparationName, duration, objectiveName, distance, eventDate, noSpecificGoal }) => {
@@ -242,10 +256,25 @@ export default function PreparationPage({ initialAthleteId = null, hasOwnPlan = 
     setNotice(`Preparación de ${candidate.name} iniciada.`);
   };
 
+  // Tras deshacer desde el aviso, o si se va con el foco dentro, el foco queda en las acciones de la semana.
+  const weekActionFocus = () => {
+    const [undoButton, copyButton] = weekActionsRef.current?.querySelectorAll('button') || [];
+    return undoButton && !undoButton.disabled ? undoButton : copyButton;
+  };
+  const toastSlot = toast?.day && toast.week === current.number ? toast.day : 'week';
+  // Va dentro de la celda del día, que es zona de soltar: soltar un bloque sobre el aviso no debe aplicarlo
+  // al día (sin preventDefault, el aviso tampoco acepta la suelta).
+  const stopDrag = (event) => event.stopPropagation();
+  const planToast = <div className="toast-slot" onDragOver={stopDrag} onDrop={stopDrag}><Toast message={toast?.message || ''} onDone={() => setToast(null)} action={{ label: 'Deshacer', onClick: undo }} returnFocus={weekActionFocus} /></div>;
+
   return <div className="content coach-preparation-page">
     <div className="page-heading">
       <div><h1>Preparaciones</h1><p>Una persona solo puede tener una preparación activa. Para iniciar otra, elige un atleta sin preparación.</p></div>
-      <button className="button secondary with-icon" onClick={() => document.getElementById('available-athletes')?.scrollIntoView({ behavior: 'smooth' })}><Icon icon={Plus} />Buscar atletas</button>
+      <button className="button secondary with-icon" onClick={() => {
+        // El foco va con el desplazamiento: al título del bloque (sin recuadro), no se queda arriba.
+        document.getElementById('available-athletes')?.scrollIntoView({ behavior: 'smooth' });
+        document.getElementById('available-athletes-title')?.focus({ preventScroll: true });
+      }}><Icon icon={Plus} />Buscar atletas</button>
     </div>
 
     <section className="panel coach-athlete-picker">
@@ -264,10 +293,11 @@ export default function PreparationPage({ initialAthleteId = null, hasOwnPlan = 
       <div className="panel-title"><div><h2 id="coach-objectives-title">Objetivos de la preparación</h2><p>{athlete.name} · {athleteObjectives.length} {athleteObjectives.length === 1 ? 'objetivo' : 'objetivos'}</p></div></div>
       {athleteObjectives.length ? <ul className="coach-objective-list">{athleteObjectives.map((objective) => <li className="coach-objective" key={objective.id}>
         <div><strong>{objective.name}</strong><small>{objective.distance}{objective.eventDate ? ` · ${formatLongDate(objective.eventDate)}` : ''}</small></div>
-        <button className="remove-pill" type="button" aria-label={`Quitar objetivo ${objective.name}`} onClick={() => removeObjective(objective)}>Quitar</button>
+        <button className="remove-pill" type="button" data-objective-id={objective.id} aria-label={`Quitar objetivo ${objective.name}`} onClick={() => removeObjective(objective)}>Quitar</button>
       </li>)}</ul> : <p className="coach-objective-empty">Esta preparación todavía no tiene objetivos.</p>}
+      <Toast message={objectiveToast?.message || ''} onDone={() => setObjectiveToast(null)} action={objectiveToast?.undo ? { label: 'Deshacer', onClick: objectiveToast.undo } : null} returnFocus={() => document.getElementById('coach-objectives-title')} />
       <form className="coach-objective-form" onSubmit={addObjective}>
-        <label className="field-label">Nombre del objetivo<input value={newObjective.name} onChange={(event) => setNewObjective((draft) => ({ ...draft, name: event.target.value }))} placeholder="Ej. 10K de otoño" /></label>
+        <label className="field-label">Nombre del objetivo<input ref={objectiveNameRef} value={newObjective.name} onChange={(event) => setNewObjective((draft) => ({ ...draft, name: event.target.value }))} placeholder="Ej. 10K de otoño" /></label>
         <label className="field-label">Distancia<select value={newObjective.distance} onChange={(event) => setNewObjective((draft) => ({ ...draft, distance: event.target.value }))}>{objectiveDistances.map((distance) => <option key={distance}>{distance}</option>)}</select></label>
         <label className="field-label">Fecha objetivo<DatePicker value={newObjective.eventDate} onChange={(eventDate) => setNewObjective((draft) => ({ ...draft, eventDate }))} min={todayKey()} allowClear placeholder="Opcional" ariaLabel="Elegir fecha objetivo" /></label>
         <button className="button secondary with-icon" type="submit" disabled={!newObjective.name.trim()}><Icon icon={Plus} />Añadir objetivo</button>
@@ -363,12 +393,15 @@ export default function PreparationPage({ initialAthleteId = null, hasOwnPlan = 
         onSelectWeek={setSelectedWeek}
         currentWeek={CURRENT_WEEK}
       />
-      <div className="selected-week-heading"><div><div className="eyebrow">SEMANA {current.number} · {current.phase.toUpperCase()}</div><h3>Semana {current.number} · planificación</h3></div><div className="week-actions" style={{ display: 'flex', gap: '8px' }}><button className="button secondary" type="button" onClick={undo} disabled={history.length === 0}>Deshacer</button><button className="button secondary" type="button" onClick={copyCurrentWeek}>Copiar semana</button><button className="button primary" type="button" onClick={pasteWeek} disabled={!clipboard}>Pegar semana</button></div></div>
+      <div className="selected-week-heading"><div><div className="eyebrow">SEMANA {current.number} · {current.phase.toUpperCase()}</div><h3>Semana {current.number} · planificación</h3></div><div className="week-actions" ref={weekActionsRef} style={{ display: 'flex', gap: '8px' }}><button className="button secondary" type="button" onClick={undo} disabled={history.length === 0}>Deshacer</button><button className="button secondary" type="button" onClick={copyCurrentWeek}>Copiar semana</button><button className="button primary" type="button" onClick={pasteWeek} disabled={!clipboard}>Pegar semana</button></div></div>
+      {toastSlot === 'week' && planToast}
       {workoutTemplates.length > 0 ? <section className="workout-template-library">
         <div className="workout-template-library-heading"><div><b>Entrenamientos predefinidos</b><span>Pulsa «Usar plantilla…» en un día o arrastra un bloque sobre él.</span></div><label>Tipo<select value={templateTypeFilter} onChange={(event) => setTemplateTypeFilter(event.target.value)}><option value="all">Todos</option>{workoutTypes.map((type) => <option key={type}>{type}</option>)}</select></label><span>{visibleWorkoutTemplates.length} disponibles</span></div>
-        {visibleWorkoutTemplates.length ? <div className="workout-template-blocks">{visibleWorkoutTemplates.map((template) => <button type="button" draggable key={template.id} className={`workout-template-block workout-color-${workoutColor(template.type)}`} onDragStart={(event) => { event.dataTransfer.setData('application/x-edurance-template', String(template.id)); event.dataTransfer.effectAllowed = 'copy'; }} onDragEnd={() => setDropTarget('')}>
+        {/* Paleta solo para arrastrar con ratón (5.3e): fuera del tabulador; con teclado, «Usar plantilla…» en cada día
+            elige entre las mismas plantillas. El marco tampoco es parada (Chrome enfoca un desplazable sin hijos enfocables). */}
+        {visibleWorkoutTemplates.length ? <div className="workout-template-blocks" tabIndex={-1}>{visibleWorkoutTemplates.map((template) => <div draggable key={template.id} className={`workout-template-block workout-color-${workoutColor(template.type)}`} onDragStart={(event) => { event.dataTransfer.setData('application/x-edurance-template', String(template.id)); event.dataTransfer.effectAllowed = 'copy'; }} onDragEnd={() => setDropTarget('')}>
           <b>{template.type}</b><span title={templateName(template)}>{templateName(template)}</span><TemplateMetrics as="small" template={template} />
-        </button>)}</div> : <p className="workout-template-filter-empty">No hay entrenamientos predefinidos de este tipo.</p>}
+        </div>)}</div> : <p className="workout-template-filter-empty">No hay entrenamientos predefinidos de este tipo.</p>}
       </section> : <section className="workout-template-library workout-template-library-empty"><b>Entrenamientos predefinidos</b><span>No hay entrenamientos guardados. Puedes seguir planificando cada día manualmente.</span></section>}
       <div className="coach-week-grid">{current.days.map((day) => <div
         key={day.day}
@@ -385,13 +418,14 @@ export default function PreparationPage({ initialAthleteId = null, hasOwnPlan = 
           <button type="button" className="coach-day-action" onClick={(event) => copyDay(day, event)} aria-label={`Copiar ${day.day}`}>Copiar</button>
           {clipboard?.type === 'day' && <button type="button" className="coach-day-action" onClick={(event) => pasteDay(day, event)} aria-label={`Pegar en ${day.day}`}>Pegar</button>}
         </div>
+        {toastSlot === day.day && planToast}
       </div>)}</div>
       <div className="coach-total-strip weekly-totals"><Stat label={`Km · semana ${current.number}`} value={<><Num>{format(totals.km)}</Num> <span className="unit">km</span></>} hero /><Stat label="Minutos" value={<><Num>{totals.mins}</Num> min</>} /><button className="text-button with-icon" onClick={() => setShowAllWeeks(true)}>Ver semanas y fases <Icon icon={ArrowUpRight} /></button></div>
     </section>
 
     <section className="panel new-week-section"><div><h2>Nueva semana</h2><p>La semana {planWeeks.length + 1} se abrirá con los siete días en blanco para planificar desde cero.</p></div><button className="button primary with-icon" onClick={createWeek} disabled={planWeeks.length >= (Number.parseInt(athlete.duration, 10) || 12)}><Icon icon={Plus} />Crear semana {planWeeks.length + 1}</button></section>
     <section className="panel available-athletes-panel" id="available-athletes">
-      <div className="panel-title"><div><h2>Atletas disponibles</h2><p>Solo aparecen atletas que no están asignados a otro entrenador y no tienen una preparación activa.</p></div><span className="count-badge">{availableAthletes.length}</span></div>
+      <div className="panel-title"><div><h2 id="available-athletes-title" tabIndex={-1}>Atletas disponibles</h2><p>Solo aparecen atletas que no están asignados a otro entrenador y no tienen una preparación activa.</p></div><span className="count-badge">{availableAthletes.length}</span></div>
       {availableAthletes.length ? <div className="available-athlete-list">{availableAthletes.map((candidate) => <article className="available-athlete-row" key={candidate.id}>
         <span className="mini-avatar">{candidate.initials}</span>
         <span className="available-athlete-info"><b>{candidate.name}</b><small>{candidate.goal} · Sin entrenador ni preparación activa</small></span>
@@ -399,8 +433,6 @@ export default function PreparationPage({ initialAthleteId = null, hasOwnPlan = 
       </article>)}</div> : <p className="practical-empty-state">No hay atletas disponibles que cumplan estos requisitos.</p>}
     </section>
     {notice && <p className="coach-save-notice" role="status">{notice}</p>}
-    <Toast message={objectiveToast?.message || ''} onDone={() => setObjectiveToast(null)} action={objectiveToast?.undo ? { label: 'Deshacer', onClick: objectiveToast.undo } : null} />
-    <Toast message={toast} onDone={() => setToast('')} action={{ label: 'Deshacer', onClick: undo }} />
 
     {templatePickerDay && <TemplatePickerModal
       day={templatePickerDay}
@@ -409,7 +441,7 @@ export default function PreparationPage({ initialAthleteId = null, hasOwnPlan = 
       onPick={(template) => {
         saveDay({ ...template, day: templatePickerDay.day, date: templatePickerDay.date, month: templatePickerDay.month });
         setNotice('');
-        setToast(`${templatePickerDay.day}: plantilla «${templateName(template)}» aplicada`);
+        setToast({ message: `${templatePickerDay.day}: plantilla «${templateName(template)}» aplicada`, week: current.number, day: templatePickerDay.day });
         setTemplatePickerDay(null);
       }}
     />}
