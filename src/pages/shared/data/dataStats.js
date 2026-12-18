@@ -106,9 +106,8 @@ export function round(value) {
 
 export function sessionFromRecord(record) {
   const date = new Date(`${record.date}T00:00:00Z`);
-  const dateLabel = new Intl.DateTimeFormat('es-ES', {
-    day: 'numeric', month: 'long', timeZone: 'UTC',
-  }).format(date);
+  // «2 nov», como la tabla y las sesiones del plan: el detalle y el diario dicen «LUNES 2 NOV» vengan de donde vengan (D36).
+  const dateLabel = formatDate(record.date);
   const compStatus = record.completionStatus || (record.status === 'Completado' ? 'completed' : 'unreported');
   const stateLabel = compStatus === 'completed'
     ? 'Completado'
@@ -122,7 +121,6 @@ export function sessionFromRecord(record) {
     ...record,
     date: date.getUTCDate(),
     dateLabel,
-    time: '—',
     // Pendiente: lo previsto en el plan.
     mins: compStatus === 'unreported' ? record.plannedMinutes : record.minutes,
     km: compStatus === 'unreported' ? record.plannedKm : record.distance,

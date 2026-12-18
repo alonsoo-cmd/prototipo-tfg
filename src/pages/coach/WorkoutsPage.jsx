@@ -109,5 +109,5 @@ export default function WorkoutsPage({ templates = [], setTemplates }) {
 }
 
 function blankTemplate() {
-  return { day: 'Plantilla', name: '', date: '', month: '', type: '', tone: 'rest', desc: '', mins: 0, km: 0, state: 'Planificado', time: '—', blocks: '', wt: 0, zones: [0, 0, 0], warmup: '', cooldown: '', details: {} };
+  return { day: 'Plantilla', name: '', date: '', month: '', type: '', tone: 'rest', desc: '', mins: 0, km: 0, state: 'Planificado', blocks: '', wt: 0, zones: [0, 0, 0], warmup: '', cooldown: '', details: {} };
 }

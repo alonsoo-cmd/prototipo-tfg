@@ -7,11 +7,12 @@ import Icon from '../ui/Icon.jsx';
 /** Detalle de una sesión planificada (contenido del modal). */
 export default function SessionDetailModal({ session, averageHr = null, fcMax = 200, canRegister = true, hasLog = false, onRegister, onClose }) {
   return <>
-    <div className="eyebrow">{session.day} · {session.dateLabel || `${session.date} ${(session.month || '').toUpperCase()}`.trim()}</div>
+    {/* Día y fecha como en el diario: «MIÉRCOLES 4 NOV» (D36). */}
+    <div className="eyebrow">{session.day.toUpperCase()} {(session.dateLabel || `${session.date} ${session.month || ''}`).trim().toUpperCase()}</div>
     <h2 id="app-modal-title">{session.type}</h2>
     <div className="modal-status">
       <span className={'dot-status ' + session.tone} />
-      {session.state}<span className="separator">·</span>{session.time}
+      {session.state}
     </div>
     <div className="detail-metrics session-detail-metrics">
       <Metric label="Duración" value={`${session.mins} min`} />

@@ -19,13 +19,13 @@ const fixedSessions = {
   series800: { type: 'Series', km: 10, mins: 53, desc: '6×800 m\nrec. 2′', blocks: 'Calentamiento · 6×800 m con 2′ de recuperación · vuelta a la calma' },
   series1000: { type: 'Series', km: 10.5, mins: 53, desc: '5×1000 m\nrec. 2′', blocks: 'Calentamiento · 5×1000 m con 2′ de recuperación · vuelta a la calma' },
   series2000: { type: 'Series', km: 12.5, mins: 60, desc: '4×2000 m\nrec. 2′ 30″', blocks: 'Calentamiento · 4×2000 m con 2′ 30″ de recuperación · vuelta a la calma' },
-  test: { type: 'Test', km: 9.6, mins: 58, desc: 'Test Lactato', blocks: 'Calentamiento · test de lactato · vuelta a la calma', time: '09:00' },
-  race5: { type: 'Competición', km: 8, mins: 38, desc: 'Control de 5 km', blocks: '2 km calentamiento · 5 km · 1 km vuelta a la calma', time: '10:15' },
-  race10: { type: 'Competición', km: 12, mins: 54, desc: 'Control de 10 km\nen ruta', blocks: 'Calentamiento · 10 km en ruta · vuelta a la calma', time: '10:15' },
-  goal5: { type: 'Competición', km: 8, mins: 38, desc: '5K de Alcalá', blocks: '2 km calentamiento · 5 km · 1 km vuelta a la calma', time: '10:00' },
-  goal10: { type: 'Competición', km: 12, mins: 52, desc: '10K de Valencia', blocks: 'Calentamiento · 10 km · vuelta a la calma', time: '10:00' },
-  half: { type: 'Competición', km: 21.1, mins: 89, desc: 'Media Maratón\nde Madrid', blocks: 'Media maratón: salida prudente y ritmo estable', time: '09:00' },
-  rest: { type: 'Descanso', km: 0, mins: 0, desc: 'Descanso completo', blocks: 'Día de descanso', time: '—', state: 'Descanso' },
+  test: { type: 'Test', km: 9.6, mins: 58, desc: 'Test Lactato', blocks: 'Calentamiento · test de lactato · vuelta a la calma' },
+  race5: { type: 'Competición', km: 8, mins: 38, desc: 'Control de 5 km', blocks: '2 km calentamiento · 5 km · 1 km vuelta a la calma' },
+  race10: { type: 'Competición', km: 12, mins: 54, desc: 'Control de 10 km\nen ruta', blocks: 'Calentamiento · 10 km en ruta · vuelta a la calma' },
+  goal5: { type: 'Competición', km: 8, mins: 38, desc: '5K de Alcalá', blocks: '2 km calentamiento · 5 km · 1 km vuelta a la calma' },
+  goal10: { type: 'Competición', km: 12, mins: 52, desc: '10K de Valencia', blocks: 'Calentamiento · 10 km · vuelta a la calma' },
+  half: { type: 'Competición', km: 21.1, mins: 89, desc: 'Media Maratón\nde Madrid', blocks: 'Media maratón: salida prudente y ritmo estable' },
+  rest: { type: 'Descanso', km: 0, mins: 0, desc: 'Descanso completo', blocks: 'Día de descanso', state: 'Descanso' },
 };
 
 // Sesiones de rodaje: se reparten los km que faltan hasta el volumen de la semana, según su peso.
@@ -167,7 +167,6 @@ function buildWeek(number, row, { phases, paceFactor = 1, longShare = 2.4 }) {
       blocks: base.blocks || (gym ? `10′ calentamiento · ${gym} · ${mins}′ rodaje suave` : `${mins}′ carrera continua suave`),
       mins, km,
       state: base.state || 'Planificado',
-      time: base.time || (key === 'long' ? '09:00' : '18:00'),
       details: rpeMin ? { rpeMin, rpeMax } : {},
     };
   }));

@@ -24,7 +24,9 @@ export function templateSummary(template) {
   // Solo los datos del tipo actual: si se cambió el tipo, los bloques del anterior siguen guardados en `details`.
   const type = template?.type;
   if (['Cambios', 'Cuestas', 'Series largas', 'Series cortas'].includes(type)) (details.groups || []).filter((group) => group.repetitions && group.interval).forEach((group) => {
-    parts.push(`${group.repetitions} × ${group.interval}${group.target ? ` · ${group.target}` : ''}`);
+    // Las series guardan la distancia en metros, sin unidad (campo «Distancia · metros» del editor).
+    const unit = type.startsWith('Series') && /^\d+(?:[.,]\d+)?$/.test(String(group.interval).trim()) ? ' m' : '';
+    parts.push(`${group.repetitions} × ${group.interval}${unit}${group.target ? ` · ${group.target}` : ''}`);
   });
   if (type === 'Gimnasio') (details.exercises || []).filter((exercise) => exercise.name).forEach((exercise) => {
     parts.push(`${exercise.name}${exercise.sets ? ` ${exercise.sets}` : ''}`);

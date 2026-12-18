@@ -232,7 +232,8 @@ export default function Dashboard({ role, weeks, preparation = null, fcMax = 200
                     <span className="dashboard-day-date"><b>{label}</b><small>{session.day} {dayLabel(week, session.day)}</small></span>
                     <span className="dashboard-day-type">{session.type}</span>
                     <span className="dashboard-day-session">{session.desc.replaceAll('\n', ' · ')}</span>
-                    <span className="dashboard-day-metrics"><span>{mins ? <><span className="num">{mins}</span> min</> : '—'}</span><span>{km ? <><span className="num">{format(km)}</span> km</> : '—'}</span></span>
+                    {/* Sin minutos ni km (descanso), una sola «—» (D27). */}
+                    <span className="dashboard-day-metrics">{mins || km ? <><span>{mins ? <><span className="num">{mins}</span> min</> : '—'}</span><span>{km ? <><span className="num">{format(km)}</span> km</> : '—'}</span></> : <span>—</span>}</span>
                     <span className="dashboard-day-state">{status ? <span aria-hidden="true"><WorkoutStatus status={status} /></span> : <i />}{shown.state}</span>
                   </button>
                 </li>

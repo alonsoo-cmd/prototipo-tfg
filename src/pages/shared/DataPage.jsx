@@ -56,6 +56,26 @@ export default function DataPage({ trainingLogs = {}, setTrainingLogs, onSession
     return days;
   }, [period, dailyRows]);
 
+  // Días que el periodo puede tener datos: del inicio del periodo (o del historial, si empieza después) a hoy
+  // (o al fin del mes). El calendario atenúa el resto: los días de otro periodo y los futuros (D19).
+  const periodRange = useMemo(() => {
+    const todayIso = today().toISOString().slice(0, 10);
+    const firstIso = history.reduce((first, record) => (record.date < first ? record.date : first), todayIso);
+    let start = firstIso;
+    let end = todayIso;
+    if (period === 'last30') {
+      const from = today();
+      from.setUTCDate(from.getUTCDate() - 29);
+      start = from.toISOString().slice(0, 10);
+    } else if (period !== 'all') {
+      const [year, month] = period.split('-').map(Number);
+      start = `${period}-01`;
+      const monthEnd = new Date(Date.UTC(year, month, 0)).toISOString().slice(0, 10);
+      if (monthEnd < end) end = monthEnd;
+    }
+    return { start: start < firstIso ? firstIso : start, end };
+  }, [period, history]);
+
   const recentSevenDays = dailyRows.slice(0, 7).reverse();
   const chartWeeks = weeklyRows;
   const typeBreakdown = summarizeTypes(filteredRecords);
@@ -100,6 +120,7 @@ export default function DataPage({ trainingLogs = {}, setTrainingLogs, onSession
       {section === 'data' ? (
         <DataSection
           records={filteredRecords}
+          periodRange={periodRange}
           recentSevenDays={recentSevenDays}
           onSession={onSession}
           setTrainingLogs={setTrainingLogs}

@@ -13,7 +13,7 @@ import { scrollRegionProps, useHorizontalOverflow, useTabs } from '../../../comp
 
 const VIEW_MODES = ['table', 'calendar'];
 
-export function DataSection({ records, recentSevenDays, onSession, setTrainingLogs, fcMax = 200 }) {
+export function DataSection({ records, periodRange, recentSevenDays, onSession, setTrainingLogs, fcMax = 200 }) {
   const [viewMode, setViewMode] = useState('table');
   const { tabProps, panelProps } = useTabs(VIEW_MODES, viewMode, setViewMode);
   const sessionCount = records.filter((record) => !record.isRest).length; // los descansos no son sesiones
@@ -52,6 +52,7 @@ export function DataSection({ records, recentSevenDays, onSession, setTrainingLo
                 month={month}
                 records={monthRecords}
                 allRecords={records}
+                periodRange={periodRange}
                 onSession={onSession}
               />
             ))}
@@ -254,10 +255,10 @@ function DetailedTrainingTable({ records, onSession, setTrainingLogs, fcMax = 20
                     <strong className="summary-val"><span className="num">{weekMin}</span> min</strong>
                   </td>
                   <td className="num-col">
-                    {avgRpe ? <small>Media: {format(avgRpe, 1)}</small> : '—'}
+                    {avgRpe ? <small className="weekly-summary-mean">Media: {format(avgRpe, 1)}</small> : '—'}
                   </td>
                   <td className="num-col">
-                    {avgHr ? <small>Media: {format(avgHr, 0)} ppm</small> : '—'}
+                    {avgHr ? <small className="weekly-summary-mean">Media: {format(avgHr, 0)} ppm</small> : '—'}
                   </td>
                   <td className="num-col">
                     <HrPercent averageHr={avgHr} fcMax={fcMax} />
@@ -275,7 +276,7 @@ function DetailedTrainingTable({ records, onSession, setTrainingLogs, fcMax = 20
   );
 }
 
-function TrainingCalendarMonth({ month, records, allRecords, onSession }) {
+function TrainingCalendarMonth({ month, records, allRecords, periodRange, onSession }) {
   const [year, monthNumber] = month.split('-').map(Number);
   const daysInMonth = new Date(Date.UTC(year, monthNumber, 0)).getUTCDate();
   const firstWeekday = (new Date(Date.UTC(year, monthNumber - 1, 1)).getUTCDay() + 6) % 7;
@@ -314,8 +315,11 @@ function TrainingCalendarMonth({ month, records, allRecords, onSession }) {
           return <Fragment key={`${month}-${weekIndex}`}>
             {weekCells.map((day, dayIndex) => {
               const dayRecords = day ? recordsByDay.get(day) || [] : [];
-              const isToday = day && `${month}-${String(day).padStart(2, '0')}` === todayKey();
-              return <div className={`training-calendar-day${day ? '' : ' outside'}`} key={`${month}-${weekIndex}-${dayIndex}`}>
+              const dayKey = day && `${month}-${String(day).padStart(2, '0')}`;
+              const isToday = dayKey === todayKey();
+              // Fuera del periodo o futuro: atenuado, sin datos que mirar (D19).
+              const offPeriod = day && periodRange && (dayKey < periodRange.start || dayKey > periodRange.end);
+              return <div className={`training-calendar-day${day ? '' : ' outside'}${offPeriod ? ' off-period' : ''}`} key={`${month}-${weekIndex}-${dayIndex}`}>
                 {day && <><span className={`training-calendar-date${isToday ? ' is-today' : ''}`} {...(isToday && { 'aria-current': 'date', title: 'Hoy' })}>{day}</span><div className="training-calendar-sessions">
                   {dayRecords.map((record) => {
                     const colorKey = workoutColor(record.type);
@@ -343,7 +347,8 @@ function TrainingCalendarMonth({ month, records, allRecords, onSession }) {
                           <span className={`calendar-status-dot status-${compStatus}`} title={statusLabel} aria-hidden="true" />
                         </div>
                         <span className="training-calendar-session-meta">
-                          {isPending(record) ? `Plan: ${formatNumber(record.plannedKm, 1)} km` : `${formatNumber(record.distance, 1)} km · ${record.minutes} min`}
+                          {/* El descanso no tiene km ni minutos: «—»; un no realizado sí se queda en 0. */}
+                          {record.isRest ? '—' : isPending(record) ? `Plan: ${formatNumber(record.plannedKm, 1)} km` : `${formatNumber(record.distance, 1)} km · ${record.minutes} min`}
                         </span>
                       </button>
                     );

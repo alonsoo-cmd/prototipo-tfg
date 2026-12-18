@@ -132,9 +132,12 @@ export default function Diary({
                     <div className="card-title">{session.type}<Icon icon={ArrowUpRight} size={14} /></div>
                     <div className="card-desc">{session.desc}</div>
                     {session.shoes && <div className="session-shoes-note with-icon"><Icon icon={Footprints} size={14} label="Zapatillas" />{session.shoes}</div>}
+                    {/* Sin minutos ni km (descanso), una sola «—» (D27). */}
                     <div className="card-meta">
-                      <span>{session.mins ? `${session.mins} min` : '—'}</span>
-                      <span>{session.km ? `${format(session.km)} km` : '—'}</span>
+                      {session.mins || session.km ? <>
+                        <span>{session.mins ? `${session.mins} min` : '—'}</span>
+                        <span>{session.km ? `${format(session.km)} km` : '—'}</span>
+                      </> : <span>—</span>}
                     </div>
                     <div className={`card-state ${status || ''}`}><i />{status ? record.status : session.state}</div>
                   </button>
@@ -173,11 +176,14 @@ export default function Diary({
                       <span>{label}</span>
                     </button>
                   )}
+                  {/* Mismo formato de km que la tarjeta (sin decimal fijo); el descanso, «—» (D43). */}
                   <div className="day-load">
-                    <span>{format(status ? record.distance : session.km || 0, 1)} km</span>
-                    {status
-                      ? <HrPercent averageHr={record.averageHr} fcMax={fcMax} />
-                      : <span>{session.mins ? `${session.mins} min` : '—'}</span>}
+                    {isRest ? <span>—</span> : <>
+                      <span>{format(status ? record.distance : session.km || 0)} km</span>
+                      {status
+                        ? <HrPercent averageHr={record.averageHr} fcMax={fcMax} />
+                        : <span>{session.mins ? `${session.mins} min` : '—'}</span>}
+                    </>}
                   </div>
                 </article>
               );

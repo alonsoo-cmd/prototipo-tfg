@@ -11,7 +11,7 @@ export function blankWeek(number) {
     days: daysOfWeek.map((day, index) => {
       return {
       day, ...sessionDayFields(number, index), type: '', tone: 'rest', desc: '', mins: 0, km: 0,
-      state: 'Planificado', time: '—', blocks: '', wt: [38, 35, 41, 36, 42, 39, 40][index],
+      state: 'Planificado', blocks: '', wt: [38, 35, 41, 36, 42, 39, 40][index],
       zones: [0, 0, 0], warmup: '', cooldown: '', details: {},
       };
     }),
