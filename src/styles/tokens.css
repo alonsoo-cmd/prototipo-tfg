@@ -82,6 +82,9 @@
    * (km, minutos, ritmos, % FC máx., ppm), siempre con tabular-nums. Se cargan con @fontsource en main.jsx. */
   --font-sans: "DM Sans", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  /* Cifra protagonista (R3, D41): la mono con la coma decimal de DM Sans («Coma cifra», en styles.css).
+     En la mono la coma ocupa lo que un dígito y a 36 px dejaba huecos («35 , 9»). */
+  --font-figure: "Coma cifra", var(--font-mono);
   --text-xs: 12px;
   --text-sm: 13px;
   --text-md: 14px;

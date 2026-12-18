@@ -59,8 +59,8 @@
   gap: 10px;
   overflow-x: auto;
   /* Hueco para el anillo de foco (6 px), que el desplazamiento recortaba arriba y en los extremos (5.3d).
-     Arriba, el margen negativo deja las semanas donde estaban; a los lados no hace falta: la tira se centra
-     en la semana elegida (WeekTimeline.jsx) y ese cálculo ya cuenta el relleno. */
+     Arriba, el margen negativo deja las semanas donde estaban; a los lados no hace falta: la tira se alinea
+     a una tarjeta (WeekTimeline.jsx) y ese cálculo ya cuenta el relleno. */
   padding: 6px 6px 10px;
   margin: -2px 0 0;
   scroll-padding-inline: 6px;

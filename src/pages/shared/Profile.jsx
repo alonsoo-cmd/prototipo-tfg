@@ -138,6 +138,7 @@ export default function Profile({ role = 'atleta', preparation = null, email = '
 
       <section className="panel profile-marks-panel">
         <div className="panel-title"><div><h2>Marcas personales</h2></div></div>
+        {selectedRaces.length === 0 && <p className="profile-marks-empty">Aún no has añadido marcas personales. Elige una prueba y pulsa «Añadir prueba».</p>}
         <div className="profile-add-race">
           <label className="field-label">Prueba
             <select value={raceToAdd} onChange={(event) => setRaceToAdd(event.target.value)} disabled={selectedRaces.length >= 3}>

@@ -109,7 +109,7 @@ export default function Sidebar({ role, page, onRoleChange, onNavigate, activePl
 function NavContent({ name }) {
   return <>
     <Icon icon={PAGES[name].icon} size={18} className="nav-icon" />
-    {PAGES[name].label}
+    <span className="nav-text">{PAGES[name].label}</span>
     <Icon icon={ChevronRight} size={14} className="nav-arrow" />
   </>;
 }

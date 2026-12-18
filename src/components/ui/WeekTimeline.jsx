@@ -51,14 +51,28 @@ export default function WeekTimeline({
   const pendingFocus = useRef(null);
   const selectWeek = (week, focusTarget) => { pendingFocus.current = focusTarget; onSelectWeek(week); };
 
-  // Mantiene visible la semana elegida (solo desplaza la tira en horizontal, nunca la página).
+  // Mantiene visible la semana elegida (solo desplaza la tira en horizontal, nunca la página). La tira
+  // empieza siempre en una tarjeta entera (R3, D25): la anterior a la elegida si caben las dos, para dar
+  // contexto, y si no la propia elegida. Antes se centraba y la primera asomaba cortada por la izquierda.
   useEffect(() => {
     const strip = stripRef.current;
     const card = strip?.querySelector('.week-timeline-card.selected');
     if (!strip || !card) return;
-    const target = card.offsetLeft - strip.offsetLeft - (strip.clientWidth - card.offsetWidth) / 2;
-    strip.scrollTo({ left: Math.max(0, target), behavior: scrollBehavior() });
-  }, [selectedWeek]);
+    const inset = parseFloat(getComputedStyle(strip).scrollPaddingLeft) || 0;
+    const previous = card.previousElementSibling;
+    const bothFit = previous && card.offsetLeft + card.offsetWidth - previous.offsetLeft + 2 * inset <= strip.clientWidth;
+    // Al final de la lista no se puede desplazar tanto: se retrocede a la tarjeta que sí queda en el borde
+    // (lo que asoma cortado es entonces una de la derecha, que indica que hay más) mientras la elegida siga
+    // entera; si no, la tira va hasta el final, con la elegida (una de las últimas) entera.
+    const maxScroll = strip.scrollWidth - strip.clientWidth;
+    const startOf = (element) => element.offsetLeft - strip.offsetLeft - inset;
+    const selectedEnd = card.offsetLeft - strip.offsetLeft + card.offsetWidth + inset;
+    let first = bothFit ? previous : card;
+    while (first.previousElementSibling && startOf(first) > maxScroll) first = first.previousElementSibling;
+    const left = startOf(first) <= maxScroll && selectedEnd - startOf(first) <= strip.clientWidth ? startOf(first) : maxScroll;
+    strip.scrollTo({ left: Math.max(0, Math.min(left, maxScroll)), behavior: scrollBehavior() });
+    // `weeks`: al cambiar de atleta en Preparaciones la semana puede ser la misma, pero la tira es otra.
+  }, [selectedWeek, weeks]);
 
   // «Semana anterior» en la primera (o «siguiente» en la última) se deshabilita: el foco pasa a la otra
   // flecha. «Volver a semana actual» desaparece: el foco pasa a la semana elegida de la tira.

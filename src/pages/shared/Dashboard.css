@@ -36,6 +36,8 @@
   width: 260px;
   flex-direction: column;
   gap: 12px;
+  /* Arriba, no centrada en el alto del bienestar: el hueco de encima crecía con cada molestia (R3, D26). */
+  align-self: flex-start;
 }
 
 .today-journal-button {
@@ -320,7 +322,7 @@
   .dashboard-day > .dashboard-day-type:not(.dashboard-day-date) { padding-top: 10px; }
 
   .today-training { flex-direction: column; align-items: stretch; gap: 20px; padding: 20px 15px; }
-  .today-training-side { flex-basis: auto; width: 100%; }
+  .today-training-side { flex-basis: auto; width: 100%; align-self: stretch; }
   .today-wellbeing-preview { width: 100%; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .today-health-injuries { grid-template-columns: 1fr; }
 }

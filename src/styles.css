@@ -115,9 +115,28 @@ button {
 .nav-icon {
   width: 18px;
 }
+/* El texto ocupa el hueco libre y el chevron se le acerca (R3, D40): el dibujo trae 5 px de aire a cada
+   lado, así que a la vista los separan unos 7 px. «Buscar entrenador» en negrita (activo) mide 137 px y
+   con el hueco de antes (129 px a 1440) partía en dos líneas; ahora caben 139. El resto, igual. */
+.nav-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
 .nav-arrow {
-  margin-left: auto;
+  margin-left: -10px;
   margin-right: -5px; /* el chevron trae aire a los lados: así ocupa lo que ocupaba el › */
+}
+/* Con el menú de 210 px (1025-1280 px) las filas miden 178 y al texto le quedaban 113 px: «Buscar entrenador»
+   partía en dos líneas, activo o no. Ahí el texto baja a 14 px (en negrita, 128 px) y los huecos a 7 px, y el
+   chevron se acerca 6 px al borde; el icono sigue alineado con «MENÚ» y las filas, a 44 px. */
+@media (min-width: 1025px) and (max-width: 1280px) {
+  .sidebar .nav-item {
+    gap: 7px;
+    padding-right: 6px;
+  }
+  .sidebar .nav-text {
+    font-size: var(--text-md);
+  }
 }
 .nav-item.active {
   font-weight: 700;
@@ -1878,6 +1897,22 @@ button {
 }
 .profile-no-preparation {
   padding: 13px 0;
+  color: var(--ink-soft);
+  font-size: var(--text-md);
+}
+/* Perfil a dos columnas (R3, D38): la fisiología ocupa dos filas a la izquierda y, a su derecha, las marcas
+   y los perfiles deportivos uno encima de otro. Antes las marcas se estiraban hasta el alto de la fisiología
+   y quedaban vacías, y los perfiles dejaban media fila libre. Cada panel mide lo que su contenido. */
+.profile-physiology-panel {
+  grid-row: span 2;
+  align-self: start;
+}
+.profile-marks-panel,
+.profile-links-panel {
+  align-self: start;
+}
+.profile-marks-empty {
+  margin: 0 0 12px;
   color: var(--ink-soft);
   font-size: var(--text-md);
 }
@@ -3716,6 +3751,9 @@ button {
   .profile-grid {
     grid-template-columns: minmax(0, 1fr);
   }
+  .profile-physiology-panel {
+    grid-row: auto;
+  }
   .coach-card > .coach-info {
     flex: 1 1 calc(100% - 64px);
     min-width: 0;
@@ -5276,6 +5314,35 @@ body {
 ) .unit {
   color: var(--ink-soft);
   font: 600 var(--text-lg) var(--font-sans);
+}
+
+/*
+ * Coma decimal de las cifras protagonistas (R3, D41). En JetBrains Mono la coma mide lo que un dígito
+ * (21,6 px a 36 px) y dejaba huecos: «19 , 5», «47 , 6». Esta cara solo trae la coma (unicode-range) y la
+ * toma de DM Sans 700, el mismo archivo que ya carga la app; los dígitos siguen en mono. Es solo tipografía:
+ * el texto no cambia, así que el lector de pantalla lee el número entero como antes, y vale para cualquier
+ * cifra que se añada sin tocar el JSX.
+ */
+@font-face {
+  font-family: "Coma cifra";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("@fontsource/dm-sans/files/dm-sans-latin-700-normal.woff2") format("woff2");
+  unicode-range: U+002C;
+}
+:is(
+  .dashboard-fact-value.is-hero,
+  .diary-stat.is-hero strong,
+  .coach-total.is-hero b,
+  .physiology-hero strong,
+  .avg-metric.is-hero .avg-metric-value,
+  .averages-wt-total.is-hero strong,
+  .journal-hr-card .journal-hr-value,
+  .session-detail-metrics .metric.is-hero b
+) .num:not(.unit *) {
+  /* Solo la cifra protagonista: la secundaria de la unidad («de 56,4 km» en Inicio de Grupo) sigue en mono. */
+  font-family: var(--font-figure);
 }
 
 /*
