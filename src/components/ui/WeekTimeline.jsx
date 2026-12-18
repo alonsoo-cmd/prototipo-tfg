@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { CURRENT_WEEK, weekRange } from '../../domain/calendar.js';
 import { ArrowRight, ChevronLeft, ChevronRight, CircleDot } from 'lucide-react';
 import Icon from './Icon.jsx';
+import { revealFocused, scrollBehavior } from './keyboard.js';
 import './WeekTimeline.css';
 
 export function getWeekStatus(weekNumber, currentWeek = CURRENT_WEEK) {
@@ -56,7 +57,7 @@ export default function WeekTimeline({
     const card = strip?.querySelector('.week-timeline-card.selected');
     if (!strip || !card) return;
     const target = card.offsetLeft - strip.offsetLeft - (strip.clientWidth - card.offsetWidth) / 2;
-    strip.scrollTo({ left: Math.max(0, target), behavior: 'smooth' });
+    strip.scrollTo({ left: Math.max(0, target), behavior: scrollBehavior() });
   }, [selectedWeek]);
 
   // «Semana anterior» en la primera (o «siguiente» en la última) se deshabilita: el foco pasa a la otra
@@ -97,7 +98,7 @@ export default function WeekTimeline({
 
       {/* Botones de selección, no pestañas (5.3c): la tira no controla un panel propio, sino la semana que
           enseña toda la página, y es una lista larga que se desplaza; cada semana es una parada del tabulador. */}
-      <div ref={stripRef} className="week-timeline-strip" role="group" aria-label="Lista de semanas">
+      <div ref={stripRef} className="week-timeline-strip" role="group" aria-label="Lista de semanas" onFocus={revealFocused}>
         {weeks.map((item) => {
           const weekNum = item.number;
           const status = getWeekStatus(weekNum, currentWeek);

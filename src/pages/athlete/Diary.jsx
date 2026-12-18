@@ -17,6 +17,7 @@ import { groupBy, summarize, toDateKey } from '../shared/data/dataStats.js';
 import HrPercent from '../../components/ui/HrPercent.jsx';
 import { ArrowUpRight, CalendarDays, ChartBar, Footprints, NotebookPen, Square } from 'lucide-react';
 import Icon from '../../components/ui/Icon.jsx';
+import { revealFocused } from '../../components/ui/keyboard.js';
 
 
 
@@ -94,7 +95,7 @@ export default function Diary({
       </div>
 
       <section className="week-layout">
-        <div className="week-board">
+        <div className="week-board" onFocus={revealFocused}>
           <div className="week-grid">
             {weekSessions.map((session) => {
               const isFuture = sessionDate(week, session.day) > today();

@@ -1,6 +1,22 @@
 import { useEffect, useId, useRef, useState } from 'react';
 
 /**
+ * Comportamiento del desplazamiento que pide JavaScript (scrollTo, scrollIntoView): suave, salvo con
+ * movimiento reducido, que el CSS no cubre en estas llamadas (5.3d).
+ */
+export const scrollBehavior = () => (window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth');
+
+/**
+ * onFocus de un contenedor que se desplaza: al llegar con el teclado a algo que solo se ve en parte, lo
+ * muestra entero, con el hueco de su scroll-padding para el anillo de foco. Chrome, al tabular, no
+ * desplaza lo que ya asoma y el anillo quedaba cortado (5.3d). Con el ratón no hace nada.
+ */
+export function revealFocused(event) {
+  if (!event.target.matches(':focus-visible')) return;
+  event.target.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: scrollBehavior() });
+}
+
+/**
  * Pestañas con el patrón «Tabs» del APG y activación automática (5.3c): solo la pestaña elegida
  * está en el tabulador; las flechas izquierda/derecha (en bucle), Inicio y Fin mueven el foco y
  * eligen a la vez, porque cambiar de panel es inmediato (no carga nada). Todas las pestañas

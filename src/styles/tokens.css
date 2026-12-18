@@ -64,12 +64,16 @@
    * ── Sombras (3.5) ──
    * --shadow: lo que flota sobre la página (modal, popover, toast, burbuja del glosario).
    * --shadow-sm: controles que deben destacar sobre su pista (tirador de un deslizador, pestaña activa).
-   * --ring: anillo de foco de los campos.
+   * --ring: halo suave de un campo activo o abierto (25 % de tinta, 1,6:1). No basta como foco: el foco
+   *   de teclado es siempre el anillo de tinta de :focus-visible (5.3d).
+   * --focus-ring: ese mismo anillo de tinta (3 px) en sombra, para el tirador de los deslizadores, donde
+   *   outline no llega.
    * El resto de la interfaz es plana: tarjetas y paneles se separan con borde, no con sombra.
    */
   --shadow: 0 14px 35px color-mix(in oklab, var(--ink) 14%, transparent);
   --shadow-sm: 0 1px 3px color-mix(in oklab, var(--ink) 25%, transparent);
   --ring: 0 0 0 3px color-mix(in oklab, var(--ink) 25%, transparent);
+  --focus-ring: 0 0 0 3px var(--ink);
   /* Hueco bajo un destino de foco para que el aviso fijo (toast) no lo tape: hasta 4 líneas a 375 px + su margin inferior. */
   --toast-clearance: 152px;
 

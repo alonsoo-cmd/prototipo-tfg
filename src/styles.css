@@ -381,6 +381,11 @@ button {
 .session-card:hover {
   transform: translateY(-2px);
 }
+/* La semana se desplaza dentro de su caja y las tarjetas quedan a 4-6 px del borde: anillo más pegado
+   para que no se recorte (5.3d). */
+.week-board .session-card:focus-visible {
+  outline-offset: 1px;
+}
 .session-card.amber {
   background: var(--session-gym-t20);
   border-color: var(--session-gym-t40);
@@ -872,6 +877,15 @@ button {
   border-color: var(--session-gym-t70);
   box-shadow: var(--ring);
 }
+/* Foco de teclado de los campos (5.3d): el halo --ring (1,6:1) y el borde (2,4:1) no llegan a 3:1, así que
+   llevan el anillo de tinta del proyecto, como el resto de controles. */
+.field-label :is(input, select, textarea):focus-visible,
+.comment-entry input:focus-visible,
+.coach-style-input:focus-visible,
+.coach-title input:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
 .field-label textarea {
   resize: vertical;
   line-height: 1.5;
@@ -920,6 +934,11 @@ button {
   width: 100%;
   padding: 10px 0;
   font-size: var(--text-sm);
+}
+/* El campo no tiene borde propio: el anillo de foco va en la caja con la lupa (5.3d). */
+.search-field:focus-within {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
 }
 .coach-results {
   display: grid;
@@ -1205,6 +1224,8 @@ button {
   overflow: auto;
   padding: 30px;
   box-shadow: var(--shadow);
+  /* Al llevar el foco a un campo del pie, el desplazamiento deja sitio para su anillo (5.3d). */
+  scroll-padding-block: 8px;
 }
 .modal h2 {
   font: 700 var(--text-2xl) var(--font-sans);
@@ -1782,6 +1803,11 @@ button {
   align-content: start;
   gap: 8px;
   overflow-y: auto;
+  /* Hueco para el anillo de foco (6 px: 3 de grosor y 3 de separación), que el desplazamiento recortaba;
+     el margen negativo deja las entradas donde estaban (5.3d). */
+  padding: 6px;
+  margin: -6px;
+  scroll-padding: 6px;
 }
 .sidebar-group {
   display: grid;
@@ -1813,6 +1839,12 @@ button {
   height: 1px;
   opacity: 0;
   overflow: hidden;
+}
+/* El campo de archivo es invisible: con el foco de teclado, el anillo rodea la foto o las iniciales (5.3d). */
+.profile-photo-control:has(input:focus-visible) {
+  border-radius: 50%;
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
 }
 .profile-photo,
 .profile-photo-control .profile-avatar {
@@ -2405,6 +2437,11 @@ button {
 .coach-workout-card:focus-visible {
   outline: 3px solid var(--ink);
   outline-offset: 2px;
+}
+/* Fichas de atleta: la tira se desplaza y a 375 px una ficha puede ser más ancha que ella, así que el anillo
+   va por dentro, separado 2 px del borde para que se distinga del marco de tinta de la ficha elegida (5.3d). */
+.coach-athlete-strip .coach-athlete-chip:focus-visible {
+  outline-offset: -5px;
 }
 .practical-log-card {
   min-width: 225px;
@@ -3581,6 +3618,22 @@ button {
 .coach-athlete-chip {
   flex: none;
 }
+/* Fichas de atleta por debajo de 620 px: ninguna más ancha que la tira (Lucía, Ana y «Mi preparación» la
+   pasaban y su anillo de foco no se veía entero); el texto que no cabe acaba en puntos suspensivos (5.3d). */
+@media (max-width: 620px) {
+  .coach-athlete-chip {
+    max-width: 100%;
+  }
+  .coach-athlete-chip > span:not(.mini-avatar) {
+    min-width: 0;
+  }
+  .coach-athlete-chip b,
+  .coach-athlete-chip small {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+}
 
 /* ── Aviso de confirmación (toast) ── */
 .toast {
@@ -3636,6 +3689,8 @@ button {
 /* ── Diseño adaptable: la cuadrícula semanal del Diario se desplaza dentro de su caja ── */
 .week-board {
   overflow-x: auto;
+  /* Al llevar el foco a una tarjeta, el desplazamiento deja sitio para su anillo (5.3d). */
+  scroll-padding-inline: 6px;
 }
 .week-grid {
   grid-template-columns: repeat(7, minmax(104px, 1fr));
@@ -4282,6 +4337,13 @@ button {
 .coach-day-action:focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
+}
+/* La semana del plan se desplaza y sus días tocan los bordes de la caja, que recortaba el anillo: dentro
+   de ella el anillo va hacia dentro (5.3d). Un hueco alrededor haría asomar 6 px más de la semana a 375 px. */
+.coach-week-grid .coach-workout-card:focus-visible,
+.coach-week-grid .coach-day-action:focus-visible {
+  outline-width: 3px;
+  outline-offset: -3px;
 }
 .template-picker-filter {
   max-width: 260px;
@@ -5381,5 +5443,27 @@ body {
   .journal-optional-chevron,
   .date-picker-chevron {
     transition: none;
+  }
+  /* Todo lo demás (5.3d): ninguna transición ni animación dura, en cualquier CSS, también en pseudoelementos
+     y tiradores de los deslizadores, y sin desplazamiento suave. Duración 0 y no «casi 0»: transition-property
+     vale «all» por defecto, y con 0,01 ms todo pasaría a tener transición, también visibility, que en su primer
+     instante sigue oculta (el menú a 375 px no recibía el foco al abrirse). Nada en el código espera
+     transitionend ni animationend. El desplazamiento que pide JavaScript lo cubre scrollBehavior() (ui/keyboard.js). */
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+  /* Tiradores: cada navegador en su regla (si se juntan, el otro navegador descarta la regla entera). */
+  ::-webkit-slider-thumb {
+    transition-duration: 0s !important;
+  }
+  ::-moz-range-thumb {
+    transition-duration: 0s !important;
   }
 }

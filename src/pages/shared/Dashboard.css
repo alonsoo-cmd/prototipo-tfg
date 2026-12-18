@@ -88,9 +88,11 @@
 .today-wellbeing-slider:active::-webkit-slider-thumb { transform: scale(1.16); }
 .today-wellbeing-slider:hover::-moz-range-thumb { transform: scale(1.1); box-shadow: var(--shadow-sm); }
 .today-wellbeing-slider:active::-moz-range-thumb { transform: scale(1.16); }
+/* Foco (5.3d): anillo de tinta en el tirador. Cada navegador en su regla: si una regla junta
+   ::-webkit-slider-thumb y ::-moz-range-thumb, el navegador la descarta entera. */
 .today-wellbeing-slider:focus-visible { outline: none; }
-.today-wellbeing-slider:focus-visible::-webkit-slider-thumb { box-shadow: var(--ring), var(--shadow-sm); }
-.today-wellbeing-slider:focus-visible::-moz-range-thumb { box-shadow: var(--ring), var(--shadow-sm); }
+.today-wellbeing-slider:focus-visible::-webkit-slider-thumb { box-shadow: var(--focus-ring), var(--shadow-sm); }
+.today-wellbeing-slider:focus-visible::-moz-range-thumb { box-shadow: var(--focus-ring), var(--shadow-sm); }
 .today-health-injuries { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; }
 .today-health-section,.today-injury-section { display: grid; align-content: start; gap: 7px; min-width: 0; }
 .today-health-heading { margin: 0; color: var(--ink-soft-s90); }
@@ -102,9 +104,11 @@
 .today-injury-editor .today-injury-slider { width: 100%; height: 8px; margin: 3px 0; padding: 0; appearance: none; -webkit-appearance: none; border: 0; border-radius: var(--r-pill); outline: none; background: linear-gradient(to right, var(--ok) 0%, var(--ok-t70) 25%, var(--warn-t90) 50%, var(--session-quality-t70) 75%, var(--bad) 100%); cursor: pointer; }
 .today-injury-slider::-webkit-slider-thumb { width: 16px; height: 16px; appearance: none; -webkit-appearance: none; border: 2.5px solid white; border-radius: 50%; background: var(--session-easy-s60); box-shadow: var(--shadow-sm); cursor: pointer; transition: transform .12s ease; }
 .today-injury-slider::-moz-range-thumb { width: 16px; height: 16px; border: 2.5px solid white; border-radius: 50%; background: var(--session-easy-s60); box-shadow: var(--shadow-sm); cursor: pointer; transition: transform .12s ease; }
-.today-injury-slider:hover::-webkit-slider-thumb, .today-injury-slider:hover::-moz-range-thumb { transform: scale(1.1); }
+.today-injury-slider:hover::-webkit-slider-thumb { transform: scale(1.1); }
+.today-injury-slider:hover::-moz-range-thumb { transform: scale(1.1); }
 .today-injury-slider:focus-visible { outline: none; }
-.today-injury-slider:focus-visible::-webkit-slider-thumb, .today-injury-slider:focus-visible::-moz-range-thumb { box-shadow: var(--ring), var(--shadow-sm); }
+.today-injury-slider:focus-visible::-webkit-slider-thumb { box-shadow: var(--focus-ring), var(--shadow-sm); }
+.today-injury-slider:focus-visible::-moz-range-thumb { box-shadow: var(--focus-ring), var(--shadow-sm); }
 .today-injury-editor textarea { resize: vertical; }
 .today-injury-list { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; }
 .today-injury-list li { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 48px; padding: 9px 11px; border: 1px solid var(--session-easy-t20); border-radius: var(--r-sm); background: var(--ok-t10); color: var(--ink-t70); font-size: var(--text-sm); }
@@ -211,6 +215,8 @@
 }
 
 .dashboard-week-days li + li { border-top: 1px solid var(--line); }
+/* La caja recorta lo que sale de ella (esquinas redondeadas): el anillo de foco va hacia dentro (5.3d). */
+.dashboard-week-days .dashboard-day:focus-visible { outline-offset: -3px; }
 
 .dashboard-day {
   width: 100%;
@@ -332,6 +338,8 @@
 
 /* Estado vacío del bienestar: control apagado hasta que se registra un valor. */
 .today-wellbeing-slider.is-empty { filter: grayscale(1); opacity: .45; }
+/* Con el foco, el deslizador vacío se ve entero para que el anillo del tirador no quede al 45 % (5.3d). */
+.today-wellbeing-slider.is-empty:focus-visible { opacity: 1; }
 .today-wellbeing-slider.is-empty::-webkit-slider-thumb { background: white; border-color: var(--nav-bg-t50); border-style: dashed; }
 .today-wellbeing-slider.is-empty::-moz-range-thumb { background: white; border-color: var(--nav-bg-t50); border-style: dashed; }
 .today-wellbeing-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; }

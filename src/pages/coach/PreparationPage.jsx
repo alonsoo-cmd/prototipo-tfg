@@ -17,7 +17,7 @@ import { ArrowRight, ArrowUpRight, CalendarRange, CircleDot, Footprints, Plus } 
 import Icon from '../../components/ui/Icon.jsx';
 import { templateName } from '../../domain/workoutTemplate.js';
 import TemplateMetrics from '../../components/workouts/TemplateMetrics.jsx';
-import { useFocusAfter } from '../../components/ui/keyboard.js';
+import { revealFocused, scrollBehavior, useFocusAfter } from '../../components/ui/keyboard.js';
 
 // En el prototipo, Lucía (primer atleta del entrenador) es la persona de la vista «Atleta»:
 // comparten el plan semanal (`plans.lucia`) y también la preparación con sus objetivos.
@@ -272,14 +272,14 @@ export default function PreparationPage({ initialAthleteId = null, hasOwnPlan = 
       <div><h1>Preparaciones</h1><p>Una persona solo puede tener una preparación activa. Para iniciar otra, elige un atleta sin preparación.</p></div>
       <button className="button secondary with-icon" onClick={() => {
         // El foco va con el desplazamiento: al título del bloque (sin recuadro), no se queda arriba.
-        document.getElementById('available-athletes')?.scrollIntoView({ behavior: 'smooth' });
+        document.getElementById('available-athletes')?.scrollIntoView({ behavior: scrollBehavior() });
         document.getElementById('available-athletes-title')?.focus({ preventScroll: true });
       }}><Icon icon={Plus} />Buscar atletas</button>
     </div>
 
     <section className="panel coach-athlete-picker">
       <div className="panel-title"><div><h2>Atletas y preparación propia</h2><p>{Math.min(athleteList.filter((item) => !item.isCoach).length, 30)} de 30 plazas para atletas</p></div></div>
-      <div className="coach-athlete-strip">{athleteList.map((item) => <button key={item.id} className={`coach-athlete-chip ${athlete.id === item.id ? 'selected' : ''}`} onClick={() => chooseAthlete(item)}>
+      <div className="coach-athlete-strip" onFocus={revealFocused}>{athleteList.map((item) => <button key={item.id} className={`coach-athlete-chip ${athlete.id === item.id ? 'selected' : ''}`} onClick={() => chooseAthlete(item)}>
         <span className="mini-avatar">{item.initials}</span><span><b>{item.isCoach ? 'Mi preparación' : item.name}</b><small>{item.isCoach ? `${item.name} · entrenador` : item.goal} · {item.isCoach ? 'Preparación propia' : preparations.some((preparation) => preparation.athleteId === preparationOwnerId(item.id)) ? 'Con preparación activa' : 'A tu cargo'}</small></span>
       </button>)}</div>
     </section>
@@ -403,7 +403,7 @@ export default function PreparationPage({ initialAthleteId = null, hasOwnPlan = 
           <b>{template.type}</b><span title={templateName(template)}>{templateName(template)}</span><TemplateMetrics as="small" template={template} />
         </div>)}</div> : <p className="workout-template-filter-empty">No hay entrenamientos predefinidos de este tipo.</p>}
       </section> : <section className="workout-template-library workout-template-library-empty"><b>Entrenamientos predefinidos</b><span>No hay entrenamientos guardados. Puedes seguir planificando cada día manualmente.</span></section>}
-      <div className="coach-week-grid">{current.days.map((day) => <div
+      <div className="coach-week-grid" onFocus={revealFocused}>{current.days.map((day) => <div
         key={day.day}
         className={`coach-day-cell ${dropTarget === day.day ? 'drop-target' : ''}`}
         onDragOver={(event) => { event.preventDefault(); setDropTarget(day.day); }}

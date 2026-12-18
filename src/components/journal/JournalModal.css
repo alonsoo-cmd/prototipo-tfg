@@ -43,7 +43,9 @@
 .workout-completion-option.partial.selected .workout-completion-icon { background: var(--warn-s90); color: white; }
 .workout-completion-option.missed.selected { border-color: var(--alert-t80); background: var(--alert-t10); color: var(--bad-s80); outline: 1px solid color-mix(in oklab, var(--alert-t80) 25%, transparent); outline-offset: 0; }
 .workout-completion-option.missed.selected .workout-completion-icon { background: var(--bad-s90); color: white; }
-.workout-completion-option:focus-within { outline: 2px solid var(--ink-t50); outline-offset: 2px; }
+/* Foco (5.3d): la opción enfocada es siempre la marcada (grupo de radios), así que el anillo de tinta
+   tiene que ganar al contorno de 1 px de .selected: va después y con la misma especificidad o más. */
+.workout-completion-options .workout-completion-option:has(input:focus-visible) { outline: 3px solid var(--ink); outline-offset: 2px; }
 .workout-completion-fieldset { padding-bottom: 12px; }
 .workout-detail-row-status { display: inline-flex; align-items: center; gap: 12px; }
 .workout-detail-row-status small { color: var(--nav-bg-t70); font-size: var(--text-xs); }
@@ -54,6 +56,9 @@
 .journal-modal {
   width: min(680px, calc(100vw - 40px));
 }
+
+/* Último campo del diario: al recibir el foco queda sitio bajo él para el anillo (5.3d). */
+.journal-notes textarea { scroll-margin-block: 8px; }
 
 .journal-modal > .muted { margin: 0 0 17px; font-size: var(--text-md); }
 
@@ -169,12 +174,26 @@
   transition: transform .12s ease;
 }
 
-.wellbeing-range:hover::-webkit-slider-thumb, .wellbeing-range:hover::-moz-range-thumb {
+/* Cada navegador en su regla: si una regla junta ::-webkit-slider-thumb y ::-moz-range-thumb, se descarta entera. */
+.wellbeing-range:hover::-webkit-slider-thumb {
   transform: scale(1.1);
 }
 
-.wellbeing-range:focus-visible::-webkit-slider-thumb, .wellbeing-range:focus-visible::-moz-range-thumb {
-  box-shadow: var(--ring), var(--shadow-sm);
+.wellbeing-range:hover::-moz-range-thumb {
+  transform: scale(1.1);
+}
+
+/* Foco (5.3d): anillo de tinta en el tirador, como en Inicio, en vez del recuadro de toda la pista. */
+.wellbeing-range:focus-visible {
+  outline: none;
+}
+
+.wellbeing-range:focus-visible::-webkit-slider-thumb {
+  box-shadow: var(--focus-ring), var(--shadow-sm);
+}
+
+.wellbeing-range:focus-visible::-moz-range-thumb {
+  box-shadow: var(--focus-ring), var(--shadow-sm);
 }
 
 .wellbeing-range-ends {
@@ -238,6 +257,8 @@
 
 /* Sin valor: el control se ve apagado para no confundirlo con un 1 registrado. */
 .wellbeing-range.is-empty { filter: grayscale(1); opacity: .45; }
+/* Con el foco, el deslizador vacío se ve entero para que el anillo del tirador no quede al 45 % (5.3d). */
+.wellbeing-range.is-empty:focus-visible { opacity: 1; }
 .wellbeing-range.is-empty::-webkit-slider-thumb { background: white; border-color: var(--nav-bg-t50); border-style: dashed; }
 .wellbeing-range.is-empty::-moz-range-thumb { background: white; border-color: var(--nav-bg-t50); border-style: dashed; }
 
