@@ -1,0 +1,17 @@
+/* Aviso de cambios sin guardar (diario, editor de entrenamiento e Iniciar preparación). */
+.discard-bar {
+  margin-top: 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--alert-t40);
+  border-radius: var(--r-sm);
+  background: var(--alert-t10);
+  color: var(--alert-s70);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.discard-bar .inline-actions { margin-top: 10px; }
+/* En el editor el pie se parte en líneas (4.8); el aviso conserva la disposición del diario. */
+.modal .discard-bar .inline-actions { flex-wrap: nowrap; }
+
+.button.danger { border-color: var(--bad-s80); background: var(--bad-s80); color: white; }
+.button.danger:hover { filter: brightness(.95); }

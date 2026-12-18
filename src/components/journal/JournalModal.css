@@ -300,21 +300,6 @@
   font-size: var(--text-sm);
 }
 
-.journal-discard-bar {
-  margin-top: 16px;
-  padding: 12px 14px;
-  border: 1px solid var(--alert-t40);
-  border-radius: var(--r-sm);
-  background: var(--alert-t10);
-  color: var(--alert-s70);
-  font-size: var(--text-sm);
-  font-weight: 600;
-}
-.journal-discard-bar .inline-actions { margin-top: 10px; }
-
-.button.danger { border-color: var(--bad-s80); background: var(--bad-s80); color: white; }
-.button.danger:hover { filter: brightness(.95); }
-
 @media (max-width: 620px) {
   .wellbeing-heading-row { flex-direction: column; gap: 0; }
   .journal-optional > summary { flex-wrap: wrap; }

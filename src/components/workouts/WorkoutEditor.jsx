@@ -6,6 +6,7 @@ import ModalShell from '../modals/ModalShell.jsx';
 import { Plus, Trash2 } from 'lucide-react';
 import { showsDistance, templateName } from '../../domain/workoutTemplate.js';
 import Icon from '../ui/Icon.jsx';
+import { DiscardBar, useDiscardGuard } from '../modals/DiscardChanges.jsx';
 
 const effortZones = ['Suave · hasta LT1', 'Umbral · LT1–LT2', 'Fuerte · sobre LT2'];
 
@@ -31,6 +32,10 @@ export function WorkoutEditor({ day, mode, onClose, onSave, onDelete }) {
     nameRef.current?.focus({ preventScroll: true });
     nameRef.current?.closest('label')?.scrollIntoView({ block: 'nearest' });
   }, [isReadOnly]);
+  // Con cambios, cerrar (Escape, ×, Cancelar o clic fuera) pide confirmación, como el diario (5.3f).
+  const snapshot = JSON.stringify({ values, exerciseRows, conditioningBlocks, workoutGroups });
+  const initialSnapshot = useRef(snapshot);
+  const { confirming, requestClose, keepEditing, cancelRef } = useDiscardGuard(snapshot !== initialSnapshot.current, onClose);
   const update = (key, value) => { setError(''); setValues((current) => ({ ...current, [key]: value })); };
   const updateDetail = (key, value) => setValues((current) => ({ ...current, details: { ...current.details, [key]: value } }));
   const type = values.type || '';
@@ -69,7 +74,7 @@ export function WorkoutEditor({ day, mode, onClose, onSave, onDelete }) {
     onSave({ ...values, name, desc: description, blocks: description, details, tone: type === 'Descanso' ? 'rest' : 'blue' });
   };
 
-  return <ModalShell as="form" wide className="workout-editor-modal" labelledBy="workout-editor-title" onClose={onClose} onSubmit={submit}>
+  return <ModalShell as="form" wide className="workout-editor-modal" labelledBy="workout-editor-title" onClose={requestClose} onSubmit={submit}>
     <h2 id="workout-editor-title">{isTemplate ? (day.type ? templateName(day) : 'Añadir entrenamiento') : `${day.type || 'Añadir entrenamiento'} · ${day.day}`}</h2>
     {isReadOnly && mode.startsWith('template') && (Number(values.mins) > 0 || showsDistance(values)) && <div className="workout-practical-metrics">{Number(values.mins) > 0 && <b><span className="num">{format(values.mins)}</span> min</b>}{showsDistance(values) && <b><span className="num">{format(values.km)}</span> km</b>}</div>}
     {isReadOnly && !mode.startsWith('template') && <div className="workout-practical-metrics"><b>WT {values.wt ?? '—'}/50</b><b>FC media {values.averageHr ?? '—'} ppm</b><b>FC reposo {values.restingHr ?? '—'} ppm</b><b>HRV {values.hrv ?? '—'} ms</b></div>}
@@ -142,6 +147,6 @@ export function WorkoutEditor({ day, mode, onClose, onSave, onDelete }) {
     </fieldset>}
     <fieldset className="workout-fieldset"><legend>Distribución por zonas <InfoTip term="umbrales" /></legend><div className="workout-editor-grid">{effortZones.map((zone, index) => <label className="field-label" key={zone}>{zone} · min<input disabled={isReadOnly} type="number" min="0" value={values.zones[index] || 0} onChange={(event) => update('zones', values.zones.map((minutes, i) => i === index ? Number(event.target.value) : minutes))} /></label>)}</div></fieldset>
     {error && <p className="form-error" role="alert">{error}</p>}
-    <div className="inline-actions">{isReadOnly && onDelete && <button className="button secondary is-danger with-icon" type="button" onClick={onDelete}><Icon icon={Trash2} />Eliminar</button>}{isReadOnly && <button className="button secondary" type="button" onClick={() => { startedEditing.current = true; setIsReadOnly(false); }}>Editar entrenamiento</button>}<button className="button secondary" type="button" onClick={onClose}>{isReadOnly ? 'Cerrar' : 'Cancelar'}</button>{!isReadOnly && <button className="button primary" type="submit">Guardar entrenamiento</button>}</div>
+    {confirming ? <DiscardBar question="¿Quieres descartar los cambios?" onKeep={keepEditing} onDiscard={onClose} /> : <div className="inline-actions">{isReadOnly && onDelete && <button className="button secondary is-danger with-icon" type="button" onClick={onDelete}><Icon icon={Trash2} />Eliminar</button>}{isReadOnly && <button className="button secondary" type="button" onClick={() => { startedEditing.current = true; setIsReadOnly(false); }}>Editar entrenamiento</button>}<button ref={cancelRef} className="button secondary" type="button" onClick={requestClose}>{isReadOnly ? 'Cerrar' : 'Cancelar'}</button>{!isReadOnly && <button className="button primary" type="submit">Guardar entrenamiento</button>}</div>}
   </ModalShell>;
 }

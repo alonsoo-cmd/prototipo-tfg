@@ -12,7 +12,7 @@ import Toast from '../../components/ui/Toast.jsx';
 import './Diary.css';
 import InfoTip, { TermLabel } from '../../components/ui/InfoTip.jsx';
 import { format } from '../../utils/format.js';
-import { CURRENT_WEEK, sessionDate, sessionDateKey, today, todayKey } from '../../domain/calendar.js';
+import { CURRENT_WEEK, sessionDate, sessionDateKey, sessionDayFields, today, todayKey } from '../../domain/calendar.js';
 import { groupBy, summarize, toDateKey } from '../shared/data/dataStats.js';
 import HrPercent from '../../components/ui/HrPercent.jsx';
 import { ArrowUpRight, CalendarDays, ChartBar, Footprints, NotebookPen, Square } from 'lucide-react';
@@ -120,6 +120,10 @@ export default function Diary({
 
               const icon = statusGlyphs[status] || <Icon icon={Square} />;
               const label = isCompleted ? 'Hecho' : isPartial ? 'A medias' : isMissed ? 'No hecho' : 'Marcar';
+              // Nombre con el día: los siete botones decían solo «Hecho», «A medias» o «Marcar» (5.3f).
+              const { date: dayNumber, month } = sessionDayFields(week, session.day);
+              const attendanceState = isRest ? 'descanso' : status ? label.toLocaleLowerCase('es-ES') : isFuture ? 'aún no' : 'sin marcar';
+              const attendanceLabel = `${session.day} ${dayNumber} ${month}: ${attendanceState}`;
 
               return (
                 <article className={`day-column${isToday ? ' is-today' : ''}`} key={session.day}>
@@ -160,6 +164,7 @@ export default function Diary({
                           }
                         }));
                       }}
+                      aria-label={attendanceLabel}
                       title={isRest ? 'Día de descanso: no hay asistencia que marcar' : isFuture ? "No puedes registrar asistencia de días futuros" : "Marcar asistencia"}
                       disabled={isFuture || isRest}
                       style={{ opacity: isFuture || isRest ? 0.5 : 1, cursor: isFuture || isRest ? 'not-allowed' : 'pointer' }}

@@ -5,17 +5,27 @@ import ModalShell from '../../../components/modals/ModalShell.jsx';
 import { workoutColor } from '../../../data/coachAthletes.js';
 import { templateName } from '../../../domain/workoutTemplate.js';
 import TemplateMetrics from '../../../components/workouts/TemplateMetrics.jsx';
+import { DiscardBar, useDiscardGuard } from '../../../components/modals/DiscardChanges.jsx';
+
+/** Campos de un formulario como texto, para saber si han cambiado. */
+const formSnapshot = (form) => (form ? JSON.stringify([...new FormData(form)]) : '');
 
 export function NewPreparationModal({ athlete, onClose, onCreate }) {
   const [eventDate, setEventDate] = useState('');
   const [noSpecificGoal, setNoSpecificGoal] = useState(false);
   const [preparationName, setPreparationName] = useState('');
-  return <ModalShell as="form" wide className="new-preparation-modal" labelledBy="new-preparation-title" onClose={onClose} onSubmit={(event) => {
+  // Con cambios, cerrar pide confirmación, como el diario (5.3f). Los campos no son controlados:
+  // se compara lo que el formulario enviaría al cerrar con lo que tenía al abrirse.
+  const titleRef = useRef(null);
+  const initialSnapshot = useRef(null);
+  useEffect(() => { initialSnapshot.current = formSnapshot(titleRef.current?.closest('form')); }, []);
+  const { confirming, requestClose, keepEditing, cancelRef } = useDiscardGuard(() => formSnapshot(titleRef.current?.closest('form')) !== initialSnapshot.current, onClose);
+  return <ModalShell as="form" wide className="new-preparation-modal" labelledBy="new-preparation-title" onClose={requestClose} onSubmit={(event) => {
       event.preventDefault();
       const data = new FormData(event.currentTarget);
       onCreate({ athlete, preparationName: data.get('preparationName'), duration: data.get('duration'), objectiveName: data.get('objectiveName'), distance: data.get('distance'), eventDate, noSpecificGoal: data.has('noSpecificGoal') });
     }}>
-      <div className="eyebrow">NUEVA PREPARACIÓN</div><h2 id="new-preparation-title">{athlete.name}</h2>
+      <div className="eyebrow">NUEVA PREPARACIÓN</div><h2 ref={titleRef} id="new-preparation-title">{athlete.name}</h2>
       <p className="muted">Este atleta está disponible: no tiene entrenador ni otra preparación activa.</p>
       <div className="workout-editor-grid">
         <label className="field-label">Nombre de preparación<input name="preparationName" required={!noSpecificGoal} disabled={noSpecificGoal} value={noSpecificGoal ? 'Entrenamiento para estar en forma' : preparationName} onChange={(event) => setPreparationName(event.target.value)} placeholder="Ej. Plan de otoño" /></label>
@@ -28,7 +38,7 @@ export function NewPreparationModal({ athlete, onClose, onCreate }) {
         <label className="field-label">Fecha objetivo<DatePicker name="eventDate" value={eventDate} onChange={setEventDate} min={todayKey()} allowClear placeholder="Opcional" ariaLabel="Elegir fecha objetivo" /></label>
       </fieldset>
       {noSpecificGoal && <p className="no-specific-goal-note">La preparación se creará para estar en forma y no tendrá objetivos ni pruebas asociadas.</p>}
-      <div className="inline-actions"><button className="button secondary" type="button" onClick={onClose}>Cancelar</button><button className="button primary" type="submit">Iniciar preparación</button></div>
+      {confirming ? <DiscardBar question="¿Quieres descartar esta preparación?" onKeep={keepEditing} onDiscard={onClose} /> : <div className="inline-actions"><button ref={cancelRef} className="button secondary" type="button" onClick={requestClose}>Cancelar</button><button className="button primary" type="submit">Iniciar preparación</button></div>}
   </ModalShell>;
 }
 

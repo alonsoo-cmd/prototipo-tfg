@@ -8,6 +8,8 @@ import './JournalModal.css';
 import InfoTip from '../ui/InfoTip.jsx';
 import { ChevronDown, Upload, X } from 'lucide-react';
 import Icon from '../ui/Icon.jsx';
+import { DiscardBar, useDiscardGuard } from '../modals/DiscardChanges.jsx';
+import { useFocusAfter } from '../ui/keyboard.js';
 
 const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
 
@@ -36,7 +38,6 @@ export function JournalModal({ session, initialValues, onClose, onSave, hidePers
   const [trainingDetailsEnabled, setTrainingDetailsEnabled] = useState(() => Boolean(initialValues?.trainingDetailsEnabled || initialValues?.workoutDetailSections?.length));
   const [completionStatus, setCompletionStatus] = useState(() => initialValues?.completionStatus || 'completed');
   const [showErrors, setShowErrors] = useState(false);
-  const [confirmDiscard, setConfirmDiscard] = useState(false);
   const formRef = useRef(null);
   const [values, setValues] = useState(() => {
     const mins = initialValues?.minutes ?? (session.mins || '');
@@ -76,26 +77,28 @@ export function JournalModal({ session, initialValues, onClose, onSave, hidePers
   const snapshot = JSON.stringify({ values, injuries, completionStatus, trainingDetailsEnabled, workoutDetailSections, selectedRegion, intervalDraft });
   const initialSnapshot = useRef(snapshot);
   const isDirty = snapshot !== initialSnapshot.current;
-  const requestClose = () => (isDirty ? setConfirmDiscard(true) : onClose());
+  // Con cambios, cerrar (Escape, ×, Cancelar) pregunta antes; Escape con el aviso abierto vuelve a editar.
+  const { confirming, requestClose, keepEditing, cancelRef } = useDiscardGuard(isDirty, onClose);
   const closeRef = useRef(requestClose);
   closeRef.current = requestClose;
-  const confirmRef = useRef(confirmDiscard);
-  confirmRef.current = confirmDiscard;
+  const focusAfter = useFocusAfter();
 
-  // Foco inicial, Escape para cerrar y devolución del foco al cerrar.
+  // Foco inicial, Escape para cerrar, fondo sin desplazarse (como ModalShell) y devolución del foco al cerrar.
   useEffect(() => {
     const previouslyFocused = document.activeElement;
     (formRef.current?.querySelector('[data-autofocus]') || formRef.current?.querySelector('.wellbeing-range'))?.focus();
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const onKeyDown = (event) => {
       if (event.key !== 'Escape') return;
       event.preventDefault();
-      if (confirmRef.current) setConfirmDiscard(false);
-      else closeRef.current();
+      closeRef.current();
     };
     document.addEventListener('keydown', onKeyDown);
     return () => {
       document.removeEventListener('keydown', onKeyDown);
-      previouslyFocused?.focus?.();
+      document.body.style.overflow = previousOverflow;
+      previouslyFocused?.focus?.({ preventScroll: true });
     };
   }, []);
 
@@ -296,6 +299,8 @@ export function JournalModal({ session, initialValues, onClose, onSave, hidePers
                   const regionKey = selectedRegion === 'otro' ? `otro:${otherRegion.trim().toLocaleLowerCase('es-ES')}` : selectedRegion;
                   setInjuries((current) => [...current.filter((item) => (item.regionId || item.region) !== selectedRegion), { region: regionKey, regionId: selectedRegion, regionLabel, otherRegion: selectedRegion === 'otro' ? otherRegion.trim() : '', level: injuryLevel, description: injuryDescription.trim() }]);
                   setSelectedRegion(''); setOtherRegion(''); setInjuryDescription('');
+                  // El botón desaparece: el foco pasa al «Quitar» de la molestia recién añadida (va la última).
+                  focusAfter(() => formRef.current?.querySelector('.injury-marked-list li:last-child button'));
                 }}>Añadir molestia</button>
               </div>}
               {injuries.length > 0 && <ul className="injury-marked-list">{injuries.map((injury) => <li key={injury.region}><span><b>{injury.regionLabel || injuryRegions.find((region) => region.id === injury.region)?.label || injury.otherRegion || 'Otra zona'} · {injury.level}/10</b>{injury.description && <small>{injury.description}</small>}</span><button type="button" aria-label={`Quitar ${injury.regionLabel || injury.otherRegion || injury.region}`} onClick={() => setInjuries((current) => current.filter((item) => item.region !== injury.region))}>Quitar</button></li>)}</ul>}
@@ -308,14 +313,8 @@ export function JournalModal({ session, initialValues, onClose, onSave, hidePers
           <span>Indica un valor para: {missingWellbeing.map(([, label]) => label).join(', ')}.</span>
         </div>}
 
-        {confirmDiscard ? <div className="journal-discard-bar" role="alertdialog" aria-labelledby="journal-discard-text">
-          <span id="journal-discard-text">Tienes cambios sin guardar. ¿Quieres descartar este registro?</span>
-          <div className="inline-actions">
-            <button className="button secondary" type="button" autoFocus onClick={() => setConfirmDiscard(false)}>Seguir editando</button>
-            <button className="button danger" type="button" onClick={onClose}>Descartar cambios</button>
-          </div>
-        </div> : <div className="inline-actions">
-          <button className="button secondary" type="button" onClick={requestClose}>Cancelar</button>
+        {confirming ? <DiscardBar question="¿Quieres descartar este registro?" onKeep={keepEditing} onDiscard={onClose} /> : <div className="inline-actions">
+          <button ref={cancelRef} className="button secondary" type="button" onClick={requestClose}>Cancelar</button>
           <button className="button primary" type="submit">Guardar registro</button>
         </div>}
       </form>
