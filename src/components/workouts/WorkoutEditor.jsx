@@ -109,7 +109,7 @@ export function WorkoutEditor({ day, mode, onClose, onSave, onDelete }) {
       <label className="field-label">Pulsaciones desde · ppm<input name="hrMin" disabled={isReadOnly} type="number" min="60" max={values.details.hrMax || 220} value={values.details.hrMin || ''} onChange={(event) => updateDetail('hrMin', event.target.value)} placeholder="140" required={Boolean(values.details.hrMin || values.details.hrMax)} /></label>
       <label className="field-label">Pulsaciones hasta · ppm<input name="hrMax" disabled={isReadOnly} type="number" min={values.details.hrMin || 60} max="220" value={values.details.hrMax || ''} onChange={(event) => updateDetail('hrMax', event.target.value)} placeholder="155" required={Boolean(values.details.hrMin || values.details.hrMax)} /></label>
     </div></fieldset>}
-    {type === 'Long run / tirada larga' && <label className="field-label">Número de cambios (máximo 3)<input disabled={isReadOnly} type="number" min="0" max="3" value={values.details.changes ?? 0} onChange={(event) => updateDetail('changes', Math.min(3, Number(event.target.value)))} /></label>}
+    {type === 'Tirada larga' && <label className="field-label">Número de cambios (máximo 3)<input disabled={isReadOnly} type="number" min="0" max="3" value={values.details.changes ?? 0} onChange={(event) => updateDetail('changes', Math.min(3, Number(event.target.value)))} /></label>}
     {intervalType && <fieldset className="workout-fieldset"><legend>Bloques de trabajo · hasta {intervalLimit} repeticiones</legend>
       {workoutGroups.map((group, index) => {
         const otherReps = workoutGroups.reduce((sum, item, itemIndex) => sum + (itemIndex === index ? 0 : Number(item.repetitions) || 0), 0);

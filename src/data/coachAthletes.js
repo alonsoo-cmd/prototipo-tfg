@@ -12,7 +12,7 @@ export const coachAthletes = [
 ];
 
 export const workoutTypes = [
-  'Rodaje', 'Bicicleta', 'Long run / tirada larga', 'Cambios', 'Cuestas',
+  'Rodaje', 'Bicicleta', 'Tirada larga', 'Cambios', 'Cuestas',
   'Series largas', 'Series cortas', 'Competición', 'Gimnasio', 'Acondicionamiento físico', 'Test',
   'Core', 'Movilidad', 'Pliometría', 'Descanso',
 ];
@@ -35,13 +35,13 @@ export function workoutColor(type) {
   if (type === 'Descanso') return 'rest';
   if (type === 'Rodaje') return 'easy';
   if (type === 'Bicicleta' || type === 'Rodaje en bicicleta') return 'bike';
-  if (type === 'Long run / tirada larga' || type === 'Long run') return 'long';
+  if (type === 'Tirada larga') return 'long';
   if (type === 'Cambios') return 'changes';
   if (type === 'Umbral') return 'threshold';
   if (type === 'Cuestas') return 'hills';
   if (type === 'Series largas' || type === 'Series cortas' || type === 'Series') return 'series';
   if (type === 'Competición') return 'race';
-  if (type === 'Gimnasio' || type.startsWith('Gym')) return 'gym';
+  if (type === 'Gimnasio' || type === 'Gimnasio + rodaje') return 'gym';
   if (['Acondicionamiento físico', 'Core', 'Movilidad', 'Pliometría'].includes(type)) return 'conditioning';
   if (type === 'Test') return 'test';
 
@@ -53,8 +53,8 @@ export function workoutColor(type) {
   if (t.includes('cambio')) return 'changes';
   if (t.includes('umbral')) return 'threshold';
   if (t.includes('serie')) return 'series';
-  if (t.includes('long') || t.includes('tirada')) return 'long';
-  if (t.includes('gym') || t.includes('gimnasio') || t.includes('fuerza')) return 'gym';
+  if (t.includes('tirada')) return 'long';
+  if (t.includes('gimnasio') || t.includes('fuerza')) return 'gym';
   if (t.includes('test')) return 'test';
   if (t.includes('core') || t.includes('movilidad') || t.includes('pliometr') || t.includes('acondicionamiento')) return 'conditioning';
   if (t.includes('rodaje')) return 'easy';

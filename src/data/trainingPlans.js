@@ -31,13 +31,13 @@ const fixedSessions = {
 // Sesiones de rodaje: se reparten los km que faltan hasta el volumen de la semana, según su peso.
 // `pace`: min/km. La tirada larga pesa más (`longShare`) y es la sesión más larga de la semana.
 const runSessions = {
-  gym: { type: 'Gym + Rodaje', pace: 5.3, weight: 1, descs: ['Gym A 3×8', 'Gym B 4×6', 'Plio + Gym A 3×10'] },
+  gym: { type: 'Gimnasio + rodaje', pace: 5.3, weight: 1, descs: ['Gimnasio A 3×8', 'Gimnasio B 4×6', 'Plio + Gimnasio A 3×10'] },
   easy: { type: 'Rodaje', pace: 5.25, weight: 1 },
-  long: { type: 'Long run', pace: 5.2 },
+  long: { type: 'Tirada larga', pace: 5.2 },
 };
 
 const sessionTones = { gym: 'amber', rest: 'rest', test: 'yellow', long: 'navy', race5: 'pink', race10: 'pink', goal5: 'pink', goal10: 'pink', half: 'pink' };
-const rpeRanges = { 'Gym + Rodaje': [4, 6], Rodaje: [3, 4], 'Long run': [4, 6], Cuestas: [7, 8], Cambios: [6, 8], Umbral: [7, 8], Series: [7, 9], Test: [6, 8], Competición: [8, 10] };
+const rpeRanges = { 'Gimnasio + rodaje': [4, 6], Rodaje: [3, 4], 'Tirada larga': [4, 6], Cuestas: [7, 8], Cambios: [6, 8], Umbral: [7, 8], Series: [7, 9], Test: [6, 8], Competición: [8, 10] };
 
 /**
  * Plan de cada objetivo: una fila por semana con los km totales y las siete sesiones, de lunes a domingo.

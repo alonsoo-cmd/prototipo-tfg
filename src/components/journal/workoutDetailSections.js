@@ -1,7 +1,7 @@
 export function hasWorkoutDetailOption(session) {
   const type = session.type.trim().toLocaleLowerCase('es-ES');
   if (/descanso|acondicionamiento físico/.test(type) || /^rodaje$/.test(type) || /bicicleta|ciclismo|\bbici\b/.test(type)) return false;
-  if (/long run|tirada larga/.test(type)) return Number(session.details?.changes) > 0;
+  if (/tirada larga/.test(type)) return Number(session.details?.changes) > 0;
   return true;
 }
 
@@ -10,11 +10,11 @@ export function createWorkoutDetailSections(session) {
   const details = session.details || {};
   if (!hasWorkoutDetailOption(session)) return [];
 
-  if (/long run|tirada larga/.test(type)) {
+  if (/tirada larga/.test(type)) {
     return [makeDetailSection('cambios', 'Cambios de ritmo', ['pace', 'comment'], Array.from({ length: Number(details.changes) || 0 }, (_, index) => `Cambio ${index + 1}`))];
   }
 
-  if (/gimnasio|\bgym\b/.test(type)) {
+  if (/gimnasio/.test(type)) {
     const sections = [];
     const before = details.beforeGym;
     const after = details.afterGym;

@@ -315,11 +315,11 @@
 - [ ] Pendiente (menor, ya existía): al iniciar una preparación de menos de 12 semanas, la tarjeta dice «12 SEMANAS» y debajo la duración real (PreparationPage.jsx:237-259: copiar solo las semanas elegidas).
 - Pendientes de la 5.2 que no se arreglan por decisión del usuario (17 dic: los bajos y D23):
   - [ ] D19 (resto) Datos › Calendario: las semanas futuras y los días fuera del periodo se ven igual que los demás, sin atenuar.
-  - [ ] D23 Toda la app: tipos de sesión en inglés («Long run», «Gym + Rodaje»).
+  - [x] D23 Toda la app: tipos de sesión en inglés («Long run», «Gym + Rodaje»). *(18 dic: resuelto en R1. «Long run» y «Long run / tirada larga» pasan a «Tirada larga»; «Gym + Rodaje», a «Gimnasio + rodaje», y «Gym A/B», a «Gimnasio A/B». Plantillas, plan, historial, gráficas y detalle de sesión usan el mismo nombre. La clave interna sigue en `workoutColor` (long, gym…), y los colores de sesiones, leyendas y gráficas son idénticos a HEAD en 42 vistas (Atleta, Grupo y Entrenador a 1440 y 375). Como plantilla y plan comparten ahora el nombre, el editor del plan muestra «Número de cambios» en la tirada larga del domingo, igual que la plantilla.)*
   - [ ] D25 Diario y Preparaciones: el histórico de semanas arranca con la primera tarjeta cortada por la izquierda.
   - [ ] D26 Inicio (1440 y 1024): «Entreno de hoy» y «Rellenar diario» van centrados en vertical y dejan un hueco arriba.
   - [ ] D27 Inicio y Diario: el salto de línea del texto del Descanso sale como «encuentras · bien rodar…», y sus métricas, como «— —».
-  - [ ] D29 Tras atrás/adelante o editar el hash, el h1 muestra un recuadro de foco grueso.
+  - [x] D29 Tras atrás/adelante o editar el hash, el h1 muestra un recuadro de foco grueso. *(18 dic: resuelto en la 5.3a, K29.)*
   - [ ] D32 (resto) Preparaciones › últimos 7 días: la ⓘ de «Ritmo medio» baja de línea, «Mal descanso» ocupa dos y un día no realizado dice «— min/km».
   - [ ] D33 Modal Semanas y fases: «Ir a semana» se desalinea en la semana seleccionada, «Cerrar resumen» va a la izquierda y el rótulo mezcla mayúsculas y minúsculas.
   - [ ] D34 Modal Semanas (Entrenador): la píldora de estado cambia de columna según el largo de la fase y no hay «Cerrar» al pie.

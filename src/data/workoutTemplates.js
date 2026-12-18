@@ -4,7 +4,7 @@ import { noDistanceTypes } from '../domain/workoutTemplate.js';
 const descriptions = {
   'Rodaje': ['Rodaje cómodo en terreno llano', 'Rodaje progresivo con final controlado', 'Rodaje aeróbico por caminos'],
   'Bicicleta': ['Rodaje suave en bicicleta', 'Sesión de ciclismo aeróbico regenerativo', 'Rodaje en bicicleta a velocidad constante'],
-  'Long run / tirada larga': ['Tirada continua a ritmo cómodo', 'Tirada larga con final progresivo', 'Fondo aeróbico estable'],
+  'Tirada larga': ['Tirada continua a ritmo cómodo', 'Tirada larga con final progresivo', 'Fondo aeróbico estable'],
   'Cambios': ['Cambios de ritmo controlados', 'Fartlek con tramos vivos', 'Alternancia de ritmos en circuito'],
   'Cuestas': ['Repeticiones en cuesta con recuperación bajando', 'Trabajo de fuerza en cuesta', 'Cuestas cortas con técnica cuidada'],
   'Series largas': ['Intervalos largos a ritmo umbral', 'Series largas con recuperación activa', 'Bloques sostenidos de calidad'],
@@ -23,7 +23,7 @@ const descriptions = {
 // Los km se calculan a partir de los minutos para que el ritmo resultante sea creíble.
 const sessionPace = {
   'Rodaje': 5.25,
-  'Long run / tirada larga': 5.35,
+  'Tirada larga': 5.35,
   'Cambios': 4.9,
   'Cuestas': 5.9,
   'Series largas': 4.75,
@@ -37,7 +37,7 @@ export function createSampleWorkoutTemplates() {
   return Array.from({ length: 30 }, (_, index) => {
     const type = workoutTypes[index % workoutTypes.length];
     const seed = index + 5;
-    const zones = type === 'Long run / tirada larga'
+    const zones = type === 'Tirada larga'
       ? [60 + (seed * 7) % 30, 8 + (seed * 11) % 12, 0]
       : [10 + (seed * 7) % 22, 5 + (seed * 11) % 18, (seed * 13) % 12];
     if (type === 'Descanso') zones.splice(0, 3, 0, 0, 0);
