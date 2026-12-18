@@ -66,11 +66,6 @@ function useChartFrame(minWidth) {
   return { scrollRef, frameWidth, width, overflows };
 }
 
-/** Atributos del marco cuando se desplaza: entra en el tabulador y se mueve con las flechas (2.4). */
-function scrollRegion(overflows, name) {
-  return overflows ? { tabIndex: 0, role: 'region', 'aria-label': `${name} (se desplaza en horizontal)` } : {};
-}
-
 /** Índices de las fechas del eje X: contando desde el último día, para que hoy salga siempre. */
 function showsDateLabel(index, count, step) {
   return (count - 1 - index) % Math.max(1, Math.ceil(MIN_LABEL_STEP / step)) === 0;
@@ -237,7 +232,7 @@ function InternalLoadPlot({ data, metric, onSession }) {
       <PanelHeading title="Carga interna" description={metric.description} />
       <div className="chart-frame">
         {/* Sin región enfocable propia (5.3c): las flechas en los días ya desplazan el marco, así que
-            sería una parada más justo antes del grupo de días. La carga externa sí la conserva. */}
+            sería una parada más justo antes del grupo de días. La carga externa tampoco (R5). */}
         <div className="chart-scroll" ref={scrollRef} onScroll={() => { setHoveredIndex(null); setScrollTick((tick) => tick + 1); }}>
           {frameWidth > 0 && (
           <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} className="line-chart">
@@ -328,10 +323,23 @@ export function ExternalLoadChart({ data }) {
   return <ExternalLoadPlot data={data} />;
 }
 
+/** Lo que dice la burbuja de un día de la carga externa, en una frase: su nombre accesible (R5). */
+function rollingDescription(day) {
+  return `${dayDate(day.date)}, últimos 7 días: ${format(day.rollingDistance || 0)} km y ${format(day.rollingMinutes || 0)} min`;
+}
+
 function ExternalLoadPlot({ data }) {
   const [hoveredIndex, setHoveredIndex] = useState(null);
+  // Teclado (R5), como la carga interna (5.3c): los días son un grupo con un solo punto de entrada que
+  // empieza en el último día; las flechas, Inicio y Fin mueven por días y desplazan el marco, y la burbuja
+  // sale también con el foco. Cada día se nombra con lo que dice la burbuja.
+  const [activeIndex, setActiveIndex] = useState(data.length - 1);
+  const [focusedIndex, setFocusedIndex] = useState(null);
+  const [, setScrollTick] = useState(0);
+  const dayRefs = useRef([]);
+  const rovingIndex = Math.min(activeIndex, data.length - 1);
   const padding = { top: 16, right: 38, bottom: 28, left: 34 };
-  const { scrollRef, frameWidth, width, overflows } = useChartFrame(padding.left + padding.right + data.length * MIN_DAY_STEP);
+  const { scrollRef, frameWidth, width } = useChartFrame(padding.left + padding.right + data.length * MIN_DAY_STEP);
   const height = CHART_HEIGHT;
   const plotWidth = width - padding.left - padding.right;
   const plotHeight = height - padding.top - padding.bottom;
@@ -356,14 +364,26 @@ function ExternalLoadPlot({ data }) {
   const kmAreaPath = points.length ? `${kmPath} L ${points.at(-1).x} ${plotBottom} L ${points[0].x} ${plotBottom} Z` : '';
   const minPath = points.map((p, i) => `${i===0?'M':'L'} ${p.x} ${p.yMin}`).join(' ');
 
-  const hoveredDay = hoveredIndex === null ? null : points[hoveredIndex];
+  const onDayKeyDown = (event, i) => {
+    const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: points.length - 1 }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    const target = Math.min(points.length - 1, Math.max(0, next));
+    setActiveIndex(target);
+    dayRefs.current[target]?.focus();
+  };
+
+  // La burbuja sigue al ratón y, si no hay ratón encima, al día con el foco de teclado.
+  const shownIndex = hoveredIndex ?? focusedIndex;
+  const hoveredDay = shownIndex === null ? null : points[shownIndex];
   const tooltipWidth = 150;
 
   return (
     <section className="panel chart-card external-load-chart">
       <PanelHeading title="Carga externa acumulada" description={EXTERNAL_DESCRIPTION} />
       <div className="chart-frame">
-        <div className="chart-scroll" ref={scrollRef} onScroll={() => setHoveredIndex(null)} {...scrollRegion(overflows, 'Gráfica de carga externa')}>
+        {/* Sin región enfocable propia (R5): las flechas en los días ya desplazan el marco, como en la carga interna. */}
+        <div className="chart-scroll" ref={scrollRef} onScroll={() => { setHoveredIndex(null); setScrollTick((tick) => tick + 1); }}>
           {frameWidth > 0 && (
           <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} className="line-chart">
              <defs>
@@ -388,12 +408,28 @@ function ExternalLoadPlot({ data }) {
 
              {points.map((p, i) => <circle key={`km-${i}`} cx={p.x} cy={p.yKm} r={dotRadius} fill="var(--ink)" stroke="var(--surface)" strokeWidth="1.5" />)}
 
+             <g role="group" aria-label="Días de la carga externa acumulada: flechas para moverse">
              {points.map((p, i) => (
                <rect key={`interact-${i}`} x={Math.max(0, p.x - dx/2)} y={padding.top} width={dx} height={plotHeight} fill="transparent"
-                  onMouseEnter={() => setHoveredIndex(i)}
+                  ref={(element) => { dayRefs.current[i] = element; }}
+                  className="chart-day-hit"
+                  role="img"
+                  tabIndex={i === rovingIndex ? 0 : -1}
+                  aria-label={rollingDescription(p)}
+                  onMouseMove={() => setHoveredIndex(i)}
                   onMouseLeave={() => setHoveredIndex(null)}
+                  onFocus={(event) => {
+                    // Con el ratón (clic, sin :focus-visible) la burbuja sigue al ratón; solo el teclado la mueve (R5).
+                    const byKeyboard = event.currentTarget.matches(':focus-visible');
+                    setActiveIndex(i);
+                    setFocusedIndex(byKeyboard ? i : null);
+                    if (byKeyboard) setHoveredIndex(null);
+                  }}
+                  onBlur={() => setFocusedIndex(null)}
+                  onKeyDown={(event) => onDayKeyDown(event, i)}
                />
              ))}
+             </g>
 
              {points.map((p, i) => showsDateLabel(i, points.length, dx) ? (
                <text key={`x-${i}`} x={p.x} y={height - 8} textAnchor="middle" className="chart-axis-label">{Number(p.date.slice(-2))}</text>
@@ -403,7 +439,7 @@ function ExternalLoadPlot({ data }) {
         </div>
 
         {hoveredDay && (
-          <div className="chart-tooltip" style={{ left: tooltipLeft(hoveredDay.x, scrollRef.current, frameWidth, tooltipWidth), width: tooltipWidth }}>
+          <div className="chart-tooltip" aria-hidden="true" style={{ left: tooltipLeft(hoveredDay.x, scrollRef.current, frameWidth, tooltipWidth), width: tooltipWidth }}>
             <b className="chart-tooltip-date">{dayDate(hoveredDay.date)} · últimos 7 días</b>
             <div style={{ marginBottom: 4 }}><strong>{format(hoveredDay.rollingDistance)}</strong> km</div>
             <div><strong>{format(hoveredDay.rollingMinutes)}</strong> min</div>

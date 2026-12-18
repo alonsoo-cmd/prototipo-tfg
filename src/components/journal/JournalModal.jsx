@@ -82,6 +82,7 @@ export function JournalModal({ session, initialValues, onClose, onSave, hidePers
   const closeRef = useRef(requestClose);
   closeRef.current = requestClose;
   const focusAfter = useFocusAfter();
+  const injuryRegionRef = useRef(null);
 
   // Foco inicial, Escape para cerrar, fondo sin desplazarse (como ModalShell) y devolución del foco al cerrar.
   useEffect(() => {
@@ -281,7 +282,7 @@ export function JournalModal({ session, initialValues, onClose, onSave, hidePers
             <summary><Icon icon={ChevronDown} className="journal-optional-chevron" /><span>Molestias</span><small>{injuries.length ? `${injuries.length} ${injuries.length === 1 ? 'molestia registrada' : 'molestias registradas'}` : 'Sin molestias registradas'}</small></summary>
             <div className="journal-optional-body">
               <p className="wellbeing-help">Añade cada molestia de hoy, indica cuánto duele y describe qué ha pasado si lo necesitas.</p>
-              <label className="field-label">Parte del cuerpo<select value={selectedRegion} onChange={(event) => {
+              <label className="field-label">Parte del cuerpo<select ref={injuryRegionRef} value={selectedRegion} onChange={(event) => {
                 const region = event.target.value;
                 const existing = injuries.find((item) => (item.regionId || item.region) === region);
                 setSelectedRegion(region);
@@ -299,11 +300,19 @@ export function JournalModal({ session, initialValues, onClose, onSave, hidePers
                   const regionKey = selectedRegion === 'otro' ? `otro:${otherRegion.trim().toLocaleLowerCase('es-ES')}` : selectedRegion;
                   setInjuries((current) => [...current.filter((item) => (item.regionId || item.region) !== selectedRegion), { region: regionKey, regionId: selectedRegion, regionLabel, otherRegion: selectedRegion === 'otro' ? otherRegion.trim() : '', level: injuryLevel, description: injuryDescription.trim() }]);
                   setSelectedRegion(''); setOtherRegion(''); setInjuryDescription('');
-                  // El botón desaparece: el foco pasa al «Quitar» de la molestia recién añadida (va la última).
+                  // El botón desaparece: el foco pasa al «Quitar» de la molestia recién añadida (va la última),
+                  // igual que en Inicio (R5).
                   focusAfter(() => formRef.current?.querySelector('.injury-marked-list li:last-child button'));
                 }}>Añadir molestia</button>
               </div>}
-              {injuries.length > 0 && <ul className="injury-marked-list">{injuries.map((injury) => <li key={injury.region}><span><b>{injury.regionLabel || injuryRegions.find((region) => region.id === injury.region)?.label || injury.otherRegion || 'Otra zona'} · {injury.level}/10</b>{injury.description && <small>{injury.description}</small>}</span><button type="button" aria-label={`Quitar ${injury.regionLabel || injury.otherRegion || injury.region}`} onClick={() => setInjuries((current) => current.filter((item) => item.region !== injury.region))}>Quitar</button></li>)}</ul>}
+              {injuries.length > 0 && <ul className="injury-marked-list">{injuries.map((injury, index, list) => <li key={injury.region}><span><b>{injury.regionLabel || injuryRegions.find((region) => region.id === injury.region)?.label || injury.otherRegion || 'Otra zona'} · {injury.level}/10</b>{injury.description && <small>{injury.description}</small>}</span><button type="button" aria-label={`Quitar ${injury.regionLabel || injury.otherRegion || injury.region}`} data-injury-region={injury.region} onClick={() => {
+                setInjuries((current) => current.filter((item) => item.region !== injury.region));
+                // Como en Inicio (5.3e, R5): al «Quitar» vecino o, si no queda ninguno, a la zona; nunca a body.
+                // Sin molestias el bloque se pliega y la zona no se ve: entonces, a su resumen «Molestias».
+                const neighbour = list[index + 1] || list[index - 1];
+                focusAfter(() => (neighbour && formRef.current?.querySelector(`[data-injury-region="${CSS.escape(neighbour.region)}"]`))
+                  || (injuryRegionRef.current?.closest('details')?.open ? injuryRegionRef.current : formRef.current?.querySelector('.injury-fieldset > summary')));
+              }}>Quitar</button></li>)}</ul>}
             </div>
           </details>}
         </div>

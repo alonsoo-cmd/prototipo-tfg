@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import InfoTip from '../../components/ui/InfoTip.jsx';
-import Toast from '../../components/ui/Toast.jsx';
+import Toast, { useNotice } from '../../components/ui/Toast.jsx';
 import { currentUser, initialAthleteProfile, initialCoachExperience } from '../../data/initialState.js';
 import { glossary } from '../../domain/glossary.js';
 import { formatLongDate } from '../../utils/format.js';
@@ -38,7 +38,7 @@ export default function Profile({ role = 'atleta', preparation = null, email = '
   const [raceToAdd, setRaceToAdd] = useState('');
   const [stravaUrl, setStravaUrl] = useState('');
   const [garminUrl, setGarminUrl] = useState('');
-  const [toast, setToast] = useState('');
+  const [toast, setToast] = useNotice(); // con clave: el mismo texto dos veces se anuncia dos veces (R5)
   // Borrador de la experiencia del entrenador: solo se conserva al pulsar «Guardar cambios».
   const isCoach = role === 'entrenador';
   const [experience, setExperience] = useState(coachExperience);
@@ -184,7 +184,7 @@ export default function Profile({ role = 'atleta', preparation = null, email = '
         </dl>
       </section>
     </div>
-    <Toast message={toast} onDone={() => setToast('')} />
+    <Toast message={toast?.text || ''} id={toast?.id} onDone={() => setToast('')} />
   </form>;
 }
 

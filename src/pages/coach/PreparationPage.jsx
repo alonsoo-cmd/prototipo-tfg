@@ -9,7 +9,7 @@ import { NewPreparationModal, OverviewModal, TemplatePickerModal } from './prepa
 import { WorkoutEditor } from '../../components/workouts/WorkoutEditor.jsx';
 import { format, formatLongDate } from '../../utils/format.js';
 import InfoTip, { TermLabel } from '../../components/ui/InfoTip.jsx';
-import Toast from '../../components/ui/Toast.jsx';
+import Toast, { useAnnounce, useNotice } from '../../components/ui/Toast.jsx';
 import DatePicker from '../../components/ui/DatePicker.jsx';
 import { CURRENT_WEEK, today, todayKey } from '../../domain/calendar.js';
 import HrPercent from '../../components/ui/HrPercent.jsx';
@@ -34,7 +34,9 @@ export default function PreparationPage({ initialAthleteId = null, hasOwnPlan = 
   const [editingDay, setEditingDay] = useState(null);
   const [showAllDays, setShowAllDays] = useState(false);
   const [showAllWeeks, setShowAllWeeks] = useState(false);
-  const [notice, setNotice] = useState('');
+  // Con clave (R5): copiar dos veces el mismo día se anuncia dos veces.
+  const [notice, setNotice] = useNotice();
+  useAnnounce(notice?.text, notice?.id);
   const [startingAthlete, setStartingAthlete] = useState(null);
   const [dropTarget, setDropTarget] = useState('');
   const [templateTypeFilter, setTemplateTypeFilter] = useState('all');
@@ -254,6 +256,8 @@ export default function PreparationPage({ initialAthleteId = null, hasOwnPlan = 
     setSelectedWeek(CURRENT_WEEK);
     setStartingAthlete(null);
     setNotice(`Preparación de ${candidate.name} iniciada.`);
+    // Su «Iniciar preparación» desaparece de la lista: el foco va al título de la preparación nueva (R5).
+    focusAfter(() => document.getElementById('active-preparation-title'));
   };
 
   // Tras deshacer desde el aviso, o si se va con el foco dentro, el foco queda en las acciones de la semana.
@@ -265,7 +269,7 @@ export default function PreparationPage({ initialAthleteId = null, hasOwnPlan = 
   // Va dentro de la celda del día, que es zona de soltar: soltar un bloque sobre el aviso no debe aplicarlo
   // al día (sin preventDefault, el aviso tampoco acepta la suelta).
   const stopDrag = (event) => event.stopPropagation();
-  const planToast = <div className="toast-slot" onDragOver={stopDrag} onDrop={stopDrag}><Toast message={toast?.message || ''} onDone={() => setToast(null)} action={{ label: 'Deshacer', onClick: undo }} returnFocus={weekActionFocus} /></div>;
+  const planToast = <div className="toast-slot" onDragOver={stopDrag} onDrop={stopDrag}><Toast message={toast?.message || ''} id={toast} onDone={() => setToast(null)} action={{ label: 'Deshacer', onClick: undo }} returnFocus={weekActionFocus} /></div>;
 
   return <div className="content coach-preparation-page">
     <div className="page-heading">
@@ -285,7 +289,7 @@ export default function PreparationPage({ initialAthleteId = null, hasOwnPlan = 
     </section>
 
     <div className="active-prep-card">
-      <div className="active-prep-icon"><Icon icon={CalendarRange} size={20} /></div><div className="active-prep-info"><div className="eyebrow">PREPARACIÓN ACTIVA · {planWeeks.length < plannedWeeks ? `${planWeeks.length} DE ${plannedWeeks} SEMANAS PLANIFICADAS` : `${planWeeks.length} SEMANAS`} · {athleteObjectives.length} {athleteObjectives.length === 1 ? 'OBJETIVO' : 'OBJETIVOS'}</div><h2>{preparationTitle}</h2><p>{athlete.name} · {athletePreparation?.duration || athlete.duration} · {athleteObjectives.map((item) => item.name).join(' · ') || 'Sin objetivos asociados'}</p></div>
+      <div className="active-prep-icon"><Icon icon={CalendarRange} size={20} /></div><div className="active-prep-info"><div className="eyebrow">PREPARACIÓN ACTIVA · {planWeeks.length < plannedWeeks ? `${planWeeks.length} DE ${plannedWeeks} SEMANAS PLANIFICADAS` : `${planWeeks.length} SEMANAS`} · {athleteObjectives.length} {athleteObjectives.length === 1 ? 'OBJETIVO' : 'OBJETIVOS'}</div><h2 id="active-preparation-title" tabIndex={-1}>{preparationTitle}</h2><p>{athlete.name} · {athletePreparation?.duration || athlete.duration} · {athleteObjectives.map((item) => item.name).join(' · ') || 'Sin objetivos asociados'}</p></div>
       <button className="button secondary with-icon" onClick={onProfile}>Perfil <Icon icon={ArrowRight} /></button>
     </div>
 
@@ -295,7 +299,7 @@ export default function PreparationPage({ initialAthleteId = null, hasOwnPlan = 
         <div><strong>{objective.name}</strong><small>{objective.distance}{objective.eventDate ? ` · ${formatLongDate(objective.eventDate)}` : ''}</small></div>
         <button className="remove-pill" type="button" data-objective-id={objective.id} aria-label={`Quitar objetivo ${objective.name}`} onClick={() => removeObjective(objective)}>Quitar</button>
       </li>)}</ul> : <p className="coach-objective-empty">Esta preparación todavía no tiene objetivos.</p>}
-      <Toast message={objectiveToast?.message || ''} onDone={() => setObjectiveToast(null)} action={objectiveToast?.undo ? { label: 'Deshacer', onClick: objectiveToast.undo } : null} returnFocus={() => document.getElementById('coach-objectives-title')} />
+      <Toast message={objectiveToast?.message || ''} id={objectiveToast} onDone={() => setObjectiveToast(null)} action={objectiveToast?.undo ? { label: 'Deshacer', onClick: objectiveToast.undo } : null} returnFocus={() => document.getElementById('coach-objectives-title')} />
       <form className="coach-objective-form" onSubmit={addObjective}>
         <label className="field-label">Nombre del objetivo<input ref={objectiveNameRef} value={newObjective.name} onChange={(event) => setNewObjective((draft) => ({ ...draft, name: event.target.value }))} placeholder="Ej. 10K de otoño" /></label>
         <label className="field-label">Distancia<select value={newObjective.distance} onChange={(event) => setNewObjective((draft) => ({ ...draft, distance: event.target.value }))}>{objectiveDistances.map((distance) => <option key={distance}>{distance}</option>)}</select></label>
@@ -432,7 +436,8 @@ export default function PreparationPage({ initialAthleteId = null, hasOwnPlan = 
         <button className="button primary" type="button" onClick={() => setStartingAthlete(candidate)}>Iniciar preparación</button>
       </article>)}</div> : <p className="practical-empty-state">No hay atletas disponibles que cumplan estos requisitos.</p>}
     </section>
-    {notice && <p className="coach-save-notice" role="status">{notice}</p>}
+    {/* Sin role="status": lo anuncia la región viva común de los avisos, que ya está montada (R5, K31). */}
+    {notice && <p className="coach-save-notice">{notice.text}</p>}
 
     {templatePickerDay && <TemplatePickerModal
       day={templatePickerDay}

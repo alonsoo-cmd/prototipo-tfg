@@ -8,7 +8,7 @@ import DiaryAveragesModal from '../../components/modals/DiaryAveragesModal.jsx';
 import { JournalModal } from '../../components/journal/JournalModal.jsx';
 import { logKey } from '../../domain/training.js';
 import { weekPhase } from '../../data/phases.js';
-import Toast from '../../components/ui/Toast.jsx';
+import Toast, { useNotice } from '../../components/ui/Toast.jsx';
 import './Diary.css';
 import InfoTip, { TermLabel } from '../../components/ui/InfoTip.jsx';
 import { format } from '../../utils/format.js';
@@ -35,7 +35,7 @@ export default function Diary({
 }) {
   const [journalDay, setJournalDay] = useState(null);
   const [showAverages, setShowAverages] = useState(false);
-  const [toast, setToast] = useState('');
+  const [toast, setToast] = useNotice(); // con clave: el mismo texto dos veces se anuncia dos veces (R5)
   const visibleWeek = coachWeeks.find((item) => item.number === week);
   const weekSessions = visibleWeek?.days || sessions;
   const objectives = preparation?.objectives || [];
@@ -212,7 +212,7 @@ export default function Diary({
           fcMax={fcMax}
         />
       )}
-      <Toast message={toast} onDone={() => setToast('')} />
+      <Toast message={toast?.text || ''} id={toast?.id} onDone={() => setToast('')} />
     </div>
   );
 }

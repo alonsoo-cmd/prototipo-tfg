@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { Pencil, Plus, Trash2, TriangleAlert } from 'lucide-react';
 import Icon from '../../../components/ui/Icon.jsx';
 import { useFocusAfter } from '../../../components/ui/keyboard.js';
+import { useAnnounce } from '../../../components/ui/Toast.jsx';
 
 export const MAX_COACH_TITLES = 5;
 export const MAX_COACH_DESCRIPTION = 500;
@@ -35,6 +36,10 @@ export default function CoachExperienceSection({ value, onChange, unsaved = fals
   const currentYear = new Date().getFullYear();
   const { description, titles } = value;
   const limitReached = titles.length >= MAX_COACH_TITLES;
+  // El aviso de límite se anuncia desde la región viva común (R5, K31) al llegar a él, no si ya lo estaba al abrir.
+  const limitAtMount = useRef(limitReached);
+  if (!limitReached) limitAtMount.current = false;
+  useAnnounce(limitReached && !limitAtMount.current ? `Has alcanzado el máximo de ${MAX_COACH_TITLES} títulos. Elimina uno para poder añadir otro.` : '');
   const isValid = (title) => Boolean(title.name.trim()) && title.year.length === 4 && !yearError(title.year, currentYear);
   const addError = yearError(newTitle.year, currentYear);
   const editError = editing ? yearError(editing.year, currentYear) : '';
@@ -72,7 +77,7 @@ export default function CoachExperienceSection({ value, onChange, unsaved = fals
   return <section className="panel profile-coach-panel" aria-labelledby="coach-experience-title">
     <div className="panel-title">
       <div><h2 id="coach-experience-title">Experiencia como entrenador</h2></div>
-      {unsaved && <span className="unsaved-tag" role="status">Cambios sin guardar</span>}
+      {unsaved && <span className="unsaved-tag">Cambios sin guardar</span>}
     </div>
 
     <div className="coach-experience-grid">
@@ -123,7 +128,7 @@ export default function CoachExperienceSection({ value, onChange, unsaved = fals
           <button type="button" className="button with-icon" disabled={limitReached || !isValid(newTitle)} onClick={addTitle}><Icon icon={Plus} />Añadir título</button>
         </div>
         {addError && !limitReached && <p className="coach-title-error" role="alert">{addError}</p>}
-        {limitReached && <p className="coach-titles-limit" role="status"><Icon icon={TriangleAlert} />Has alcanzado el máximo de {MAX_COACH_TITLES} títulos. Elimina uno para poder añadir otro.</p>}
+        {limitReached && <p className="coach-titles-limit"><Icon icon={TriangleAlert} />Has alcanzado el máximo de {MAX_COACH_TITLES} títulos. Elimina uno para poder añadir otro.</p>}
       </div>
     </div>
   </section>;

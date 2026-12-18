@@ -5,7 +5,7 @@ import { useAppState } from '../state/useAppState.js';
 import AppRoutes from './AppRoutes.jsx';
 import AppModals from './AppModals.jsx';
 import { pageTitle } from './navigation.js';
-import Toast from '../components/ui/Toast.jsx';
+import Toast, { ToastAnnouncer } from '../components/ui/Toast.jsx';
 
 /** Lleva el foco al título de la página (o al main si no tiene). */
 function focusPageHeading(options) {
@@ -56,5 +56,6 @@ export default function App() {
 
     <AppModals state={state} />
     <Toast message={toast} onDone={() => setToast('')} />
+    <ToastAnnouncer />
   </div>;
 }

@@ -4,6 +4,7 @@ import ModalShell from '../../components/modals/ModalShell.jsx';
 import Metric from '../../components/ui/Metric.jsx';
 import { Search } from 'lucide-react';
 import Icon from '../../components/ui/Icon.jsx';
+import { useAnnounce } from '../../components/ui/Toast.jsx';
 
 const normalize = (text) => text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLocaleLowerCase('es-ES');
 
@@ -16,6 +17,11 @@ export default function FindCoach({ onRequest, requestCoach = null, onSelfPrepar
   const [location, setLocation] = useState('');
   const [specialty, setSpecialty] = useState('');
   const [profile, setProfile] = useState(null);
+  // La solicitud pendiente se anuncia desde la región viva común, ya montada (R5, K31), al enviarla;
+  // si ya estaba al abrir la página, no.
+  const requestAtMount = useRef(requestCoach);
+  if (requestCoach !== requestAtMount.current) requestAtMount.current = null;
+  useAnnounce(requestCoach && !requestAtMount.current ? `Has enviado una solicitud a ${requestCoach}. Mientras esté pendiente no puedes solicitar otra preparación.` : '');
 
   const results = useMemo(() => coaches.filter((coach) =>
     normalize(coach.name).includes(normalize(query.trim()))
@@ -45,7 +51,7 @@ export default function FindCoach({ onRequest, requestCoach = null, onSelfPrepar
       <div><b>¿Prefieres planificarte tú?</b><small>Como entrenador puedes crear tu propia preparación con las mismas herramientas que usas con tus atletas.</small></div>
       <button className="button primary" onClick={onSelfPrepare}>Crear mi propia preparación</button>
     </div>}
-    {requestCoach && <p className="find-coach-pending" role="status">Has enviado una solicitud a <b>{requestCoach}</b>. Mientras esté pendiente no puedes solicitar otra preparación.</p>}
+    {requestCoach && <p className="find-coach-pending">Has enviado una solicitud a <b>{requestCoach}</b>. Mientras esté pendiente no puedes solicitar otra preparación.</p>}
 
     <div className="search-row find-coach-filters">
       <label className="search-field">

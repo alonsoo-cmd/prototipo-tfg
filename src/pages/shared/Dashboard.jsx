@@ -6,7 +6,7 @@ import { historyForRole } from '../../data/groupHistory.js';
 import { JournalModal, missingWellbeingFields } from '../../components/journal/JournalModal.jsx';
 import { injuryRegions, wellbeingScales } from '../../domain/wellbeing.js';
 import { weekPhase } from '../../data/phases.js';
-import Toast from '../../components/ui/Toast.jsx';
+import Toast, { useNotice } from '../../components/ui/Toast.jsx';
 import HrPercent from '../../components/ui/HrPercent.jsx';
 import WorkoutStatus from '../../components/ui/WorkoutStatus.jsx';
 import './Dashboard.css';
@@ -48,12 +48,14 @@ export default function Dashboard({ role, weeks, preparation = null, fcMax = 200
   const [injuryRegion, setInjuryRegion] = useState('');
   const [injuryLevel, setInjuryLevel] = useState(1);
   const [injuryDescription, setInjuryDescription] = useState('');
-  // «Añadir molestia» y «Quitar» desaparecen al usarlos: el foco va a la zona o al «Quitar» vecino (5.3e).
+  // «Añadir molestia» y «Quitar» desaparecen al usarlos (5.3e). Añadir lleva el foco al «Quitar» de la
+  // molestia nueva, como el diario (R5): su nombre dice qué zona se ha añadido y la zona sigue justo antes.
+  // Quitar lo lleva al «Quitar» vecino o, si no queda ninguno, a la zona.
   const injuryRegionRef = useRef(null);
   const focusAfter = useFocusAfter();
   const [otherRegion, setOtherRegion] = useState('');
   const [saveStatus, setSaveStatus] = useState(null);
-  const [toast, setToast] = useState('');
+  const [toast, setToast] = useNotice(); // con clave: el mismo texto dos veces se anuncia dos veces (R5)
   const wellbeingMissing = missingWellbeingFields({ ...(todayLog || {}), ...wellbeingDraft });
   const wellbeingLogged = ['mood', 'fatigue', 'soreness', 'sleep', 'stress'].some((key) => todayLog?.[key] !== '' && todayLog?.[key] !== undefined);
 
@@ -166,7 +168,7 @@ export default function Dashboard({ role, weeks, preparation = null, fcMax = 200
                     const injury = { region, regionId: injuryRegion, regionLabel: label, otherRegion: injuryRegion === 'otro' ? otherRegion.trim() : '', level: injuryLevel, description: injuryDescription.trim() };
                     setWellbeingDraft((current) => ({ ...current, injuries: [...(current.injuries || todayLog?.injuries || []).filter((item) => item.region !== region && item.regionId !== injuryRegion), injury] }));
                     setInjuryRegion(''); setOtherRegion(''); setInjuryDescription(''); setInjuryLevel(1);
-                    injuryRegionRef.current?.focus();
+                    focusAfter(() => document.querySelector(`[data-injury-region="${CSS.escape(region)}"]`) || injuryRegionRef.current);
                   }}>Añadir molestia</button>
                 </>}
               </div>
@@ -245,7 +247,7 @@ export default function Dashboard({ role, weeks, preparation = null, fcMax = 200
           <WeeklySummary weekNumber={planWeekNumber} history={history} />
         </div>
       </section>
-      <Toast message={toast} onDone={() => setToast('')} />
+      <Toast message={toast?.text || ''} id={toast?.id} onDone={() => setToast('')} />
     </div>
   );
 }

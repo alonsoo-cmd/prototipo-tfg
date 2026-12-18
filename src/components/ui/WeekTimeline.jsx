@@ -143,7 +143,7 @@ export default function WeekTimeline({
       </div>
 
       {isViewingDifferentWeek && (
-        <div className={`week-history-alert ${selectedStatus}`} role="status">
+        <div className={`week-history-alert ${selectedStatus}`}>
           <span>
             {selectedStatus === 'past'
               ? `Estás consultando el histórico de la Semana ${selectedWeek} (Realizada).`
