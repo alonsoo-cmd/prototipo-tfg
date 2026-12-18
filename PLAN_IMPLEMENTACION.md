@@ -290,6 +290,7 @@
 ### 4.9 Preparaciones (L, opcional)
 - **Visto:** la página mide unos 7.000 px de alto en móvil.
 - [ ] Dividirla en pestañas: Resumen práctico, Plan semanal y Objetivos.
+  *(18 dic: aplazada por decisión del usuario; queda pendiente fuera de este rediseño)*
 
 ---
 
