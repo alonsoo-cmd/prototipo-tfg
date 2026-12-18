@@ -120,6 +120,8 @@
 .avg-metric {
   display: flex;
   flex-direction: column;
+  /* Cifra al pie (R4, D35): con un rótulo de dos líneas, las cifras de la fila siguen alineadas. */
+  justify-content: space-between;
   gap: 5px;
   padding: 10px 11px;
   border: 1px solid var(--ink-soft-t10);

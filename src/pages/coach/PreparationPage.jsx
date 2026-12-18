@@ -450,7 +450,7 @@ export default function PreparationPage({ initialAthleteId = null, hasOwnPlan = 
     {showAllDays && <OverviewModal title={`Todos los entrenamientos · ${athlete.name}`} onClose={() => setShowAllDays(false)}>
       {completedHistory.slice().reverse().map((day) => <div className="overview-row" key={day.id}>
         <b>Semana {day.preparationWeek} · {day.day} ({formatShortDate(day.date)}) · {day.type}</b>
-        <span>{day.distance ? format(day.distance) : '—'} km · {day.minutes || '—'} min · {isCyclingWorkout(day.type) ? `Velocidad ${day.speed || calculateSpeed(day.minutes, day.distance) || '—'} km/h` : `Ritmo ${day.pace || '—'} min/km`} · FC {day.averageHr || '—'} ppm · {day.status}</span>
+        <span>{withUnit(day.distance && format(day.distance), 'km')} · {withUnit(day.minutes, 'min')} · {isCyclingWorkout(day.type) ? `Velocidad ${withUnit(day.speed || calculateSpeed(day.minutes, day.distance), 'km/h')}` : `Ritmo ${withUnit(day.pace, 'min/km')}`} · FC {withUnit(day.averageHr, 'ppm')} · {day.status}</span>
         <span>Fatiga {day.fatigue || '—'} · Irritabilidad {day.mood || '—'} · Agujetas {day.soreness || '—'} · Mal descanso {day.sleep || '—'} · Estrés {day.stress || '—'} · WT {day.wellbeingTotal || '—'}/50</span>
         {day.notes && <span style={{ color: 'var(--ink-soft)', fontStyle: 'italic' }}>“{day.notes}”</span>}
       </div>)}
@@ -459,15 +459,14 @@ export default function PreparationPage({ initialAthleteId = null, hasOwnPlan = 
     {showAllWeeks && <OverviewModal title={`Semanas · ${athlete.name}`} onClose={() => setShowAllWeeks(false)}>{planWeeks.map((week) => {
       const status = getWeekStatus(week.number);
       const sum = sumDays(week.days);
-      return <button className="overview-row" key={week.number} onClick={() => { setSelectedWeek(week.number); setShowAllWeeks(false); }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <b>Semana {week.number} · {week.phase}</b>
-          <span className={`week-timeline-badge with-icon ${status}`}>
-            {status === 'past' && '✓ Realizada'}
-            {status === 'current' && <><Icon icon={CircleDot} size={12} /> Actual</>}
-            {status === 'future' && 'Planificada'}
-          </span>
-        </div>
+      // Columnas fijas (R4, D34): la píldora de estado ya no se mueve con el largo de la fase.
+      return <button className="overview-row overview-week-row" key={week.number} onClick={() => { setSelectedWeek(week.number); setShowAllWeeks(false); }}>
+        <b>Semana {week.number} · {week.phase}</b>
+        <span className={`week-timeline-badge with-icon ${status}`}>
+          {status === 'past' && '✓ Realizada'}
+          {status === 'current' && <><Icon icon={CircleDot} size={12} /> Actual</>}
+          {status === 'future' && 'Planificada'}
+        </span>
         <span>{format(sum.km)} km · {sum.mins} min</span>
         <span>{week.days.filter((day) => day.type && day.type !== 'Descanso').length} entrenamientos</span>
       </button>;
@@ -479,8 +478,13 @@ export default function PreparationPage({ initialAthleteId = null, hasOwnPlan = 
 function Stat({ label, value, hero = false }) { return <div className={`coach-total${hero ? ' is-hero' : ''}`}><small><TermLabel>{label}</TermLabel></small><b>{value}</b></div>; }
 
 function LogValue({ label, value, unit = '', prefix = '' }) {
-  return <div className="practical-log-value"><small><TermLabel>{label}</TermLabel></small><b>{value ? <>{prefix}<Num>{value}</Num>{unit ? ` ${unit}` : ''}</> : '—'}</b></div>;
+  // Sin dato, «—» sin unidad (R4, D32): un no realizado trae el ritmo como «—» y decía «— min/km».
+  const hasValue = value && value !== '—';
+  return <div className="practical-log-value"><small><TermLabel>{label}</TermLabel></small><b>{hasValue ? <>{prefix}<Num>{value}</Num>{unit ? ` ${unit}` : ''}</> : '—'}</b></div>;
 }
+
+/** Cifra con su unidad, o «—» sin unidad si no hay dato (R4, D32). */
+const withUnit = (value, unit) => (value && value !== '—' ? `${value} ${unit}` : '—');
 
 /** Cifra en JetBrains Mono (4.2): el texto y las unidades que la rodean siguen en sans. */
 function Num({ children }) { return <span className="num">{children}</span>; }

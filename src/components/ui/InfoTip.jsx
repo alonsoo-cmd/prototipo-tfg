@@ -53,5 +53,8 @@ export default function InfoTip({ term, text, label }) {
 /** Etiqueta que añade el ⓘ automáticamente si contiene un término del glosario. */
 export function TermLabel({ children }) {
   const key = glossaryKeyFor(children);
-  return <>{children}{key && <InfoTip term={key} />}</>;
+  if (!key || typeof children !== 'string') return <>{children}{key && <InfoTip term={key} />}</>;
+  // La ⓘ no baja sola a otra línea (R4, D32 y D35): va pegada a la última palabra del rótulo.
+  const cut = children.trimEnd().lastIndexOf(' ') + 1;
+  return <>{children.slice(0, cut)}<span className="term-label-tail">{children.slice(cut)}<InfoTip term={key} /></span></>;
 }

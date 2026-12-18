@@ -56,6 +56,8 @@ export function OverviewModal({ title, onClose, children }) {
   return <ModalShell wide className="overview-modal" labelledBy="overview-title" onClose={onClose}>
     <h2 id="overview-title">{title}</h2>
     <div ref={listRef} className="overview-list" {...(overflows && { tabIndex: 0, role: 'region', 'aria-labelledby': 'overview-title' })}>{children}</div>
+    {/* «Cerrar» al pie, como el resto de modales (R4, D34). */}
+    <div className="inline-actions"><button className="button primary" type="button" onClick={onClose}>Cerrar</button></div>
   </ModalShell>;
 }
 

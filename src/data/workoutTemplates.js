@@ -65,7 +65,8 @@ export function createSampleWorkoutTemplates() {
       : type === 'Bicicleta'
         ? Math.round((mins / 60) * cyclingSpeed * variation * 10) / 10
         : Math.round((mins / ((sessionPace[type] || 5.25) * variation)) * 10) / 10;
-    const description = descriptions[type]?.[seed % 3] || `${type}: sesión de ejemplo ${index + 1}`;
+    // La segunda vuelta de tipos (index ≥ 15) toma otra descripción: antes repetía la misma (R4).
+    const description = descriptions[type]?.[(seed + Math.floor(index / workoutTypes.length)) % 3] || `${type}: sesión de ejemplo ${index + 1}`;
     const details = {};
     if (!['Descanso', 'Acondicionamiento físico'].includes(type)) {
       details.rpeMin = String(3 + (seed % 4));
