@@ -167,7 +167,6 @@
 }
 .analytics-table td:nth-child(4) { min-width: 190px; white-space: normal; }
 .phase-chip { color: var(--ink-soft); font-size: var(--text-xs); }
-.status-chip.complete { background: var(--session-easy-t10); color: var(--ok-s70); }
 
 .summary-analytics-table { min-width: 540px; }
 .summary-analytics-table th:not(:first-child),
@@ -182,7 +181,6 @@
 
 .charts-section { padding-bottom: 20px; }
 .chart-grid { display: grid; gap: 14px; }
-.three-charts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .two-charts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .chart-card { min-width: 0; padding: 15px 16px 13px; overflow: hidden; }
 .chart-card .panel-title { align-items: flex-start; min-height: 39px; }
@@ -256,16 +254,11 @@
   .training-calendar-week-summary { padding: 4px; }
 }
 
-@media (max-width: 1120px) {
-  .three-charts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-
 @media (max-width: 760px) {
   .data-toolbar { align-items: stretch; flex-direction: column-reverse; gap: 9px; }
   .data-filters { flex-wrap: wrap; }
   .data-filters label { flex: 1; min-width: 145px; }
   .data-filters select { width: 100%; }
-  .three-charts,
   .two-charts { grid-template-columns: minmax(0, 1fr); }
 }
 

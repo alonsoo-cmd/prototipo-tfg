@@ -334,7 +334,6 @@
 }
 
 .today-save-status { grid-column: 2; margin: 0; font-size: var(--text-sm); font-weight: 600; }
-.today-save-status.success { color: var(--ok-s70); }
 .today-save-status.error { color: var(--bad-s80); }
 @media (max-width: 760px) { .today-save-status { grid-column: 1; } }
 
