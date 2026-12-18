@@ -6,12 +6,16 @@ import { ChartsSection } from './data/ChartsSection.jsx';
 import './DataPage.css';
 import InfoTip from '../../components/ui/InfoTip.jsx';
 import { dayDate, today } from '../../domain/calendar.js';
+import { useTabs } from '../../components/ui/keyboard.js';
+
+const SECTIONS = ['data', 'charts'];
 
 export default function DataPage({ trainingLogs = {}, setTrainingLogs, onSession, role, coachWeeks = [], fcMax = 200 }) {
   const [section, setSection] = useState('data');
   const [period, setPeriod] = useState('last30');
   const [phase, setPhase] = useState('all');
-  
+  const { tabProps, panelProps } = useTabs(SECTIONS, section, setSection);
+
   const history = useMemo(() => historyForRole(role, trainingLogs, coachWeeks), [trainingLogs, role, coachWeeks]);
   const phaseFilterOptions = [...new Set(history.map((record) => record.phase).filter(Boolean))];
 
@@ -70,8 +74,8 @@ export default function DataPage({ trainingLogs = {}, setTrainingLogs, onSession
 
       <div className="data-toolbar">
         <div className="data-tabs" role="tablist" aria-label="Sección de datos">
-          <button role="tab" aria-selected={section === 'data'} className={section === 'data' ? 'active' : ''} onClick={() => setSection('data')}>Datos</button>
-          <button role="tab" aria-selected={section === 'charts'} className={section === 'charts' ? 'active' : ''} onClick={() => setSection('charts')}>Gráficas</button>
+          <button {...tabProps('data')} className={section === 'data' ? 'active' : ''}>Datos</button>
+          <button {...tabProps('charts')} className={section === 'charts' ? 'active' : ''}>Gráficas</button>
         </div>
         <div className="data-filters">
           <label>
@@ -92,6 +96,7 @@ export default function DataPage({ trainingLogs = {}, setTrainingLogs, onSession
         </div>
       </div>
 
+      <div {...panelProps()}>
       {section === 'data' ? (
         <DataSection
           records={filteredRecords}
@@ -111,6 +116,7 @@ export default function DataPage({ trainingLogs = {}, setTrainingLogs, onSession
           onSession={onSession}
         />
       )}
+      </div>
     </div>
   );
 }

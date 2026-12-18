@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 import { getWeekDateRange } from '../../../components/ui/WeekTimeline.jsx';
 import { workoutColor } from '../../../data/coachAthletes.js';
 import { capitalize, formatDate, formatNumber, groupBy, monthFormatter, sessionFromRecord, toDateKey } from './dataStats.js';
@@ -9,9 +9,13 @@ import HrPercent from '../../../components/ui/HrPercent.jsx';
 import { CalendarDays, Sigma, Table } from 'lucide-react';
 import Icon from '../../../components/ui/Icon.jsx';
 import { todayKey } from '../../../domain/calendar.js';
+import { scrollRegionProps, useHorizontalOverflow, useTabs } from '../../../components/ui/keyboard.js';
+
+const VIEW_MODES = ['table', 'calendar'];
 
 export function DataSection({ records, recentSevenDays, onSession, setTrainingLogs, fcMax = 200 }) {
   const [viewMode, setViewMode] = useState('table');
+  const { tabProps, panelProps } = useTabs(VIEW_MODES, viewMode, setViewMode);
   const sessionCount = records.filter((record) => !record.isRest).length; // los descansos no son sesiones
   const monthGroups = [...groupBy(records, (record) => record.date.slice(0, 7)).entries()]
     .sort(([monthA], [monthB]) => monthB.localeCompare(monthA));
@@ -22,27 +26,16 @@ export function DataSection({ records, recentSevenDays, onSession, setTrainingLo
         <div className="panel-header-with-actions">
           <PanelHeading title="Detalle de entrenamientos" description={`${sessionCount} sesiones dentro del periodo y fase seleccionados`} />
           <div className="view-mode-toggle" role="tablist" aria-label="Modo de visualización de entrenamientos">
-            <button
-              type="button"
-              role="tab"
-              aria-selected={viewMode === 'table'}
-              className={`view-mode-button ${viewMode === 'table' ? 'active' : ''}`}
-              onClick={() => setViewMode('table')}
-            >
+            <button {...tabProps('table')} className={`view-mode-button ${viewMode === 'table' ? 'active' : ''}`}>
               <Icon icon={Table} /> Tabla detallada
             </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={viewMode === 'calendar'}
-              className={`view-mode-button ${viewMode === 'calendar' ? 'active' : ''}`}
-              onClick={() => setViewMode('calendar')}
-            >
+            <button {...tabProps('calendar')} className={`view-mode-button ${viewMode === 'calendar' ? 'active' : ''}`}>
               <Icon icon={CalendarDays} /> Calendario
             </button>
           </div>
         </div>
 
+        <div {...panelProps()}>
         {viewMode === 'table' ? (
           <DetailedTrainingTable
             records={records}
@@ -64,6 +57,7 @@ export function DataSection({ records, recentSevenDays, onSession, setTrainingLo
             ))}
           </div>
         )}
+        </div>
       </section>
 
       <section className="panel data-table-panel recent-seven-panel">
@@ -109,24 +103,6 @@ function RpeBadge({ rpe }) {
   );
 }
 
-// Cuando la tabla o el calendario no caben y se desplazan en horizontal (móvil, tableta), su marco entra
-// en el orden del tabulador para poder moverla con las flechas; si cabe, no añade una parada más (2.4).
-function useHorizontalOverflow(mounted) {
-  const ref = useRef(null);
-  const [overflows, setOverflows] = useState(false);
-  useEffect(() => {
-    const element = ref.current;
-    if (!element) return undefined;
-    const update = () => setOverflows(element.scrollWidth > element.clientWidth + 1);
-    update();
-    const observer = new ResizeObserver(update);
-    observer.observe(element);
-    if (element.firstElementChild) observer.observe(element.firstElementChild);
-    return () => observer.disconnect();
-  }, [mounted]);
-  return [ref, overflows];
-}
-
 function DetailedTrainingTable({ records, onSession, setTrainingLogs, fcMax = 200 }) {
   const [scrollRef, overflows] = useHorizontalOverflow(records.length > 0);
   const weekGroups = useMemo(() => {
@@ -142,7 +118,7 @@ function DetailedTrainingTable({ records, onSession, setTrainingLogs, fcMax = 20
     <div
       ref={scrollRef}
       className="table-scroll detailed-training-table-wrap"
-      {...(overflows && { tabIndex: 0, role: 'region', 'aria-label': 'Tabla detallada de entrenamientos (se desplaza en horizontal)' })}
+      {...scrollRegionProps(overflows, 'Tabla detallada de entrenamientos')}
     >
       <table className="analytics-table detailed-analytics-table">
         <thead>
@@ -211,18 +187,22 @@ function DetailedTrainingTable({ records, onSession, setTrainingLogs, fcMax = 20
                     }
                   };
 
+                  const openSession = () => onSession?.(sessionFromRecord(record));
+
+                  // Con ratón vale toda la fila; con teclado, el botón de la fecha (5.3c): una fila no puede
+                  // ser un botón (perdería las celdas y llevaría dentro otro, la píldora de estado).
                   return (
-                    <tr
-                      key={record.id}
-                      className="training-record-row"
-                      onClick={() => onSession?.(sessionFromRecord(record))}
-                      tabIndex={0}
-                      role="button"
-                      aria-label={`Ver entrenamiento ${record.type} del ${formatDate(record.date)}`}
-                    >
+                    <tr key={record.id} className="training-record-row" onClick={openSession}>
                       <td className="date-col">
-                        <b>{record.day.slice(0, 3)}</b>
-                        <small>{formatDate(record.date)}</small>
+                        <button
+                          type="button"
+                          className="training-record-open"
+                          onClick={(event) => { event.stopPropagation(); openSession(); }}
+                          aria-label={`Ver sesión del ${record.day.toLowerCase()} ${formatDate(record.date)} · ${record.type}`}
+                        >
+                          <b>{record.day.slice(0, 3)}</b>
+                          <small>{formatDate(record.date)}</small>
+                        </button>
                       </td>
                       <td>
                         <StatusSemaphor
@@ -317,7 +297,7 @@ function TrainingCalendarMonth({ month, records, allRecords, onSession }) {
       <div
         ref={scrollRef}
         className="training-calendar-scroll"
-        {...(overflows && { tabIndex: 0, role: 'region', 'aria-label': `Calendario de ${monthLabel} (se desplaza en horizontal)` })}
+        {...scrollRegionProps(overflows, `Calendario de ${monthLabel}`)}
       >
       <div className="training-calendar-grid">
         {['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'].map((day) => <b className="training-calendar-weekday" key={day}>{day}</b>)}

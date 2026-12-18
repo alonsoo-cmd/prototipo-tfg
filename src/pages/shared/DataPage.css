@@ -142,8 +142,24 @@
 .analytics-table td b { color: var(--ink-soft-s80); font-weight: 600; }
 .training-record-row { cursor: pointer; }
 .training-record-row:hover td,
-.training-record-row:focus td { background: var(--line-t30); }
-.training-record-row:focus { outline: 2px solid var(--ink); outline-offset: -2px; }
+.training-record-row:focus-within td { background: var(--line-t30); }
+/* La fecha abre la sesión con teclado (5.3c): un botón sin aspecto de botón que ocupa su celda; el anillo
+   va por dentro para que el marco desplazable de la tabla no lo recorte. */
+.training-record-open {
+  display: block;
+  width: calc(100% + 12px);
+  margin: -4px -6px;
+  padding: 4px 6px;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.training-record-open:focus-visible { outline-offset: -1px; border-radius: var(--r-sm); }
+@media (max-width: 760px) {
+  .training-record-open { min-height: 40px; }
+}
 .analytics-table td:nth-child(4) { min-width: 190px; white-space: normal; }
 .phase-chip { color: var(--ink-soft); font-size: var(--text-xs); }
 .status-chip.complete { background: var(--session-easy-t10); color: var(--ok-s70); }
@@ -170,6 +186,9 @@
 /* Gráficas de carga (5.2a): el SVG se dibuja en px del marco; si no cabe, se desplaza dentro de él. */
 .chart-frame { position: relative; }
 .chart-scroll { overflow-x: auto; }
+/* Día de la carga interna con el foco (5.3c): la columna entera, con el trazo del anillo (un rect no lleva outline). */
+.chart-day-hit:focus { outline: none; }
+.chart-day-hit:focus-visible { stroke: var(--ink); stroke-width: 2; }
 
 .line-chart {
   display: block;

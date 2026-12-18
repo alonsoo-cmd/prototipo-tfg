@@ -80,7 +80,9 @@ export default function WeekTimeline({
         </div>
       </div>
 
-      <div ref={stripRef} className="week-timeline-strip" role="tablist" aria-label="Lista de semanas">
+      {/* Botones de selección, no pestañas (5.3c): la tira no controla un panel propio, sino la semana que
+          enseña toda la página, y es una lista larga que se desplaza; cada semana es una parada del tabulador. */}
+      <div ref={stripRef} className="week-timeline-strip" role="group" aria-label="Lista de semanas">
         {weeks.map((item) => {
           const weekNum = item.number;
           const status = getWeekStatus(weekNum, currentWeek);
@@ -91,8 +93,7 @@ export default function WeekTimeline({
             <button
               key={weekNum}
               type="button"
-              role="tab"
-              aria-selected={isSelected}
+              aria-pressed={isSelected}
               className={`week-timeline-card ${status} ${isSelected ? 'selected' : ''}`}
               onClick={() => onSelectWeek(weekNum)}
             >

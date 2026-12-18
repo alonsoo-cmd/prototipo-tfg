@@ -116,10 +116,29 @@ export function InternalLoadChart({ data, role, onSession }) {
   return <InternalLoadPlot data={data} metric={metric} onSession={onSession} />;
 }
 
+/** Lo que dice la burbuja de un día, en una frase: es el nombre accesible de su columna (5.3c). */
+function dayDescription(day, metric) {
+  const sessions = day.records?.length
+    ? day.records.map((r) => [r.type || 'Entrenamiento', r.distance ? `${format(r.distance)} km` : '', r.minutes ? `${format(r.minutes)} min` : ''].filter(Boolean).join(', ')).join('; ')
+    : 'sin sesión registrada';
+  const values = metric.key === 'rpe'
+    ? `RPE ${day.rpe ? format(day.rpe) : '—'}, FC media ${day.averageHr ? `${format(Math.round(day.averageHr))} ppm` : '—'}`
+    : `WT ${day.wellbeingTotal ? format(Math.round(day.wellbeingTotal)) : '—'}, HRV ${day.hrv ? format(Math.round(day.hrv)) : '—'}, FCR ${day.restingHr ? format(Math.round(day.restingHr)) : '—'}`;
+  return `${dayDate(day.date)}: ${sessions}. ${values}`;
+}
+
 function InternalLoadPlot({ data, metric, onSession }) {
   const [hoveredIndex, setHoveredIndex] = useState(null);
+  // Teclado (5.3c): los días son un grupo con un solo punto de entrada (tabindex itinerante), que
+  // empieza en el último día; las flechas, Inicio y Fin mueven por días, la burbuja sale también
+  // con el foco e Intro o Espacio abren la sesión, como el clic.
+  const [activeIndex, setActiveIndex] = useState(data.length - 1);
+  const [focusedIndex, setFocusedIndex] = useState(null);
+  const [, setScrollTick] = useState(0);
+  const dayRefs = useRef([]);
+  const rovingIndex = Math.min(activeIndex, data.length - 1);
   const padding = { top: 26, right: 12, bottom: 28, left: 30 };
-  const { scrollRef, frameWidth, width, overflows } = useChartFrame(padding.left + padding.right + data.length * MIN_DAY_STEP);
+  const { scrollRef, frameWidth, width } = useChartFrame(padding.left + padding.right + data.length * MIN_DAY_STEP);
   const height = CHART_HEIGHT;
   const plotWidth = width - padding.left - padding.right;
   const plotHeight = height - padding.top - padding.bottom;
@@ -191,14 +210,35 @@ function InternalLoadPlot({ data, metric, onSession }) {
   points.forEach((p) => { if (p.barValue) addToLegend(p.barColor, p.barType || 'Sin sesión registrada'); });
   events.forEach((event) => addToLegend(event.color, event.type));
 
-  const hoveredDay = hoveredIndex === null ? null : points[hoveredIndex];
+  const openDay = (p) => p.records?.[0] && onSession && onSession(sessionFromRecord(p.records[0]));
+  const onDayKeyDown = (event, i) => {
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      openDay(points[i]);
+      return;
+    }
+    const next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: points.length - 1 }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    const target = Math.min(points.length - 1, Math.max(0, next));
+    setActiveIndex(target);
+    dayRefs.current[target]?.focus();
+  };
+
+  // La burbuja sigue al ratón y, si no hay ratón encima, al día con el foco de teclado. El ratón cuenta
+  // al moverse (no al entrar), para que el desplazamiento que provoca el foco no la robe.
+  const shownIndex = hoveredIndex ?? focusedIndex;
+  const hoveredDay = shownIndex === null ? null : points[shownIndex];
+  const byKeyboard = hoveredIndex === null && focusedIndex !== null;
   const tooltipWidth = 184;
 
   return (
     <section className="panel chart-card internal-load-chart">
       <PanelHeading title="Carga interna" description={metric.description} />
       <div className="chart-frame">
-        <div className="chart-scroll" ref={scrollRef} onScroll={() => setHoveredIndex(null)} {...scrollRegion(overflows, 'Gráfica de carga interna')}>
+        {/* Sin región enfocable propia (5.3c): las flechas en los días ya desplazan el marco, así que
+            sería una parada más justo antes del grupo de días. La carga externa sí la conserva. */}
+        <div className="chart-scroll" ref={scrollRef} onScroll={() => { setHoveredIndex(null); setScrollTick((tick) => tick + 1); }}>
           {frameWidth > 0 && (
           <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} className="line-chart">
             {metric.ticks.map(pct => {
@@ -226,14 +266,25 @@ function InternalLoadPlot({ data, metric, onSession }) {
               </g>
             ))}
 
+            <g role="group" aria-label="Días de la carga interna: flechas para moverse, Intro para abrir la sesión">
             {points.map((p, i) => (
                <rect key={`interact-${i}`} x={padding.left + i * dx} y={padding.top} width={dx} height={plotHeight} fill="transparent"
-                  onMouseEnter={() => setHoveredIndex(i)}
+                  ref={(element) => { dayRefs.current[i] = element; }}
+                  className="chart-day-hit"
+                  role="button"
+                  tabIndex={i === rovingIndex ? 0 : -1}
+                  aria-label={dayDescription(p, metric)}
+                  aria-disabled={p.records?.length ? undefined : 'true'}
+                  onMouseMove={() => setHoveredIndex(i)}
                   onMouseLeave={() => setHoveredIndex(null)}
-                  onClick={() => p.records?.[0] && onSession && onSession(sessionFromRecord(p.records[0]))}
+                  onFocus={(event) => { setActiveIndex(i); setFocusedIndex(event.currentTarget.matches(':focus-visible') ? i : null); setHoveredIndex(null); }}
+                  onBlur={() => setFocusedIndex(null)}
+                  onKeyDown={(event) => onDayKeyDown(event, i)}
+                  onClick={() => openDay(p)}
                   style={{ cursor: p.records?.length ? 'pointer' : 'default' }}
                />
             ))}
+            </g>
 
             {points.map((p, i) => showsDateLabel(i, points.length, dx) ? (
                <text key={`x-${i}`} x={p.x} y={height - 8} textAnchor="middle" className="chart-axis-label">{Number(p.date.slice(-2))}</text>
@@ -242,8 +293,8 @@ function InternalLoadPlot({ data, metric, onSession }) {
           )}
         </div>
 
-        {hoveredDay && hoveredDay.records?.length > 0 && (
-          <div className="chart-tooltip" style={{ left: tooltipLeft(hoveredDay.x, scrollRef.current, frameWidth, tooltipWidth), width: tooltipWidth }}>
+        {hoveredDay && (hoveredDay.records?.length > 0 || byKeyboard) && (
+          <div className="chart-tooltip" aria-hidden="true" style={{ left: tooltipLeft(hoveredDay.x, scrollRef.current, frameWidth, tooltipWidth), width: tooltipWidth }}>
             <b className="chart-tooltip-date">{dayDate(hoveredDay.date)}</b>
             {hoveredDay.records.map((r, i) => (
               <div key={i} style={{ marginBottom: i < hoveredDay.records.length - 1 ? 8 : 0 }}>
@@ -251,10 +302,11 @@ function InternalLoadPlot({ data, metric, onSession }) {
                 <span style={{ fontSize: 'var(--text-xs)', color: 'var(--nav-ink-t60)' }}>{r.distance ? `${format(r.distance)} km · ` : ''}{r.minutes ? `${format(r.minutes)} min` : ''}</span>
               </div>
             ))}
+            {!hoveredDay.records?.length && <span style={{ fontSize: 'var(--text-xs)', color: 'var(--nav-ink-t60)' }}>Sin sesión registrada</span>}
             {hoveredDay.barValue > 0 && <div style={{ marginTop: 8, paddingTop: 8, borderTop: '1px solid var(--nav-bg-t90)', fontSize: 'var(--text-xs)', color: 'var(--nav-ink)' }}>
               {metric.key === 'rpe' ? <>RPE: <b>{format(hoveredDay.rpe)}</b> · FC media: <b>{hoveredDay.averageHr ? `${format(Math.round(hoveredDay.averageHr))} ppm` : '—'}</b></> : <>WT: <b>{format(Math.round(hoveredDay.wellbeingTotal))}</b> · HRV: <b>{hoveredDay.hrv ? format(Math.round(hoveredDay.hrv)) : '—'}</b> · FCR: <b>{hoveredDay.restingHr ? format(Math.round(hoveredDay.restingHr)) : '—'}</b></>}
             </div>}
-            <div className="with-icon" style={{ marginTop: 8, color: 'var(--nav-ink)', fontSize: 'var(--text-xs)', fontWeight: 500 }}>Clic para ver detalles <Icon icon={ArrowUpRight} size={12} /></div>
+            {hoveredDay.records?.length > 0 && <div className="with-icon" style={{ marginTop: 8, color: 'var(--nav-ink)', fontSize: 'var(--text-xs)', fontWeight: 500 }}>{byKeyboard ? 'Intro' : 'Clic'} para ver detalles <Icon icon={ArrowUpRight} size={12} /></div>}
           </div>
         )}
       </div>

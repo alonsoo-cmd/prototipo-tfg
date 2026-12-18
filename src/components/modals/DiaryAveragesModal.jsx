@@ -8,14 +8,17 @@ import InfoTip, { TermLabel } from '../ui/InfoTip.jsx';
 import HrPercent from '../ui/HrPercent.jsx';
 import ModalShell from './ModalShell.jsx';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { useTabs } from '../ui/keyboard.js';
 import Icon from '../ui/Icon.jsx';
 
+const MODES = ['weekly', 'monthly'];
 const monthFormatter = new Intl.DateTimeFormat('es-ES', { month: 'long', year: 'numeric', timeZone: 'UTC' });
 
 
 /** `history`: el historial por rol de Diario (`historyForRole`), el mismo que usan Inicio y Datos. */
 export default function DiaryAveragesModal({ onClose, history, coachWeeks, currentWeek, fcMax = 200 }) {
   const [mode, setMode] = useState('weekly');
+  const { tabProps, panelProps } = useTabs(MODES, mode, setMode);
   const [selectedWeek, setSelectedWeek] = useState(currentWeek);
 
   const availableMonths = useMemo(() => {
@@ -58,24 +61,15 @@ export default function DiaryAveragesModal({ onClose, history, coachWeeks, curre
 
         {/* ── Mode toggle ── */}
         <div className="averages-mode-toggle" role="tablist" aria-label="Tipo de agrupación">
-          <button
-            role="tab"
-            aria-selected={mode === 'weekly'}
-            className={mode === 'weekly' ? 'active' : ''}
-            onClick={() => setMode('weekly')}
-          >
+          <button {...tabProps('weekly')} className={mode === 'weekly' ? 'active' : ''}>
             Semanal
           </button>
-          <button
-            role="tab"
-            aria-selected={mode === 'monthly'}
-            className={mode === 'monthly' ? 'active' : ''}
-            onClick={() => setMode('monthly')}
-          >
+          <button {...tabProps('monthly')} className={mode === 'monthly' ? 'active' : ''}>
             Mensual
           </button>
         </div>
 
+        <div {...panelProps()}>
         {/* ── Period navigation ── */}
         <div className="averages-period-nav">
           {mode === 'weekly' ? (
@@ -145,6 +139,7 @@ export default function DiaryAveragesModal({ onClose, history, coachWeeks, curre
             <p>No hay datos registrados en este periodo.</p>
           </div>
         )}
+        </div>
 
         <div className="inline-actions">
           <button className="button primary" type="button" onClick={onClose}>Cerrar</button>

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { scrollRegionProps, useHorizontalOverflow } from '../../components/ui/keyboard.js';
 import { coachAthletes } from '../../data/coachAthletes.js';
 import { createInjuryAlerts } from '../../data/injuryAlerts.js';
 import { CURRENT_WEEK } from '../../domain/calendar.js';
@@ -151,6 +152,7 @@ function GroupAttendancePanel({ plans, trainingLogs, selectedWeek, setSelectedWe
   const members = attendanceMembers;
   const athleteCount = members.filter((member) => member.id !== 'yo').length;
   const daysWithWorkouts = plannedDays(plans, selectedWeek);
+  const [scrollRef, overflows] = useHorizontalOverflow(true);
 
   return (
     <section className="panel" style={{ marginTop: '24px' }}>
@@ -187,7 +189,7 @@ function GroupAttendancePanel({ plans, trainingLogs, selectedWeek, setSelectedWe
         )}
       </div>
 
-      <div style={{ overflowX: 'auto', marginTop: '16px' }}>
+      <div ref={scrollRef} style={{ overflowX: 'auto', marginTop: '16px' }} {...scrollRegionProps(overflows, `Asistencia de la Semana ${selectedWeek}`)}>
         <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', minWidth: '760px' }}>
           <thead>
             <tr>
