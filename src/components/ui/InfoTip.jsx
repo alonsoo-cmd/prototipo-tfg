@@ -16,6 +16,8 @@ export default function InfoTip({ term, text, label }) {
   const bubbleRef = useRef(null);
   // Alto real de la burbuja (R5): se mide al abrirla; hasta entonces, una estimación.
   const bubbleHeight = useRef(140);
+  // Pulsación en curso: si la burbuja ya estaba abierta al empezarla (null con teclado).
+  const pressedOpen = useRef(null);
   const id = useId();
 
   /** Posición de la burbuja junto al botón; null si el botón ya no se ve (ventana o contenedor con scroll). */
@@ -75,6 +77,17 @@ export default function InfoTip({ term, text, label }) {
     };
   }, [isOpen]);
 
+  // Al pulsar, el foco puede abrir la burbuja antes del clic de esa misma pulsación, que la cerraba (primer
+  // toque con el dedo): el clic alterna según cómo estaba al empezar (R8). Con teclado, según cómo está.
+  const onPointerDown = () => { pressedOpen.current = isOpen; };
+  const onClick = (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    const wasOpen = pressedOpen.current ?? isOpen;
+    pressedOpen.current = null;
+    if (wasOpen) close(); else open();
+  };
+
   if (!content) return null;
   return <span ref={wrapRef} className="info-tip" onMouseEnter={open} onMouseLeave={close}>
     <button
@@ -86,8 +99,10 @@ export default function InfoTip({ term, text, label }) {
       aria-describedby={position ? id : undefined}
       onFocus={open}
       onBlur={close}
-      onClick={(event) => { event.preventDefault(); event.stopPropagation(); if (position) close(); else open(); }}
-      onKeyDown={(event) => { if (event.key === 'Escape' && position) { event.stopPropagation(); event.nativeEvent.stopImmediatePropagation(); close(); } }}
+      onPointerDown={onPointerDown}
+      onPointerCancel={() => { pressedOpen.current = null; }}
+      onClick={onClick}
+      onKeyDown={(event) => { pressedOpen.current = null; if (event.key === 'Escape' && position) { event.stopPropagation(); event.nativeEvent.stopImmediatePropagation(); close(); } }}
     >i</button>
     {position && <span ref={bubbleRef} role="tooltip" id={id} className="info-tip-bubble" style={position}>
       <b>{title}</b>{content}

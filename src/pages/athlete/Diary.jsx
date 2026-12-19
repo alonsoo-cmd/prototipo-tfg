@@ -12,6 +12,7 @@ import Toast, { useNotice } from '../../components/ui/Toast.jsx';
 import './Diary.css';
 import InfoTip, { TermLabel } from '../../components/ui/InfoTip.jsx';
 import { format } from '../../utils/format.js';
+import SoftHyphens from '../../components/ui/SoftHyphens.jsx';
 import { CURRENT_WEEK, sessionDate, sessionDateKey, sessionDayFields, today, todayKey } from '../../domain/calendar.js';
 import { groupBy, summarize, toDateKey } from '../shared/data/dataStats.js';
 import HrPercent from '../../components/ui/HrPercent.jsx';
@@ -129,8 +130,8 @@ export default function Diary({
                 <article className={`day-column${isToday ? ' is-today' : ''}`} key={session.day}>
                   <div className="day-heading" {...(isToday && { 'aria-current': 'date' })}><span>{session.day}</span><b>{sessionDate(week, session.day).getUTCDate()}</b>{isToday && <small>Hoy</small>}</div>
                   <button className={`session-card ${session.tone}`} onClick={() => onSession(sessionWithRecord(session, record), week)}>
-                    <div className="card-title">{session.type}<Icon icon={ArrowUpRight} size={14} /></div>
-                    <div className="card-desc">{session.desc}</div>
+                    <div className="card-title"><SoftHyphens text={session.type} /><Icon icon={ArrowUpRight} size={14} /></div>
+                    <div className="card-desc"><SoftHyphens text={session.desc} /></div>
                     {session.shoes && <div className="session-shoes-note with-icon"><Icon icon={Footprints} size={14} label="Zapatillas" />{session.shoes}</div>}
                     {/* Sin minutos ni km (descanso), una sola «—» (D27). */}
                     <div className="card-meta">

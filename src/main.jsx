@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { polyfill } from 'mobile-drag-drop';
 import 'mobile-drag-drop/default.css';
 import App from './routes/App.jsx';
+import { focusOnClick } from './components/ui/keyboard.js';
 // Fuentes locales (4.2, D5): solo el subconjunto latin y los pesos que usa el CSS.
 import '@fontsource/dm-sans/latin-400.css';
 import '@fontsource/dm-sans/latin-500.css';
@@ -22,6 +23,8 @@ polyfill({
 
 // En Safari/iOS es necesario para evitar el scroll de la página al intentar arrastrar
 window.addEventListener('touchmove', () => {}, { passive: false });
+
+focusOnClick();
 
 class ErrorBoundary extends Component {
   constructor(props) {

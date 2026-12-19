@@ -85,7 +85,7 @@
 .today-wellbeing-badge.is-empty, .today-wellbeing-row b.is-empty { background: var(--session-easy-t10); color: var(--nav-bg-t70); font-size: var(--text-base); font-weight: 700; box-shadow: var(--shadow-sm); }
 .today-wellbeing-slider { width: 100%; height: 11px; margin: 0; padding: 0; appearance: none; -webkit-appearance: none; border: 0; border-radius: var(--r-pill); outline: none; background: linear-gradient(to right, var(--ok) 0%, var(--ok-t70) 25%, var(--warn-t90) 50%, var(--session-quality-t70) 75%, var(--bad-s90) 100%); cursor: pointer; }
 .today-wellbeing-slider::-webkit-slider-thumb { width: 22px; height: 22px; appearance: none; -webkit-appearance: none; border: 3px solid white; border-radius: 50%; background: var(--session-easy-s60); box-shadow: var(--shadow-sm); cursor: pointer; transition: transform .12s ease, box-shadow .12s ease; }
-.today-wellbeing-slider::-moz-range-thumb { width: 22px; height: 22px; border: 3px solid white; border-radius: 50%; background: var(--session-easy-s60); box-shadow: var(--shadow-sm); cursor: pointer; transition: transform .12s ease, box-shadow .12s ease; }
+.today-wellbeing-slider::-moz-range-thumb { box-sizing: border-box; width: 22px; height: 22px; border: 3px solid white; border-radius: 50%; background: var(--session-easy-s60); box-shadow: var(--shadow-sm); cursor: pointer; transition: transform .12s ease, box-shadow .12s ease; }
 .today-wellbeing-slider:hover::-webkit-slider-thumb { transform: scale(1.1); box-shadow: var(--shadow-sm); }
 .today-wellbeing-slider:active::-webkit-slider-thumb { transform: scale(1.16); }
 .today-wellbeing-slider:hover::-moz-range-thumb { transform: scale(1.1); box-shadow: var(--shadow-sm); }
@@ -101,11 +101,11 @@
 .today-health-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .today-health-fields label, .today-injury-editor > label { display: grid; gap: 5px; color: var(--nav-bg-t70); font-size: var(--text-xs); }
 .today-health-fields label span { display: inline; color: var(--nav-bg-t70); }
-.today-health-fields input, .today-injury-editor input:not([type="range"]), .today-injury-editor select, .today-injury-editor textarea { width: 100%; min-width: 0; padding: 7px 8px; border: 1px solid var(--line); border-radius: var(--r-sm); background: white; color: var(--ink); font: inherit; }
+.today-health-fields input, .today-injury-editor input:not([type="range"]), .today-injury-editor select, .today-injury-editor textarea { --select-x: 8px; --select-y: 7px; width: 100%; min-width: 0; padding: 7px 8px; border: 1px solid var(--line); border-radius: var(--r-sm); background: white; color: var(--ink); font: inherit; }
 .today-injury-editor { display: grid; gap: 9px; }
 .today-injury-editor .today-injury-slider { width: 100%; height: 8px; margin: 3px 0; padding: 0; appearance: none; -webkit-appearance: none; border: 0; border-radius: var(--r-pill); outline: none; background: linear-gradient(to right, var(--ok) 0%, var(--ok-t70) 25%, var(--warn-t90) 50%, var(--session-quality-t70) 75%, var(--bad) 100%); cursor: pointer; }
 .today-injury-slider::-webkit-slider-thumb { width: 16px; height: 16px; appearance: none; -webkit-appearance: none; border: 2.5px solid white; border-radius: 50%; background: var(--session-easy-s60); box-shadow: var(--shadow-sm); cursor: pointer; transition: transform .12s ease; }
-.today-injury-slider::-moz-range-thumb { width: 16px; height: 16px; border: 2.5px solid white; border-radius: 50%; background: var(--session-easy-s60); box-shadow: var(--shadow-sm); cursor: pointer; transition: transform .12s ease; }
+.today-injury-slider::-moz-range-thumb { box-sizing: border-box; width: 16px; height: 16px; border: 2.5px solid white; border-radius: 50%; background: var(--session-easy-s60); box-shadow: var(--shadow-sm); cursor: pointer; transition: transform .12s ease; }
 .today-injury-slider:hover::-webkit-slider-thumb { transform: scale(1.1); }
 .today-injury-slider:hover::-moz-range-thumb { transform: scale(1.1); }
 .today-injury-slider:focus-visible { outline: none; }

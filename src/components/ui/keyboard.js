@@ -17,6 +17,24 @@ export function revealFocused(event) {
 }
 
 /**
+ * Safari (WebKit) no enfoca los botones al pulsarlos con el ratón o el dedo: al cerrar un modal el foco no
+ * podía volver a su botón y caía en `body` (R8). Este oyente global enfoca lo pulsado justo antes de su
+ * onClick, como ya hacen Chrome y Firefox. Sin anillo: no es foco de teclado. Solo con ratón o dedo: Intro en
+ * un campo lanza un clic sintético (detail 0) en el botón de envío, y el foco debe seguir en el campo.
+ */
+export function focusOnClick() {
+  document.addEventListener('click', (event) => {
+    if (event.detail === 0) return;
+    const control = event.target.closest?.('button, [role="button"], summary, a[href]');
+    if (!control || control.contains(document.activeElement)) return;
+    // Un campo dentro de lo pulsado (p. ej. en un summary) conserva su propio foco.
+    const field = event.target.closest('input, select, textarea, label');
+    if (field && control.contains(field)) return;
+    control.focus({ preventScroll: true, focusVisible: false });
+  }, true);
+}
+
+/**
  * Pestañas con el patrón «Tabs» del APG y activación automática (5.3c): solo la pestaña elegida
  * está en el tabulador; las flechas izquierda/derecha (en bucle), Inicio y Fin mueven el foco y
  * eligen a la vez, porque cambiar de panel es inmediato (no carga nada). Todas las pestañas

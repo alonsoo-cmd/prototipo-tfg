@@ -23,6 +23,32 @@ select,
 textarea {
   font: inherit;
 }
+/* Select (R8): WebKit ignora padding y min-height en los nativos (se quedaban en 21-23 px), así que los tres
+   motores usan appearance: none con un chevrón propio, dos trazos con el color del texto. Cada campo dice su
+   relleno en --select-x y --select-y (si no es el de .field-label) y aquí se suma lo que cada navegador ya
+   añadía por su cuenta, para que el alto y el texto no cambien: 12 px a la derecha para el chevrón y, en Chrome
+   (y ahora WebKit), 4 px a la izquierda y 1 arriba y abajo. */
+:root select:not([multiple]) {
+  --chevron: transparent calc(50% - 1.25px), currentColor calc(50% - 0.75px) calc(50% + 0.75px),
+    transparent calc(50% + 1.25px);
+  appearance: none;
+  -webkit-appearance: none;
+  padding: var(--select-y, 9px) calc(var(--select-x, 10px) + 12px) var(--select-y, 9px) var(--select-x, 10px);
+  background-image: linear-gradient(45deg, var(--chevron)), linear-gradient(-45deg, var(--chevron));
+  background-repeat: no-repeat;
+  background-position:
+    right 9px center,
+    right 4px center;
+  background-size: 5px 5px;
+}
+@supports not (-moz-appearance: none) {
+  :root select:not([multiple]) {
+    padding: calc(var(--select-y, 9px) + 1px) calc(var(--select-x, 10px) + 12px) calc(var(--select-y, 9px) + 1px)
+      calc(var(--select-x, 10px) + 4px);
+    /* El interlineado normal de DM Sans, escrito: si no, Chrome no rehace el alto al cargar la fuente (1 px menos). */
+    line-height: round(1.302em, 1px);
+  }
+}
 button {
   cursor: pointer;
 }
@@ -420,6 +446,11 @@ button {
   hyphens: auto;
   margin-top: 10px;
   min-height: 44px;
+}
+/* Guion opcional que solo se ve si la palabra se parte ahí (SoftHyphens.jsx, R8); el texto alternativo vacío
+   lo deja fuera del nombre accesible. */
+.soft-hyphen::before {
+  content: "\AD" / "";
 }
 .card-meta {
   display: flex;
@@ -1649,6 +1680,8 @@ button {
 }
 .gym-exercise-row input,
 .gym-exercise-row select {
+  --select-x: 8px;
+  --select-y: 8px;
   min-width: 0;
   width: 100%;
   padding: 8px;
@@ -2958,7 +2991,8 @@ button {
 }
 .workout-template-library-heading > label select {
   max-width: 180px;
-  padding: 6px 8px;
+  --select-x: 8px;
+  --select-y: 6px;
   border: 1px solid var(--line);
   border-radius: var(--r-sm);
   background: white;
@@ -4464,7 +4498,6 @@ body {
   border-radius: var(--r-sm);
   background: white;
   color: var(--ink);
-  padding: 9px 10px;
   font-size: var(--text-sm);
 }
 .find-coach-count {

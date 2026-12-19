@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import { scrollBehavior } from '../ui/keyboard.js';
 import './DiscardChanges.css';
 
 /**
@@ -35,10 +36,17 @@ export function useDiscardGuard(isDirty, onClose) {
 /** Barra del aviso: ocupa el sitio de las acciones del pie. El foco entra en «Seguir editando». */
 export function DiscardBar({ question, onKeep, onDiscard }) {
   const textId = useId();
-  return <div className="discard-bar" role="alertdialog" aria-labelledby={textId}>
+  const barRef = useRef(null);
+  const keepRef = useRef(null);
+  // El desplazamiento del propio foco se quedaba en el botón (en Firefox, ni eso): se muestra la barra entera (R8).
+  useEffect(() => {
+    keepRef.current.focus({ preventScroll: true });
+    barRef.current.scrollIntoView({ block: 'nearest', behavior: scrollBehavior() });
+  }, []);
+  return <div ref={barRef} className="discard-bar" role="alertdialog" aria-labelledby={textId}>
     <span id={textId}>{`Tienes cambios sin guardar. ${question}`}</span>
     <div className="inline-actions">
-      <button className="button secondary" type="button" autoFocus onClick={onKeep}>Seguir editando</button>
+      <button className="button secondary" type="button" ref={keepRef} onClick={onKeep}>Seguir editando</button>
       <button className="button danger" type="button" onClick={onDiscard}>Descartar cambios</button>
     </div>
   </div>;

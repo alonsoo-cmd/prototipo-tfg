@@ -37,7 +37,8 @@
 
 .data-filters select {
   min-width: 150px;
-  padding: 7px 9px;
+  --select-x: 9px;
+  --select-y: 7px;
   border: 1px solid var(--nav-ink-t70);
   border-radius: var(--r-sm);
   background: white;
