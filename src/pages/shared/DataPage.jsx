@@ -10,13 +10,14 @@ import { useTabs } from '../../components/ui/keyboard.js';
 
 const SECTIONS = ['data', 'charts'];
 
-export default function DataPage({ trainingLogs = {}, setTrainingLogs, onSession, role, coachWeeks = [], fcMax = 200 }) {
+export default function DataPage({ trainingLogs = {}, setTrainingLogs, onSession, role, coachWeeks = [], fcMax = 200, withoutPlan = false }) {
   const [section, setSection] = useState('data');
   const [period, setPeriod] = useState('last30');
   const [phase, setPhase] = useState('all');
   const { tabProps, panelProps } = useTabs(SECTIONS, section, setSection);
 
-  const history = useMemo(() => historyForRole(role, trainingLogs, coachWeeks), [trainingLogs, role, coachWeeks]);
+  // Sin preparación no hay entrenamientos que mostrar: el historial de ejemplo es el de la preparación.
+  const history = useMemo(() => (withoutPlan ? [] : historyForRole(role, trainingLogs, coachWeeks)), [withoutPlan, trainingLogs, role, coachWeeks]);
   const phaseFilterOptions = [...new Set(history.map((record) => record.phase).filter(Boolean))];
 
   const availableMonths = [...new Set(history.map((record) => record.date.slice(0, 7)))].sort();

@@ -203,6 +203,7 @@
 .chart-axis-label,
 .chart-y-label { fill: var(--ink-soft); font: var(--text-xs) var(--font-mono); font-weight: 400; font-variant-numeric: tabular-nums; }
 .chart-y-label-strong { fill: var(--ink); }
+.chart-axis-unit { font-family: var(--font-sans); font-weight: 700; }
 .chart-event-label { fill: var(--ink-soft); font: 600 var(--text-xs) var(--font-sans); stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; paint-order: stroke; }
 
 /* Burbuja de las gráficas de carga: flota sobre la gráfica (--shadow), en el navy del menú. */

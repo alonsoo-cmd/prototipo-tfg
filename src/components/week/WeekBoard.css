@@ -1,0 +1,50 @@
+.journal-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  margin: 7px 6px;
+  padding: 6px 4px;
+  border: 1px solid var(--nav-ink-t70);
+  border-radius: var(--r-sm);
+  background: white;
+  color: var(--ink-soft);
+  font-size: var(--text-xs);
+}
+
+.journal-button:hover,
+.journal-button.has-entry {
+  border-color: var(--session-gym-t30);
+  background: var(--line-t30);
+  color: var(--session-gym-s90);
+}
+
+.journal-button > span:first-child { font-size: var(--text-base); }
+
+.card-state.completed i { background: var(--ok); }
+.card-state.partial i { background: var(--warn); }
+.card-state.missed i { background: var(--bad); }
+
+/* Hoy en el tablero: fecha con aro fino en tinta, como en el calendario de Datos (5.2e), y rótulo. */
+.day-column.is-today .day-heading { flex-wrap: wrap; align-content: center; row-gap: 0; } /* si no cabe (móvil), «Hoy» baja de línea */
+.day-column.is-today .day-heading span,
+.day-column.is-today .day-heading small { color: var(--ink); font-weight: 700; }
+.day-column.is-today .day-heading b { padding: 1px 4px; border-radius: var(--r-sm); outline: 1px solid var(--ink-t50); outline-offset: -1px; color: var(--ink); }
+.day-heading small { font-size: var(--text-xs); }
+
+.diary-workout-status { display: flex; justify-content: center; min-height: 14px; margin: 7px 0; }
+
+.session-shoes-note {
+  color: var(--session-gym-s90);
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+
+/* Las siete columnas comparten filas (subgrid): tarjeta, estado, botón y pie quedan a la misma
+   altura en todos los días aunque las tarjetas tengan textos de distinta longitud. La fila de la
+   tarjeta se lleva el alto sobrante; las demás, solo el suyo. */
+.week-board .week-grid { grid-template-rows: auto 1fr auto auto auto; }
+.week-grid > .day-column { display: grid; grid-row: span 5; grid-template-rows: subgrid; }
+.day-column > .session-card { align-self: stretch; }
+.day-column > .day-load { margin-top: 0; align-self: stretch; align-content: center; }

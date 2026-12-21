@@ -4014,26 +4014,6 @@ body {
 .dashboard-week-heading h2 span {
   color: var(--ink-soft-s90);
 }
-.dashboard-summary {
-  border-color: var(--line);
-  border-radius: var(--r-sm);
-}
-.dashboard-summary-title {
-  background: var(--nav-ink-t50);
-  color: var(--ink-t90);
-  border-color: var(--line);
-}
-.dashboard-summary th {
-  color: var(--ink-soft-s90);
-}
-.dashboard-summary td {
-  color: var(--ink-t90);
-}
-.dashboard-summary td.total {
-  background: var(--accent-t30);
-  color: var(--ink);
-}
-
 .button {
   border-radius: var(--r-sm);
   border-color: var(--ink-t20);
@@ -4399,12 +4379,6 @@ body {
     padding-left: 24px;
     padding-right: 24px;
   }
-  .dashboard-week-layout {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .dashboard-summary {
-    max-width: 420px;
-  }
 }
 
 /* Modo demostración: separado visualmente del menú real */
@@ -4680,7 +4654,6 @@ body {
 .rm-percent-list,
 .hr-percent,
 .summary-row span,
-.dashboard-summary td,
 .session-range-values span + strong,
 .session-detail-metrics .metric b,
 .num,
