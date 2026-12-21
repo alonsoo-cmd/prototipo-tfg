@@ -39,7 +39,7 @@ export default function AppRoutes({ state }) {
     case 'Diary':
       return <Diary key={role} role={role} week={week} setWeek={setWeek} preparation={athletePreparation} onSession={openSession} onPhases={() => setModal('phases')} coachWeeks={planWeeks} trainingLogs={trainingLogs} setTrainingLogs={setTrainingLogs} athleteProfile={athleteProfile} />;
     case 'Data':
-      return <DataPage key={role} role={role} fcMax={athleteProfile?.fcMax} trainingLogs={trainingLogs} setTrainingLogs={setTrainingLogs} onSession={openSession} coachWeeks={planWeeks} />;
+      return <DataPage key={role} role={role} withoutPlan={withoutPlan} fcMax={athleteProfile?.fcMax} trainingLogs={trainingLogs} setTrainingLogs={setTrainingLogs} onSession={openSession} coachWeeks={planWeeks} />;
     case 'Profile':
       return <Profile role={role} preparation={athletePreparation} athleteProfile={athleteProfile} coachExperience={coachExperience} onSaveCoachExperience={setCoachExperience} />;
     case 'Find coach':

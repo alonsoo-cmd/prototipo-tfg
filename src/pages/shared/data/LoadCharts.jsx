@@ -338,7 +338,7 @@ function ExternalLoadPlot({ data }) {
   const [, setScrollTick] = useState(0);
   const dayRefs = useRef([]);
   const rovingIndex = Math.min(activeIndex, data.length - 1);
-  const padding = { top: 16, right: 38, bottom: 28, left: 34 };
+  const padding = { top: 30, right: 38, bottom: 28, left: 34 };
   const { scrollRef, frameWidth, width } = useChartFrame(padding.left + padding.right + data.length * MIN_DAY_STEP);
   const height = CHART_HEIGHT;
   const plotWidth = width - padding.left - padding.right;
@@ -400,6 +400,10 @@ function ExternalLoadPlot({ data }) {
                  <text x={width - padding.right + 6} y={y} dominantBaseline="middle" textAnchor="start" className="chart-y-label">{Math.round(maxMin - pct * maxMin)}</text>
                </g>
              })}
+
+             {/* Unidad de cada eje encima de su escala: km a la izquierda, minutos a la derecha. */}
+             <text x={padding.left - 6} y={padding.top - 18} textAnchor="end" className="chart-y-label chart-y-label-strong chart-axis-unit">km</text>
+             <text x={width - padding.right + 6} y={padding.top - 18} textAnchor="start" className="chart-y-label chart-axis-unit">min</text>
 
              {kmAreaPath && <path d={kmAreaPath} fill="url(#kmGradient)" />}
 

@@ -8,7 +8,7 @@ import { injuryRegions, wellbeingScales } from '../../domain/wellbeing.js';
 import { weekPhase } from '../../data/phases.js';
 import Toast, { useNotice } from '../../components/ui/Toast.jsx';
 import HrPercent from '../../components/ui/HrPercent.jsx';
-import WorkoutStatus from '../../components/ui/WorkoutStatus.jsx';
+import WeekBoard from '../../components/week/WeekBoard.jsx';
 import './Dashboard.css';
 import { format } from '../../utils/format.js';
 import { DAYS_OF_WEEK, currentWeek as calendarWeek, daysUntil, sessionDayFields, shortDate, today as demoToday } from '../../domain/calendar.js';
@@ -33,7 +33,6 @@ export default function Dashboard({ role, weeks, preparation = null, fcMax = 200
   const todayIndex = (today.getUTCDay() + 6) % 7; // 0 = lunes
   const scheduledToday = weekSessions.find((session) => session.day === DAYS_OF_WEEK[todayIndex]);
   const todaySession = scheduledToday || weekSessions[0];
-  const upcoming = upcomingDays(weeks, planWeekNumber, weekSessions, todayIndex);
   // Un solo historial para la franja y el resumen: el del grupo en Grupo, el individual en el resto (igual que Datos).
   const history = useMemo(() => historyForRole(role, trainingLogs, weeks), [role, trainingLogs, weeks]);
   const todayLogKey = `${currentWeek?.number || weekNumber}-${todaySession?.day}`;
@@ -70,7 +69,7 @@ export default function Dashboard({ role, weeks, preparation = null, fcMax = 200
         <div className="today-training-side">
           <button
             type="button"
-            className="today-training-card"
+            className={`today-training-card ${todaySession.tone || ''}`}
             onClick={() => onSession?.(todayShown, planWeekNumber)}
             aria-label={`Ver detalles del entrenamiento de hoy: ${todaySession.type}`}
           >
@@ -221,61 +220,21 @@ export default function Dashboard({ role, weeks, preparation = null, fcMax = 200
             <p>Media Maratón Madrid · {weekPhase(weeks, planWeekNumber)}</p>
           </div>
         </div>
-        <div className="dashboard-week-layout">
-          <div className="dashboard-next">
-            <ul className="dashboard-week-days" aria-label="Hoy y mañana">
-              {upcoming.map(({ label, week, session }) => {
-                const shown = label === 'Hoy' ? todayShown : session;
-                const status = label === 'Hoy' && (todayDone || todayMissed) ? todayRecord.completionStatus : null;
-                const { mins, km } = label === 'Hoy' ? todayCard : session;
-                return (
-                <li key={`${week}-${session.day}`}>
-                  <button type="button" className={`dashboard-day ${session.tone || ''}`} onClick={() => onSession(shown, week)}>
-                    <span className="dashboard-day-date"><b>{label}</b><small>{session.day} {dayLabel(week, session.day)}</small></span>
-                    <span className="dashboard-day-type">{session.type}</span>
-                    <span className="dashboard-day-session">{session.desc.replaceAll('\n', ' · ')}</span>
-                    {/* Sin minutos ni km (descanso), una sola «—» (D27). */}
-                    <span className="dashboard-day-metrics">{mins || km ? <><span>{mins ? <><span className="num">{mins}</span> min</> : '—'}</span><span>{km ? <><span className="num">{format(km)}</span> km</> : '—'}</span></> : <span>—</span>}</span>
-                    <span className="dashboard-day-state">{status ? <span aria-hidden="true"><WorkoutStatus status={status} /></span> : <i />}{shown.state}</span>
-                  </button>
-                </li>
-                );
-              })}
-            </ul>
-            <button type="button" className="text-button dashboard-week-link with-icon" onClick={() => onNavigate('Diary')}>Ver la semana completa en Diario <Icon icon={ArrowRight} /></button>
-          </div>
-          <WeeklySummary weekNumber={planWeekNumber} history={history} />
-        </div>
+        <WeekBoard
+          role={role}
+          week={planWeekNumber}
+          sessions={weekSessions}
+          history={history}
+          onSession={onSession}
+          trainingLogs={trainingLogs}
+          setTrainingLogs={setTrainingLogs}
+          fcMax={fcMax}
+          onSaved={setToast}
+        />
+        <button type="button" className="text-button dashboard-week-link with-icon" onClick={() => onNavigate('Diary')}>Ver la semana en Diario <Icon icon={ArrowRight} /></button>
       </section>
       <Toast message={toast?.text || ''} id={toast?.id} onDone={() => setToast('')} />
     </div>
-  );
-}
-
-function WeeklySummary({ weekNumber, history }) {
-  const summary = weekIntensitySummary(history, weekNumber);
-  const empty = summary.days === 0;
-  const rows = [
-    ['Kilómetros', summary.kilometers.map((value) => format(value))],
-    ['Minutos', summary.minutes.map((value) => format(value, 0))],
-    ['% minutos', summary.percent.map((value) => format(value, 0))],
-  ].map(([label, values]) => [label, ...(empty ? values.map(() => '—') : values)]);
-
-  return (
-    <aside className="dashboard-summary" aria-label={`Resumen semanal, semana ${weekNumber}`}>
-      <div className="dashboard-summary-title">Semana {weekNumber} <small>· {empty ? 'sin registros' : `${summary.days} ${summary.days === 1 ? 'día registrado' : 'días registrados'}`}</small></div>
-      <table>
-        <thead><tr><th></th><th>Baja</th><th>Media</th><th>Alta</th><th>Total</th></tr></thead>
-        <tbody>
-          {rows.map(([label, ...values]) => (
-            <tr key={label}>
-              <th scope="row">{label}</th>
-              {values.map((value, index) => <td className={index === values.length - 1 ? 'total' : ''} key={index}>{value}</td>)}
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </aside>
   );
 }
 
@@ -322,20 +281,6 @@ function DashboardFacts({ role, history, weekNumber, weekSessions, preparation, 
       </div>
     </section>
   );
-}
-
-/**
- * Hoy y mañana dentro del plan. Si hoy es domingo, «mañana» es el lunes de la semana
- * siguiente; si esa semana no existe en el plan, solo se muestra hoy.
- */
-function upcomingDays(weeks, weekNumber, weekSessions, todayIndex) {
-  const todaySession = weekSessions.find((session) => session.day === DAYS_OF_WEEK[todayIndex]);
-  const days = todaySession ? [{ label: 'Hoy', week: weekNumber, session: todaySession }] : [];
-  const tomorrowWeek = todayIndex < 6 ? weekNumber : weekNumber + 1;
-  const tomorrowDays = todayIndex < 6 ? weekSessions : weeks.find((week) => week.number === tomorrowWeek)?.days;
-  const tomorrow = tomorrowDays?.find((session) => session.day === DAYS_OF_WEEK[(todayIndex + 1) % 7]);
-  if (tomorrow) days.push({ label: 'Mañana', week: tomorrowWeek, session: tomorrow });
-  return days;
 }
 
 /** «4 nov»: fecha real del día dentro de la semana de la preparación. */

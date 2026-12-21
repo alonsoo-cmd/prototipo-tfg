@@ -1,24 +1,20 @@
 import { useMemo, useState } from 'react';
-import { isRecorded, journalValues, sessionWithRecord, weekIntensitySummary } from '../../data/trainingHistory.js';
+import { isRecorded } from '../../data/trainingHistory.js';
 import { historyForRole } from '../../data/groupHistory.js';
 import { sessions } from '../../data/sessions.js';
-import WorkoutStatus, { statusGlyphs } from '../../components/ui/WorkoutStatus.jsx';
 import WeekTimeline, { getWeekDateRange } from '../../components/ui/WeekTimeline.jsx';
+import WeekBoard from '../../components/week/WeekBoard.jsx';
 import DiaryAveragesModal from '../../components/modals/DiaryAveragesModal.jsx';
-import { JournalModal } from '../../components/journal/JournalModal.jsx';
-import { logKey } from '../../domain/training.js';
 import { weekPhase } from '../../data/phases.js';
 import Toast, { useNotice } from '../../components/ui/Toast.jsx';
 import './Diary.css';
 import InfoTip, { TermLabel } from '../../components/ui/InfoTip.jsx';
-import { format } from '../../utils/format.js';
-import SoftHyphens from '../../components/ui/SoftHyphens.jsx';
-import { CURRENT_WEEK, sessionDate, sessionDateKey, sessionDayFields, today, todayKey } from '../../domain/calendar.js';
+import { CURRENT_WEEK, today, todayKey } from '../../domain/calendar.js';
 import { groupBy, summarize, toDateKey } from '../shared/data/dataStats.js';
 import HrPercent from '../../components/ui/HrPercent.jsx';
-import { ArrowUpRight, CalendarDays, ChartBar, Footprints, NotebookPen, Square } from 'lucide-react';
+import { ArrowUpRight, ChartBar } from 'lucide-react';
 import Icon from '../../components/ui/Icon.jsx';
-import { revealFocused } from '../../components/ui/keyboard.js';
+
 
 
 
@@ -34,7 +30,6 @@ export default function Diary({
   setTrainingLogs,
   athleteProfile = { fcMax: 200, sex: null },
 }) {
-  const [journalDay, setJournalDay] = useState(null);
   const [showAverages, setShowAverages] = useState(false);
   const [toast, setToast] = useNotice(); // con clave: el mismo texto dos veces se anuncia dos veces (R5)
   const visibleWeek = coachWeeks.find((item) => item.number === week);
@@ -48,15 +43,7 @@ export default function Diary({
   // Mismo cálculo que Datos > Últimos 7 días: un resumen por día; km y minutos sumados; FC y WT, media de los días con dato.
   const history = useMemo(() => historyForRole(role, trainingLogs, coachWeeks), [role, trainingLogs, coachWeeks]);
   const stats = useMemo(() => lastSevenDaysStats(history), [history]);
-  // Estado de cada día del tablero: el de ese mismo historial (los días futuros no tienen registro).
-  const recordsById = useMemo(() => new Map(history.map((record) => [record.id, record])), [history]);
   const averageHr = stats.averageHr;
-
-  const saveJournal = (day, values) => {
-    setTrainingLogs((current) => ({ ...current, [logKey(week, day)]: values }));
-    setJournalDay(null);
-    setToast(`Registro del ${day.toLocaleLowerCase('es-ES')} guardado`);
-  };
 
   return (
     <div className="content diary-page">
@@ -95,114 +82,18 @@ export default function Diary({
         <button className="text-button with-icon" onClick={onPhases}>Resumen de fases <Icon icon={ArrowUpRight} /></button>
       </div>
 
-      <section className="week-layout">
-        <div className="week-board" onFocus={revealFocused}>
-          <div className="week-grid">
-            {weekSessions.map((session) => {
-              const isFuture = sessionDate(week, session.day) > today();
-              const isRest = !session.type || session.type === 'Descanso';
-
-              const isToday = sessionDateKey(week, session.day) === todayKey();
-
-              const record = recordsById.get(logKey(week, session.day));
-              const hasEntry = isRecorded(record);
-              // Sin estado: futuro, descanso o pendiente (hoy sin registrar).
-              const status = record?.completionStatus === 'unreported' ? undefined : record?.completionStatus;
-
-              const isCompleted = status === 'completed';
-              const isPartial = status === 'partial';
-              const isMissed = status === 'missed';
-
-              let nextStatus;
-              if (!status) nextStatus = 'completed';
-              else if (isCompleted) nextStatus = 'partial';
-              else if (isPartial) nextStatus = 'missed';
-              else if (isMissed) nextStatus = 'completed';
-
-              const icon = statusGlyphs[status] || <Icon icon={Square} />;
-              const label = isCompleted ? 'Hecho' : isPartial ? 'A medias' : isMissed ? 'No hecho' : 'Marcar';
-              // Nombre con el día: los siete botones decían solo «Hecho», «A medias» o «Marcar» (5.3f).
-              const { date: dayNumber, month } = sessionDayFields(week, session.day);
-              const attendanceState = isRest ? 'descanso' : status ? label.toLocaleLowerCase('es-ES') : isFuture ? 'aún no' : 'sin marcar';
-              const attendanceLabel = `${session.day} ${dayNumber} ${month}: ${attendanceState}`;
-
-              return (
-                <article className={`day-column${isToday ? ' is-today' : ''}`} key={session.day}>
-                  <div className="day-heading" {...(isToday && { 'aria-current': 'date' })}><span>{session.day}</span><b>{sessionDate(week, session.day).getUTCDate()}</b>{isToday && <small>Hoy</small>}</div>
-                  <button className={`session-card ${session.tone}`} onClick={() => onSession(sessionWithRecord(session, record), week)}>
-                    <div className="card-title"><SoftHyphens text={session.type} /><Icon icon={ArrowUpRight} size={14} /></div>
-                    <div className="card-desc"><SoftHyphens text={session.desc} /></div>
-                    {session.shoes && <div className="session-shoes-note with-icon"><Icon icon={Footprints} size={14} label="Zapatillas" />{session.shoes}</div>}
-                    {/* Sin minutos ni km (descanso), una sola «—» (D27). */}
-                    <div className="card-meta">
-                      {session.mins || session.km ? <>
-                        <span>{session.mins ? `${session.mins} min` : '—'}</span>
-                        <span>{session.km ? `${format(session.km)} km` : '—'}</span>
-                      </> : <span>—</span>}
-                    </div>
-                    <div className={`card-state ${status || ''}`}><i />{status ? record.status : session.state}</div>
-                  </button>
-                  <div className="diary-workout-status"><WorkoutStatus status={status || null} /></div>
-                  {role !== 'grupo' ? (
-                    <button
-                      className={`journal-button ${hasEntry ? 'has-entry' : ''}`}
-                      onClick={() => setJournalDay(session)}
-                      aria-label={`Abrir diario de entrenamiento del ${session.day}`}
-                      title={isFuture ? "No puedes registrar días futuros" : "Registrar entrenamiento y bienestar"}
-                      disabled={isFuture}
-                      style={{ opacity: isFuture ? 0.5 : 1, cursor: isFuture ? 'not-allowed' : 'pointer' }}
-                    >
-                      <span aria-hidden="true"><Icon icon={NotebookPen} /></span>
-                      <span>{hasEntry ? 'Editar' : 'Registrar'}</span>
-                    </button>
-                  ) : (
-                    <button
-                      className={`journal-button ${isCompleted || isPartial ? 'has-entry' : ''}`}
-                      onClick={() => {
-                        const key = logKey(week, session.day);
-                        setTrainingLogs((prev) => ({
-                          ...prev,
-                          [key]: {
-                            ...prev[key],
-                            completionStatus: nextStatus,
-                          }
-                        }));
-                      }}
-                      aria-label={attendanceLabel}
-                      title={isRest ? 'Día de descanso: no hay asistencia que marcar' : isFuture ? "No puedes registrar asistencia de días futuros" : "Marcar asistencia"}
-                      disabled={isFuture || isRest}
-                      style={{ opacity: isFuture || isRest ? 0.5 : 1, cursor: isFuture || isRest ? 'not-allowed' : 'pointer' }}
-                    >
-                      <span aria-hidden="true">{icon}</span>
-                      <span>{label}</span>
-                    </button>
-                  )}
-                  {/* Mismo formato de km que la tarjeta (sin decimal fijo); el descanso, «—» (D43). */}
-                  <div className="day-load">
-                    {isRest ? <span>—</span> : <>
-                      <span>{format(status ? record.distance : session.km || 0)} km</span>
-                      {status
-                        ? <HrPercent averageHr={record.averageHr} fcMax={fcMax} />
-                        : <span>{session.mins ? `${session.mins} min` : '—'}</span>}
-                    </>}
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        </div>
-        <WeeklyLoad week={week} history={history} />
-      </section>
-
-      {journalDay && (
-        <JournalModal
-          session={journalDay}
-          initialValues={journalValues(recordsById.get(logKey(week, journalDay.day)), trainingLogs[logKey(week, journalDay.day)])}
-          onClose={() => setJournalDay(null)}
-          onSave={(values) => saveJournal(journalDay.day, values)}
-          athleteProfile={athleteProfile}
-        />
-      )}
+      <WeekBoard
+        role={role}
+        week={week}
+        sessions={weekSessions}
+        history={history}
+        onSession={onSession}
+        trainingLogs={trainingLogs}
+        setTrainingLogs={setTrainingLogs}
+        fcMax={fcMax}
+        athleteProfile={athleteProfile}
+        onSaved={setToast}
+      />
 
       {showAverages && (
         <DiaryAveragesModal
@@ -245,29 +136,6 @@ function Stat({ label, value, unit, hero = false }) {
         ? <strong><span className="num">{value}</span>{unit && <> <span className="unit">{unit}</span></>}</strong>
         : <strong>{value}<small>{unit ? ` ${unit}` : ''}</small></strong>}
     </div>
-  );
-}
-
-function WeeklyLoad({ week, history }) {
-  const summary = weekIntensitySummary(history, week);
-  const empty = summary.days === 0;
-  const rows = [
-    ['Kilómetros', summary.kilometers.map((value) => format(value))],
-    ['Minutos', summary.minutes.map((value) => format(value, 0))],
-  ].map(([label, values]) => [label, ...(empty ? values.map(() => '—') : values)]);
-
-  return (
-    <aside className="weekly-summary">
-      <div className="summary-top"><div><h2>Semana {week}</h2></div><span className="summary-calendar"><Icon icon={CalendarDays} /></span></div>
-      <div className="summary-labels"><span /><span>BAJA</span><span>MEDIA</span><span>ALTA</span><span>TOTAL</span></div>
-      {rows.map(([label, ...values]) => (
-        <div className="summary-row" key={label}>
-          <b>{label}</b>
-          {values.map((value, index) => <span className={index === values.length - 1 ? 'total' : ''} key={index}>{value}</span>)}
-        </div>
-      ))}
-      <div className="summary-foot"><span>{empty ? 'Sin registros esta semana' : `Distribución registrada · ${summary.days} ${summary.days === 1 ? 'día' : 'días'}`}</span><span className="legend"><i className="low" /><i className="mid" /><i className="high" /></span></div>
-    </aside>
   );
 }
 
